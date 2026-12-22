@@ -22,6 +22,12 @@ const checklistByDomain = {
   Appliance: ["Kiểm tra tổng quát", "Vệ sinh và bảo trì", "Chạy thử thiết bị", "Khuyến nghị sử dụng"]
 };
 
+export function createId(prefix) {
+  const timestamp = Date.now().toString(36).toUpperCase();
+  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `${prefix}-${timestamp}${random}`;
+}
+
 const normalize = (value = "") => String(value).trim().toLowerCase().replace(/\s+/g, " ");
 
 export const isActiveStatus = (status) => !INACTIVE_STATUSES.includes(normalize(status));
