@@ -3,6 +3,7 @@ import http from "node:http";
 import {
   applyJobStatus,
   canMoveTo,
+  canShareLocation,
   bookedTechnicianNames,
   ensureJobForBooking,
   markBookingPaid,
@@ -525,6 +526,12 @@ async function handleTechnician(pathname, request, response) {
 
     if (!Number.isFinite(location.lat) || !Number.isFinite(location.lng)) {
       sendJson(response, 400, { message: "Tọa độ vị trí không hợp lệ" });
+      return;
+    }
+
+    // The app stops sharing when it is refused, even if the screen that started it is gone.
+    if (!canShareLocation(jobs.find((item) => item.id === location.jobId))) {
+      sendJson(response, 409, { message: "Chỉ chia sẻ được vị trí khi đang di chuyển hoặc đang làm việc" });
       return;
     }
 

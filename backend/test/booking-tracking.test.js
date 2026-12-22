@@ -81,10 +81,11 @@ test("a paid booking becomes a job whose progress the customer can follow", asyn
     token: technician, method: "POST", body: { lat: 10.73, lng: 106.72, jobId: job.id }
   });
   await call(`/technician/jobs/${job.id}/status`, { token: technician, method: "PUT", body: { status: "Đã nhận" } });
-  await sendLocation();
+  assert.equal((await sendLocation()).status, 409);
   assert.equal((await call(`/bookings/${booking.id}/tracking`, { token: customer })).data.location, null);
 
   await call(`/technician/jobs/${job.id}/status`, { token: technician, method: "PUT", body: { status: "Đang di chuyển" } });
+  assert.equal((await sendLocation()).status, 201);
   const live = (await call(`/bookings/${booking.id}/tracking`, { token: customer })).data;
   assert.equal(live.booking.status, "Đang di chuyển");
   assert.equal(live.location.lat, 10.73);
@@ -101,6 +102,7 @@ test("a paid booking becomes a job whose progress the customer can follow", asyn
   assert.equal(done.location, null);
   assert.equal(done.report.note, "Xong");
   assert.equal((await setStatus("Từ chối")).status, 409);
+  assert.equal((await sendLocation()).status, 409);
 });
 
 test("tracking is refused to anonymous visitors and other customers", async () => {
