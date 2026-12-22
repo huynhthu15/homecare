@@ -17,7 +17,8 @@ export default function LocationMap({ lat, lng }: Props) {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(view)
-    const marker = L.circleMarker([0, 0], { radius: 10, color: '#ffffff', weight: 3, fillColor: '#0369a1', fillOpacity: 1 })
+    const marker = L.circleMarker([0, 0], { radius: 10, color: '#ffffff', weight: 3, fillColor: '#0369a1', fillOpacity: 1, interactive: false })
+      .bindTooltip('Kỹ thuật viên', { permanent: true, direction: 'top', offset: [0, -10] })
     map.current = { view, marker }
     return () => {
       view.remove()
