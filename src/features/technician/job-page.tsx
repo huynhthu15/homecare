@@ -38,7 +38,7 @@ function JobDetail({ job }: { job: TechnicianJob }) {
   const { step } = statusInfo(job.status)
   return (
     <>
-      <PageHeader title={job.service} description={`${formatAppointment(job)}. Mã ${job.id}`} action={<StatusBadge status={job.status} />} />
+      <PageHeader title={job.service} description={`${formatAppointment(job)}. Mã ${job.bookingId || job.id}`} action={<StatusBadge status={job.status} />} />
       <div className="space-y-4">
         <Card title={job.customer} description={job.address}>
           {job.note && <p className="mb-4 rounded-control bg-subtle p-3 text-sm">{job.note}</p>}

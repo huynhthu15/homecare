@@ -39,7 +39,7 @@ function JobList({ jobs }: { jobs: TechnicianJob[] }) {
       {current && (
         <NowPanel
           title={current.service}
-          detail={`${current.customer}, ${current.address}`}
+          detail={`${formatAppointment(current)}. ${current.customer}, ${current.address}`}
           cta="Mở công việc"
           to={jobLink(current)}
           step={statusInfo(current.status).step}
