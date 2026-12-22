@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
+import { DemoBar } from '@/demo/demo-bar'
+import { isDemo } from '@/demo/demo-mode'
 import { ApiError } from '@/lib/api'
 import { useSession } from '@/lib/session'
 import { router } from './router'
@@ -24,6 +26,7 @@ export function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {isDemo && <DemoBar />}
       <RouterProvider router={router} />
       <Toaster position="top-center" richColors closeButton toastOptions={{ className: 'font-sans' }} />
     </QueryClientProvider>

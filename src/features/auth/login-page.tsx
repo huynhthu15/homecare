@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
+import { DemoEntry } from '@/demo/demo-entry'
+import { isDemo } from '@/demo/demo-mode'
 import { errorMessage } from '@/lib/api'
 import { useSingleMutation } from '@/lib/use-single-mutation'
 import { AuthLayout } from './auth-layout'
@@ -18,6 +20,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout title="Đăng nhập" description="Dùng email khách hàng hoặc mã kỹ thuật viên.">
+      {isDemo && <DemoEntry />}
       <form
         className="mt-8 space-y-5"
         onSubmit={(event) => {
