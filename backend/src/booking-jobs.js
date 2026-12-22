@@ -3,6 +3,8 @@
 
 const VN_OFFSET = "+07:00";
 const DAY_MS = 86_400_000;
+// The longest service in the catalogue takes 90 minutes.
+const VISIT_MS = 90 * 60_000;
 const LIVE_LOCATION_STATUSES = ["Đang di chuyển", "Đang thực hiện"];
 const NEXT_STATUSES = {
   "Chờ nhận": ["Đã nhận", "Từ chối"],
@@ -74,7 +76,9 @@ export function upgradeRecords(db) {
 }
 
 function sameSlot(item, slot) {
-  if (slot.scheduledAt && item.scheduledAt) return item.scheduledAt === slot.scheduledAt;
+  if (slot.scheduledAt && item.scheduledAt) {
+    return Math.abs(Date.parse(item.scheduledAt) - Date.parse(slot.scheduledAt)) < VISIT_MS;
+  }
   return Boolean(slot.time) && normalize(item.time) === normalize(slot.time);
 }
 
