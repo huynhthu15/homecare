@@ -90,6 +90,9 @@ test("a paid booking becomes a job whose progress the customer can follow", asyn
   assert.equal(live.location.lat, 10.73);
   assert.deepEqual(live.job.history.map((item) => item.status), ["Chờ nhận", "Đã nhận", "Đang di chuyển"]);
 
+  const setStatus = (status) =>
+    call(`/technician/jobs/${job.id}/status`, { token: technician, method: "PUT", body: { status } });
+  assert.equal((await setStatus("Đang thực hiện")).status, 200);
   await call(`/technician/jobs/${job.id}/report`, {
     token: technician, method: "POST", body: { beforePhoto: "a", afterPhoto: "b", note: "Xong" }
   });
@@ -97,6 +100,7 @@ test("a paid booking becomes a job whose progress the customer can follow", asyn
   assert.equal(done.booking.status, "Hoàn thành");
   assert.equal(done.location, null);
   assert.equal(done.report.note, "Xong");
+  assert.equal((await setStatus("Từ chối")).status, 409);
 });
 
 test("tracking is refused to anonymous visitors and other customers", async () => {

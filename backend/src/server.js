@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import http from "node:http";
 import {
   applyJobStatus,
+  canMoveTo,
   bookedTechnicianNames,
   ensureJobForBooking,
   markBookingPaid,
@@ -498,6 +499,11 @@ async function handleTechnician(pathname, request, response) {
       return;
     }
 
+    if (!canMoveTo(job, status)) {
+      sendJson(response, 409, { message: "Công việc đã đổi trạng thái. Hãy xem lại trạng thái mới nhất." });
+      return;
+    }
+
     applyJobStatus(db, job, status, technician);
 
     await writeDb(db);
@@ -550,6 +556,11 @@ async function handleTechnician(pathname, request, response) {
 
     if (!report.beforePhoto || !report.afterPhoto) {
       sendJson(response, 400, { message: "Cần ảnh trước và ảnh sau để hoàn thành công việc" });
+      return;
+    }
+
+    if (!canMoveTo(job, "Hoàn thành")) {
+      sendJson(response, 409, { message: "Công việc đã đổi trạng thái. Hãy xem lại trạng thái mới nhất." });
       return;
     }
 

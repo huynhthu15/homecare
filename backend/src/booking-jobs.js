@@ -4,6 +4,12 @@
 const VN_OFFSET = "+07:00";
 const DAY_MS = 86_400_000;
 const LIVE_LOCATION_STATUSES = ["Đang di chuyển", "Đang thực hiện"];
+const NEXT_STATUSES = {
+  "Chờ nhận": ["Đã nhận", "Từ chối"],
+  "Đã nhận": ["Đang di chuyển"],
+  "Đang di chuyển": ["Đang thực hiện"],
+  "Đang thực hiện": ["Hoàn thành"]
+};
 const INACTIVE_STATUSES = ["đã hủy", "hoàn tất", "hoàn thành", "từ chối", "cancelled", "completed"];
 
 const checklistByDomain = {
@@ -15,6 +21,11 @@ const checklistByDomain = {
 const normalize = (value = "") => String(value).trim().toLowerCase().replace(/\s+/g, " ");
 
 export const isActiveStatus = (status) => !INACTIVE_STATUSES.includes(normalize(status));
+
+/** Stops a stale screen from moving a job backwards or reopening a finished one. */
+export const canMoveTo = (job, status) => (NEXT_STATUSES[job.status] || []).includes(status);
+
+export const canShareLocation = (job) => LIVE_LOCATION_STATUSES.includes(job?.status);
 
 export function toIsoOrNull(value) {
   if (!value) return null;
