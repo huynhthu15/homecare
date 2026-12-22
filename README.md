@@ -85,7 +85,6 @@ API and browser tests use a temporary database.
 This is a demo. Before real use:
 
 - Session tokens are not signed, so they can be forged.
-- `/bookings`, `/payments` and `/devices` return every user's records to anonymous callers.
 - Technician passwords are stored in plain text.
 - Payment is simulated; no money moves.
 - There is no arrival estimate, because customer addresses have no coordinates.

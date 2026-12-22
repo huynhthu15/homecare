@@ -585,25 +585,34 @@ async function handleTechnician(pathname, request, response) {
   sendJson(response, 404, { message: "Không tìm thấy endpoint technician" });
 }
 
+// Everything else belongs to one customer and needs a valid session.
+const PUBLIC_PATHS = [
+  "/health",
+  "/services",
+  "/booking-options",
+  "/repair-options",
+  "/profile-options",
+  "/technicians",
+  "/technician-availability",
+  "/payment-gateways"
+];
+
 async function handleApi(pathname, request, response) {
   const db = upgradeRecords(ensureTechnicianData(await readDb()));
   db.reminders = Array.isArray(db.reminders) ? db.reminders : [];
   const user = findUserByToken(request, db);
-  const userBookings = user
-    ? db.bookings.filter((booking) => booking.userId === user.id)
-    : db.bookings;
-  const userPayments = user
-    ? db.payments.filter((payment) => payment.userId === user.id)
-    : db.payments;
-  const userDevices = user
-    ? db.devices.filter((device) => device.userId === user.id)
-    : db.devices;
-  const userAlerts = user
-    ? db.alerts.filter((alert) => alert.userId === user.id)
-    : db.alerts;
-  const userReminders = user
-    ? db.reminders.filter((reminder) => reminder.userId === user.id)
-    : db.reminders;
+
+  if (!user && !PUBLIC_PATHS.includes(pathname)) {
+    sendJson(response, 401, { message: "Vui lòng đăng nhập để tiếp tục" });
+    return;
+  }
+
+  const ownedByUser = (item) => item.userId === user?.id;
+  const userBookings = db.bookings.filter(ownedByUser);
+  const userPayments = db.payments.filter(ownedByUser);
+  const userDevices = db.devices.filter(ownedByUser);
+  const userAlerts = db.alerts.filter(ownedByUser);
+  const userReminders = db.reminders.filter(ownedByUser);
 
   if (pathname === "/health" && request.method === "GET") {
     sendJson(response, 200, { ok: true, service: "homecare-backend" });
@@ -735,7 +744,7 @@ async function handleApi(pathname, request, response) {
     const deviceId = decodeURIComponent(pathname.split("/").pop() || "");
     const body = await parseBody(request);
     const device = db.devices.find(
-      (item) => item.id === deviceId && (!user || item.userId === user.id)
+      (item) => item.id === deviceId && item.userId === user.id
     );
 
     if (!device) {
@@ -774,7 +783,7 @@ async function handleApi(pathname, request, response) {
   if (pathname === "/reminders" && request.method === "POST") {
     const body = await parseBody(request);
     const device = db.devices.find(
-      (item) => item.id === body.deviceId && (!user || item.userId === user.id)
+      (item) => item.id === body.deviceId && item.userId === user.id
     );
     const reminder = {
       id: createId("RM"),
@@ -806,7 +815,7 @@ async function handleApi(pathname, request, response) {
     const reminderId = decodeURIComponent(pathname.split("/").pop() || "");
     const body = await parseBody(request);
     const reminder = db.reminders.find(
-      (item) => item.id === reminderId && (!user || item.userId === user.id)
+      (item) => item.id === reminderId && item.userId === user.id
     );
 
     if (!reminder) {
@@ -831,11 +840,6 @@ async function handleApi(pathname, request, response) {
 
   const trackingMatch = /^\/bookings\/([^/]+)\/tracking$/.exec(pathname);
   if (trackingMatch && request.method === "GET") {
-    if (!user) {
-      sendJson(response, 401, { message: "Vui lòng đăng nhập để theo dõi lịch hẹn" });
-      return;
-    }
-
     const booking = userBookings.find((item) => item.id === decodeURIComponent(trackingMatch[1]));
     if (!booking) {
       sendJson(response, 404, { message: "Không tìm thấy lịch hẹn" });
@@ -886,7 +890,7 @@ async function handleApi(pathname, request, response) {
 
     if (booking.reminderId) {
       const reminder = db.reminders.find(
-        (item) => item.id === booking.reminderId && (!user || item.userId === user.id)
+        (item) => item.id === booking.reminderId && item.userId === user.id
       );
 
       if (reminder) {
@@ -963,7 +967,7 @@ async function handleApi(pathname, request, response) {
     }
 
     const booking = db.bookings.find(
-      (item) => item.id === payment.bookingId && (!user || item.userId === user.id)
+      (item) => item.id === payment.bookingId && item.userId === user.id
     );
 
     if (payment.bookingId && !booking) {
