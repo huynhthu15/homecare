@@ -51,7 +51,9 @@ export function upgradeRecords(db) {
     item.scheduledAt ??= scheduleFromText(item.time, item.createdAt);
   }
   for (const payment of db.payments || []) {
-    const booking = (db.bookings || []).find((item) => item.id === payment.bookingId);
+    const booking = (db.bookings || []).find(
+      (item) => item.id === payment.bookingId && (item.userId ?? null) === (payment.userId ?? null)
+    );
     if (booking && !booking.paymentId) {
       booking.paymentId = payment.id;
       booking.paidAt = payment.createdAt;

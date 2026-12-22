@@ -948,6 +948,11 @@ async function handleApi(pathname, request, response) {
       (item) => item.id === payment.bookingId && (!user || item.userId === user.id)
     );
 
+    if (payment.bookingId && !booking) {
+      sendJson(response, 404, { message: "Không tìm thấy lịch hẹn" });
+      return;
+    }
+
     if (booking?.paymentId) {
       sendJson(response, 409, { message: "Lịch hẹn này đã được thanh toán" });
       return;

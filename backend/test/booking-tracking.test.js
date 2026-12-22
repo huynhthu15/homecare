@@ -137,3 +137,14 @@ test("the profile address is saved", async () => {
   await call("/profile", { token, method: "PUT", body: { address: "1 Lê Lợi" } });
   assert.equal((await call("/profile", { token })).data.address, "1 Lê Lợi");
 });
+
+test("a customer cannot pay for someone else's booking", async () => {
+  const owner = await login("khang.nguyen@example.com");
+  const { data: booking } = await call("/bookings", { token: owner, method: "POST", body: bookingBody("2030-04-01T02:30:00.000Z") });
+  const payment = await call("/payments", {
+    token: await login("linh.tran@example.com"), method: "POST",
+    body: { bookingId: booking.id, service: "x", method: "MoMo", amount: 1 }
+  });
+  assert.equal(payment.status, 404);
+  assert.equal((await call(`/bookings/${booking.id}/tracking`, { token: owner })).data.booking.paymentId, undefined);
+});
