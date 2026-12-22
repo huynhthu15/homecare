@@ -29,6 +29,8 @@ function sendJson(response, statusCode, payload) {
 function readBody(request) {
   return new Promise((resolve, reject) => {
     let body = "";
+    // Without this, a letter split across two chunks is corrupted.
+    request.setEncoding("utf8");
 
     request.on("data", (chunk) => {
       body += chunk;
@@ -45,7 +47,9 @@ function readBody(request) {
       }
 
       try {
-        resolve(JSON.parse(body));
+        const value = JSON.parse(body);
+        if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error();
+        resolve(value);
       } catch {
         reject(new Error("JSON không hợp lệ"));
       }
