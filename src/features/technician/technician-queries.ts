@@ -1,0 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/lib/api'
+import type { TechnicianJob, TechnicianProfile } from '@/lib/types'
+
+const JOBS = ['/technician/jobs']
+
+export const useJobs = () =>
+  useQuery({ queryKey: JOBS, queryFn: () => api<TechnicianJob[]>('/technician/jobs'), refetchInterval: 30_000 })
+
+export const useTechnicianProfile = () =>
+  useQuery({
+    queryKey: ['/technician/me'],
+    queryFn: () => api<{ technician: TechnicianProfile }>('/technician/me'),
+    select: (data) => data.technician,
+  })
+
+function useJobMutation<TBody>(send: (body: TBody) => Promise<unknown>) {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: send, onSuccess: () => client.invalidateQueries({ queryKey: JOBS }) })
+}
+
+const jobPath = (id: string) => `/technician/jobs/${encodeURIComponent(id)}`
+
+export const useSetJobStatus = (id: string) =>
+  useJobMutation((status: string) => api(`${jobPath(id)}/status`, { method: 'PUT', body: { status } }))
+
+export const useSendReport = (id: string) =>
+  useJobMutation((body: { beforePhoto: string; afterPhoto: string; note: string }) =>
+    api(`${jobPath(id)}/report`, { method: 'POST', body }))
