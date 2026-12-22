@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { isFinished } from './booking-status'
 import type {
   Alert, Booking, BookingOptions, Device, Gateway, NewBooking, Payment, PaymentMethod, Profile, Reminder,
   RepairOptions, Service, TechnicianOption, Tracking,
 } from './types'
+import { useSingleMutation } from './use-single-mutation'
 
 const TRACKING_INTERVAL_MS = 10_000
 
@@ -56,7 +57,7 @@ export const useTracking = (id: string) =>
 
 function useSend<TBody, TResult>(send: (body: TBody) => Promise<TResult>, affects: string[]) {
   const client = useQueryClient()
-  return useMutation({
+  return useSingleMutation({
     mutationFn: send,
     onSuccess: () => Promise.all(affects.map((key) => client.invalidateQueries({ queryKey: [key] }))),
   })

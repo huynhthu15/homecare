@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { TechnicianJob, TechnicianProfile } from '@/lib/types'
+import { useSingleMutation } from '@/lib/use-single-mutation'
 
 const JOBS = ['/technician/jobs']
 
@@ -17,7 +18,7 @@ export const useTechnicianProfile = () =>
 /** Refreshes after a refusal too: it usually means the job changed on another device. */
 function useJobMutation<TBody>(send: (body: TBody) => Promise<unknown>) {
   const client = useQueryClient()
-  return useMutation({ mutationFn: send, onSettled: () => client.invalidateQueries({ queryKey: JOBS }) })
+  return useSingleMutation({ mutationFn: send, onSettled: () => client.invalidateQueries({ queryKey: JOBS }) })
 }
 
 const jobPath = (id: string) => `/technician/jobs/${encodeURIComponent(id)}`

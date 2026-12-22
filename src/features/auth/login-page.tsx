@@ -1,10 +1,10 @@
-import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { errorMessage } from '@/lib/api'
+import { useSingleMutation } from '@/lib/use-single-mutation'
 import { AuthLayout } from './auth-layout'
 import { PasswordField } from './password-field'
 import { signIn } from './sign-in'
@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [helpOpen, setHelpOpen] = useState(false)
   const { state } = useLocation()
-  const login = useMutation({ mutationFn: () => signIn(identifier, password) })
+  const login = useSingleMutation({ mutationFn: () => signIn(identifier, password) })
 
   return (
     <AuthLayout title="Đăng nhập" description="Dùng email khách hàng hoặc mã kỹ thuật viên.">

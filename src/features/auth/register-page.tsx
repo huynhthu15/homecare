@@ -1,9 +1,9 @@
-import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { errorMessage } from '@/lib/api'
+import { useSingleMutation } from '@/lib/use-single-mutation'
 import { AuthLayout } from './auth-layout'
 import { PasswordField } from './password-field'
 import { register } from './sign-in'
@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [submitted, setSubmitted] = useState(false)
   const { state } = useLocation()
-  const create = useMutation({ mutationFn: () => register(form) })
+  const create = useSingleMutation({ mutationFn: () => register(form) })
   const tooShort = form.password.length < MIN_PASSWORD
 
   return (
