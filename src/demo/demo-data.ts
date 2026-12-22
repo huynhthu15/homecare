@@ -42,7 +42,7 @@ export function createDemoData(now = new Date()) {
     note: 'Gọi trước 10 phút khi đến nơi.', createdAt: ago(180), paymentId: 'TXN-DEMO-LIVE', paidAt: ago(178),
   })
   const unpaid = booking('BK-DEMO-NEXT', toScheduledAt(addDays(today, 3), '10:30'), {
-    service: 'Sửa chữa điện', serviceId: 'repair-electric', domain: 'Repair', status: 'Chờ xác nhận thanh toán', amount: 286_000,
+    service: 'Sửa chữa điện', serviceId: 'repair-electric', domain: 'Repair', status: 'Chờ xác nhận thanh toán', amount: 286_200,
     note: 'Ổ cắm phòng bếp bị lỏng.', createdAt: ago(60),
   })
   const finished = past.map(({ days, ...service }, index) => {

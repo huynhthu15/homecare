@@ -25,6 +25,19 @@ test('a repair asks for what the technician needs and adds up its own fees', asy
   await expect(page.getByText(/356\.400/).filter({ visible: true }).first()).toBeVisible()
 })
 
+test('the price on the home page is the price in the wizard', async ({ page }) => {
+  await newCustomerPage(page)
+  for (const [shortcut, price] of [['Đặt vệ sinh máy lạnh', '192.000'], ['Đặt sửa chữa điện', '286.200'], ['Đặt bảo trì thiết bị', '']] as const) {
+    await page.goto('/')
+    const link = page.getByRole('link', { name: new RegExp(shortcut) })
+    await expect(link).toContainText(/Từ [\d.]+/)
+    const shown = (await link.innerText()).match(/Từ ([\d.]+)/)![1]!
+    if (price) expect(shown).toBe(price)
+    await link.click()
+    await expect(page.getByText(new RegExp(shown.replace('.', '\\.'))).filter({ visible: true }).first()).toBeVisible()
+  }
+})
+
 test('anything can be corrected from the review step', async ({ page }) => {
   await newCustomerPage(page)
   await page.goto('/book?service=cleaning-kitchen')

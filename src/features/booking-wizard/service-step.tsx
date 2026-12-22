@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { EmptyState } from '@/components/ui/states'
 import { domainLabel, formatCurrency, matchesText } from '@/lib/format'
+import { startingPrice } from '@/lib/pricing'
 import type { StepProps } from './step-props'
 
 const domains = ['Cleaning', 'Repair', 'Appliance']
@@ -18,6 +19,7 @@ export function ServiceStep({ draft, catalogue, errors, update }: StepProps) {
         <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
         <input type="search" value={keyword} onChange={(event) => setKeyword(event.target.value)} className="control pl-10" placeholder="Ví dụ: máy lạnh, rò nước, khóa cửa" />
       </label>
+      <p className="text-sm text-muted">Giá đã gồm các loại phí của lần đặt cơ bản.</p>
       {errors.service && <p role="alert" className="text-sm font-medium text-danger">{errors.service}</p>}
       {domains.map((domain) => {
         const services = matches.filter((item) => item.domain === domain)
@@ -29,7 +31,7 @@ export function ServiceStep({ draft, catalogue, errors, update }: StepProps) {
                 <span className="text-base font-semibold">{item.title}</span>
                 <span className="mt-1 text-muted">{item.description}</span>
                 <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
-                  <span className="font-bold">{formatCurrency(item.price)}</span>
+                  <span className="font-bold">Từ {formatCurrency(startingPrice(item, catalogue.options, catalogue.repair))}</span>
                   <span className="flex items-center gap-1 text-muted"><Clock3 size={14} aria-hidden />{item.duration}</span>
                   <span className="flex items-center gap-1 text-muted"><Star size={14} aria-hidden />{item.rating}<span className="sr-only"> trên 5</span></span>
                 </span>

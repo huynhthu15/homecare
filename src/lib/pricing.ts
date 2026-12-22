@@ -54,6 +54,14 @@ export function quoteBooking(input: QuoteInput): Quote {
   return { lines, total: subtotal - discount }
 }
 
+/** The total of the plainest booking, fees included, so a "from" price is one a customer can really pay. */
+export const startingPrice = (service: Service, options: BookingOptions, repair: RepairOptions) =>
+  quoteBooking({ service, options, repair, addOnIds: [], voucher: '' }).total
+
+/** Said wherever an amount is shown before checkout, which adds these. */
+export const paymentFeeNote = (protectionRate: number) =>
+  `Khi thanh toán có thêm phí bảo vệ giao dịch ${(protectionRate * 100).toLocaleString('vi-VN')}% và phí cổng thanh toán, nếu có.`
+
 /** The booking amount already includes any voucher, so it is not discounted again here. */
 export function quotePayment(amount: number, gatewayFee: number, protectionRate: number): Quote {
   const protection = Math.round(amount * protectionRate)

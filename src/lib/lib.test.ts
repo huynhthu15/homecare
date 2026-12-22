@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { activeBookings, isPaid, upcomingBookings, needsPayment, statusInfo, stepTimes } from './booking-status'
 import { initials, maskCard, matchesText } from './format'
-import { quoteBooking, quotePayment } from './pricing'
+import { paymentFeeNote, quoteBooking, quotePayment, startingPrice } from './pricing'
 import { addDays, dateKey, describeDue, formatAppointment, isPastSlot, toScheduledAt } from './schedule'
 import type { Booking, BookingOptions, RepairOptions, Service } from './types'
 
@@ -54,6 +54,13 @@ describe('pricing', () => {
     expect(quote('Cleaning', 180000, { voucher: ' homecare10 ' })).toBe(162000)
     expect(quote('Cleaning', 0, { voucher: 'HOMECARE10' })).toBe(0)
     expect(quote('Cleaning', 180000, { voucher: 'SAI' })).toBe(192000)
+  })
+
+  it('quotes a starting price that includes the fees nobody can avoid', () => {
+    expect(startingPrice(service('Cleaning', 180000), options, repair)).toBe(192000)
+    expect(startingPrice(service('Appliance', 220000), options, repair)).toBe(235000)
+    expect(startingPrice(service('Repair', 220000), options, repair)).toBe(286200)
+    expect(paymentFeeNote(0.015)).toContain('1,5%')
   })
 
   it('adds gateway and protection fees at checkout', () => {

@@ -135,7 +135,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
             </Button>
           )}
           <p className="mr-auto text-sm lg:hidden">
-            <span className="block text-muted">Tạm tính</span>
+            <span className="block text-muted">Tạm tính, gồm phí</span>
             <span className="text-base font-bold tabular-nums">{quote ? formatCurrency(quote.total) : 'Chưa chọn'}</span>
           </p>
           <Button variant="cta" className="lg:ml-auto lg:min-w-48" loading={createBooking.isPending} onClick={next}>

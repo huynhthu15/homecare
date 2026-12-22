@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom'
 import { Dialog } from '@/components/ui/dialog'
 import { domainLabel, formatCurrency, matchesText } from '@/lib/format'
 import { useBookings, useDevices, useServices } from '@/lib/queries'
+import type { Service } from '@/lib/types'
+import { useStartingPrice } from '@/lib/use-starting-price'
 import { formatAppointment } from '@/lib/schedule'
 import { customerNav } from './navigation'
 
@@ -34,6 +36,11 @@ export function CommandMenu({ open, onOpenChange }: Props) {
 function CommandContent({ onDone }: { onDone: () => void }) {
   const navigate = useNavigate()
   const services = useServices().data ?? []
+  const priceOf = useStartingPrice()
+  const fromPrice = (service: Service) => {
+    const price = priceOf(service)
+    return price && `từ ${formatCurrency(price)}`
+  }
   const bookings = useBookings().data ?? []
   const devices = useDevices().data ?? []
 
@@ -64,7 +71,7 @@ function CommandContent({ onDone }: { onDone: () => void }) {
               id={item.id}
               icon={Wrench}
               label={item.title}
-              detail={`${domainLabel(item.domain)}, từ ${formatCurrency(item.price)}`}
+              detail={[domainLabel(item.domain), fromPrice(item)].filter(Boolean).join(', ')}
               onSelect={() => go(`/book?service=${encodeURIComponent(item.id)}`)}
             />
           ))}
