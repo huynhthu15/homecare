@@ -1,0 +1,44 @@
+import { Clock3, Search, Star } from 'lucide-react'
+import { useState } from 'react'
+import { Choice, ChoiceGroup } from '@/components/ui/choice'
+import { EmptyState } from '@/components/ui/states'
+import { domainLabel, formatCurrency, matchesText } from '@/lib/format'
+import type { StepProps } from './step-props'
+
+const domains = ['Cleaning', 'Repair', 'Appliance']
+
+export function ServiceStep({ draft, catalogue, errors, update }: StepProps) {
+  const [keyword, setKeyword] = useState('')
+  const matches = catalogue.services.filter((item) => matchesText(`${item.title} ${item.description}`, keyword))
+
+  return (
+    <div className="space-y-6">
+      <label className="relative block">
+        <span className="sr-only">Tìm dịch vụ</span>
+        <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
+        <input type="search" value={keyword} onChange={(event) => setKeyword(event.target.value)} className="control pl-10" placeholder="Ví dụ: máy lạnh, rò nước, khóa cửa" />
+      </label>
+      {errors.service && <p role="alert" className="text-sm font-medium text-danger">{errors.service}</p>}
+      {domains.map((domain) => {
+        const services = matches.filter((item) => item.domain === domain)
+        if (services.length === 0) return null
+        return (
+          <ChoiceGroup key={domain} legend={domainLabel(domain)} className="grid gap-3 sm:grid-cols-2">
+            {services.map((item) => (
+              <Choice key={item.id} name="service" checked={draft.serviceId === item.id} onChange={() => update({ serviceId: item.id })} className="flex-col !p-4">
+                <span className="text-base font-semibold">{item.title}</span>
+                <span className="mt-1 text-muted">{item.description}</span>
+                <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
+                  <span className="font-bold">{formatCurrency(item.price)}</span>
+                  <span className="flex items-center gap-1 text-muted"><Clock3 size={14} aria-hidden />{item.duration}</span>
+                  <span className="flex items-center gap-1 text-muted"><Star size={14} aria-hidden />{item.rating}<span className="sr-only"> trên 5</span></span>
+                </span>
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        )
+      })}
+      {matches.length === 0 && <EmptyState icon={Search} title="Không có dịch vụ phù hợp" description="Thử từ khóa ngắn hơn, chẳng hạn tên thiết bị." />}
+    </div>
+  )
+}
