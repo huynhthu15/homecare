@@ -1,7 +1,6 @@
-import { CalendarPlus, CalendarSearch, Search } from 'lucide-react'
+import { CalendarSearch, Search } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { buttonClass } from '@/components/ui/button'
+import { useSearchParams } from 'react-router-dom'
 import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
@@ -20,11 +19,7 @@ const views = [
 export default function BookingsPage() {
   return (
     <>
-      <PageHeader
-        title="Lịch hẹn"
-        description="Chọn một lịch hẹn để xem tiến độ và vị trí kỹ thuật viên."
-        action={<Link to="/book" className={buttonClass('cta')}><CalendarPlus size={18} aria-hidden />Đặt lịch mới</Link>}
-      />
+      <PageHeader title="Lịch hẹn" />
       <Loaded queries={[useBookings()]}>{(bookings) => <BookingList bookings={bookings} />}</Loaded>
     </>
   )

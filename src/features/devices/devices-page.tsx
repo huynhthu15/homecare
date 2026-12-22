@@ -18,7 +18,6 @@ export default function DevicesPage() {
     <>
       <PageHeader
         title="Thiết bị"
-        description="Theo dõi tình trạng và lịch bảo trì của thiết bị trong nhà."
         action={<Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden />Thêm thiết bị</Button>}
       />
       <Loaded queries={[useDevices(), useReminders()]}>

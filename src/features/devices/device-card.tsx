@@ -2,7 +2,7 @@ import { BellRing, CalendarPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { HealthRing, healthLabel } from '@/components/ui/health-ring'
+import { HealthRing } from '@/components/ui/health-ring'
 import { describeDue } from '@/lib/schedule'
 import type { Device, Reminder } from '@/lib/types'
 
@@ -21,7 +21,7 @@ export function DeviceCard({ device, reminders, onOpen }: Props) {
         <div className="min-w-0">
           <h2 className="font-semibold">{device.name}</h2>
           <p className="text-sm text-muted">{device.room}</p>
-          <p className="mt-1 text-sm font-medium">{healthLabel(device.health)}: {device.status.toLowerCase()}</p>
+          <p className="mt-1 text-sm font-medium">{device.status}</p>
         </div>
       </div>
       <p className="mt-4 flex items-start gap-2 text-sm text-muted">

@@ -31,10 +31,8 @@ interface EmptyProps {
 
 export function EmptyState({ icon: Icon, title, description, action }: EmptyProps) {
   return (
-    <div className="flex flex-col items-center rounded-card border border-dashed border-control/60 px-6 py-10 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-        <Icon size={24} aria-hidden />
-      </span>
+    <div className="flex flex-col items-center px-6 py-8 text-center">
+      <Icon size={28} className="text-muted" aria-hidden />
       <p className="mt-3 font-semibold">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}

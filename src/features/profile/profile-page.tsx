@@ -21,7 +21,7 @@ const themes: { id: Theme; label: string }[] = [
 export default function ProfilePage() {
   return (
     <>
-      <PageHeader title="Tài khoản" description="Thông tin liên hệ, thanh toán và tùy chọn hiển thị." />
+      <PageHeader title="Tài khoản" />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <Card title="Thông tin cá nhân" description="Địa chỉ này được điền sẵn khi bạn đặt lịch.">

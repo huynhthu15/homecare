@@ -16,7 +16,7 @@ import { Receipt } from './receipt'
 export default function PaymentsPage() {
   return (
     <>
-      <PageHeader title="Thanh toán" description="Khoản cần thanh toán và lịch sử giao dịch." />
+      <PageHeader title="Thanh toán" />
       <Loaded queries={[useBookings(), usePayments()]}>
         {(bookings, payments) => (
           <div className="grid items-start gap-4 lg:grid-cols-2">
