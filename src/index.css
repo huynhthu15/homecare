@@ -81,7 +81,8 @@
     }
     body:has(.print-area) > :not(:has(.print-area)),
     .no-print {
-      display: none;
+      /* Beats utility classes such as flex on the same element. */
+      display: none !important;
     }
     [role='dialog'],
     [role='dialog'] > div {
