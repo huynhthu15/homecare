@@ -7,6 +7,9 @@ export interface NextAction {
   detail: string
   cta: string
   to: string
+  /** Set while a visit is under way. */
+  step?: number
+  bookingId?: string
 }
 
 /** The single most useful thing to do now: follow a visit in progress, replace a declined one, pay, then catch up on maintenance. */
@@ -14,9 +17,12 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
   const active = upcomingBookings(bookings, now)
   const moving = active.find((item) => statusInfo(item.status).step >= 2)
   if (moving) {
+    const { step } = statusInfo(moving.status)
     return {
-      title: `${moving.service} đang được xử lý`,
-      detail: `${moving.technician}: ${statusInfo(moving.status).label.toLowerCase()}.`,
+      title: `${moving.technician || 'Kỹ thuật viên'} ${step === 2 ? 'đang trên đường tới' : 'đang làm tại nhà bạn'}`,
+      detail: `${moving.service}, hẹn ${midSentence(formatAppointment(moving, now))}.`,
+      step,
+      bookingId: moving.id,
       cta: 'Theo dõi',
       to: `/bookings/${encodeURIComponent(moving.id)}`,
     }
@@ -35,6 +41,7 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
   const unpaid = active.find(needsPayment)
   if (unpaid) {
     return {
+      bookingId: unpaid.id,
       title: `Thanh toán để giữ lịch ${unpaid.service.toLowerCase()}`,
       detail: `Lịch hẹn ${midSentence(formatAppointment(unpaid, now))}.`,
       cta: 'Thanh toán',
@@ -57,6 +64,7 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
   const upcoming = active[0]
   if (upcoming) {
     return {
+      bookingId: upcoming.id,
       title: `Sắp tới: ${upcoming.service}`,
       detail: `${formatAppointment(upcoming, now)}.`,
       cta: 'Xem lịch hẹn',
@@ -64,5 +72,5 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
     }
   }
 
-  return { title: 'Mọi thứ đều ổn', detail: 'Không có việc nào cần bạn xử lý lúc này.', cta: 'Đặt dịch vụ', to: '/book' }
+  return { title: 'Chưa có việc nào đến hạn', detail: 'Cần vệ sinh hay sửa chữa thì đặt lịch, chọn được giờ và người làm.', cta: 'Đặt lịch', to: '/book' }
 }

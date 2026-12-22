@@ -21,6 +21,12 @@ describe('home', () => {
     expect(nextAction([], [{ ...reminder, dueDate: '2027-03-01' }], now).to).toBe('/book')
   })
 
+  it('says whether the technician is on the way or already at work', () => {
+    const visit = booking({ id: 'E', technician: 'Việt', status: 'Đang di chuyển', scheduledAt: '2026-12-22T08:30:00Z' })
+    expect(nextAction([visit], [], now)).toMatchObject({ title: 'Việt đang trên đường tới', detail: 'Vệ sinh, hẹn hôm nay, 15:30.', step: 2, bookingId: 'E' })
+    expect(nextAction([{ ...visit, status: 'Đang thực hiện' }], [], now)).toMatchObject({ title: 'Việt đang làm tại nhà bạn', step: 3 })
+  })
+
   it('asks to replace a declined visit until it is booked again', () => {
     const declined = booking({ id: 'C', status: 'Từ chối', scheduledAt: '2026-12-25T03:00:00Z', createdAt: '2026-12-21' })
     expect(nextAction([declined], [reminder], now).to).toBe('/bookings/C')
