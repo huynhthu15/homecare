@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
-import { progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
+import { isPaid, progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
 import { formatDateTime } from '@/lib/format'
 import type { Tracking } from '@/lib/types'
 
@@ -14,6 +14,7 @@ export function ProgressTimeline({ booking, job }: Pick<Tracking, 'booking' | 'j
         {booking.status === 'Từ chối'
           ? 'Kỹ thuật viên không thể nhận lịch này. Bạn hãy đặt lại với kỹ thuật viên khác.'
           : `${label}.`}
+        {isPaid(booking) && ' Bạn đã thanh toán lịch này. Hãy liên hệ bộ phận hỗ trợ để được hoàn tiền hoặc chuyển sang lịch mới, vì lịch đặt lại sẽ tính tiền riêng.'}
       </p>
     )
   }
