@@ -10,13 +10,12 @@ import type { Profile } from '@/lib/types'
 const fields = [
   { key: 'name', label: 'Họ và tên', type: 'text', autoComplete: 'name', required: true },
   { key: 'phone', label: 'Số điện thoại', type: 'tel', autoComplete: 'tel', required: false, pattern: '[0-9+ .\\-]{8,15}', title: 'Số điện thoại gồm 8 đến 15 chữ số' },
-  { key: 'address', label: 'Địa chỉ', type: 'text', autoComplete: 'street-address', required: false },
 ] as const
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const save = useSaveProfile()
   const [form, setForm] = useState({ name: profile.name, phone: profile.phone ?? '', address: profile.address ?? '' })
-  const changed = fields.some(({ key }) => form[key] !== (profile[key] ?? ''))
+  const changed = ([...fields.map(({ key }) => key), 'address'] as const).some((key) => form[key] !== (profile[key] ?? ''))
 
   return (
     <form
@@ -40,6 +39,11 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           {(control) => <input {...control} {...input} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} />}
         </Field>
       ))}
+      <Field label="Địa chỉ">
+        {(control) => (
+          <textarea {...control} rows={2} className="control h-auto resize-none py-3" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value.replace(/\n/g, ' ') })} autoComplete="street-address" />
+        )}
+      </Field>
       <Field label="Email" hint="Email dùng để đăng nhập nên không đổi được tại đây.">
         {(control) => <input {...control} className="control bg-subtle" value={profile.email} readOnly />}
       </Field>

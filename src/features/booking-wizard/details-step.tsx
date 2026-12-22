@@ -18,7 +18,7 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
       )}
 
       <Field label="Địa chỉ" error={errors.address}>
-        {(control) => <input {...control} value={draft.address} onChange={(event) => update({ address: event.target.value })} autoComplete="street-address" />}
+        {(control) => <textarea {...control} rows={2} className="control h-auto resize-none py-3" value={draft.address} onChange={(event) => update({ address: event.target.value.replace(/\n/g, ' ') })} autoComplete="street-address" />}
       </Field>
 
       {repair && (
