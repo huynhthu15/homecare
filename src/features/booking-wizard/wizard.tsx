@@ -111,6 +111,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
       <Card>
         <Stepper step={step} onSelect={goTo} />
         <div className="mb-4 mt-6 flex items-center justify-between gap-3">
+          {/* Focused by code when the step changes. unslop-anything-ignore focus-removed */}
           <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{stepLabels[step]}</h2>
           {draft.serviceId && <Button variant="ghost" onClick={restart}><RotateCcw size={16} aria-hidden />Làm lại</Button>}
         </div>

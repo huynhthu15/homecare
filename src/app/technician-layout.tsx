@@ -28,6 +28,7 @@ export function TechnicianLayout() {
           <button type="button" className={iconButtonClass} aria-label="Đăng xuất" title="Đăng xuất" onClick={() => signOut()}><LogOut size={20} /></button>
         </div>
       </header>
+      {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
       <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 pb-28 pt-6 outline-none sm:pb-12"><Outlet /></main>
       <nav aria-label="Điều hướng nhanh" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden">
         <div className="grid h-16 grid-cols-2">{nav.map((item) => <TabLink key={item.to} {...item} />)}</div>

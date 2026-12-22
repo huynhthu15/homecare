@@ -54,6 +54,7 @@ export function CustomerLayout() {
           </div>
         </header>
 
+        {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
         <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:pb-12">
           <Outlet />
         </main>

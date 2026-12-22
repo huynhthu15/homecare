@@ -22,3 +22,5 @@ Thumbs.db
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+.unslop-anything/wiring.json
