@@ -28,6 +28,14 @@ test('quick search opens with the keyboard and ignores accents', async ({ page }
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/book\?service=repair-washer/)
   await expect(page.getByRole('heading', { name: 'Chi tiết' })).toBeVisible()
+
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('ve sinh bep')
+  await page.keyboard.press('Enter')
+  await expect(page).not.toHaveURL(/repair-washer/)
+  await expect(page.getByLabel('Khu vực')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Làm lại' }).click()
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
 })
 
 test('a reminder leads to a maintenance booking without paying first', async ({ page }) => {

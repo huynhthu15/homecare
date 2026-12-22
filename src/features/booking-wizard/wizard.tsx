@@ -73,6 +73,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
     })
 
   const restart = () => {
+    sessionStorage.removeItem(key)
     setDraft(startDraft({ params: new URLSearchParams(), catalogue, address, devices, reminders }))
     setAttempted(false)
     setParams({}, { replace: true })

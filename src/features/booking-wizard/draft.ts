@@ -44,7 +44,7 @@ interface StartInput {
   reminders: Reminder[]
 }
 
-const originOf = (params: URLSearchParams) =>
+export const originOf = (params: URLSearchParams) =>
   ['service', 'device', 'reminder'].map((key) => params.get(key) ?? '').join('|')
 
 const NO_ORIGIN = '||'
