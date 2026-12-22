@@ -154,3 +154,19 @@ test("the phone number can be cleared", async () => {
   await call("/profile", { token, method: "PUT", body: { phone: "" } });
   assert.equal((await call("/profile", { token })).data.phone, "");
 });
+
+test("a declined maintenance visit makes its reminder bookable again", async () => {
+  const token = await login("khang.nguyen@example.com");
+  const technician = await technicianLogin();
+  const { data: reminder } = await call("/reminders", { token, method: "POST", body: { title: "Lau quạt", dueDate: "2030-05-01" } });
+  const { data: booking } = await call("/bookings", {
+    token, method: "POST", body: bookingBody("2030-05-01T02:30:00.000Z", { source: "reminder", reminderId: reminder.id })
+  });
+  const find = async () => (await call("/reminders", { token })).data.find((item) => item.id === reminder.id);
+  assert.equal((await find()).status, "scheduled");
+
+  const { job } = (await call(`/bookings/${booking.id}/tracking`, { token })).data;
+  await call(`/technician/jobs/${job.id}/status`, { token: technician, method: "PUT", body: { status: "Từ chối" } });
+  assert.equal((await find()).status, "pending");
+  assert.equal((await find()).bookingId, undefined);
+});
