@@ -1,0 +1,25 @@
+import type { ReactNode } from 'react'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useSession, type Session } from '@/lib/session'
+
+const homeOf = (role: Session['role']) => (role === 'technician' ? '/tech' : '/')
+
+export function RequireRole({ role, children }: { role: Session['role']; children: ReactNode }) {
+  const session = useSession()
+  const location = useLocation()
+
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  if (session.role !== role) return <Navigate to={homeOf(session.role)} replace />
+  return children
+}
+
+/** Also performs the redirect after signing in, back to the page the visitor first asked for. */
+export function GuestOnly() {
+  const session = useSession()
+  const from = (useLocation().state as { from?: string } | null)?.from
+
+  if (!session) return <Outlet />
+  const home = homeOf(session.role)
+  const allowed = from && from.startsWith('/tech') === (session.role === 'technician')
+  return <Navigate to={allowed ? from : home} replace />
+}
