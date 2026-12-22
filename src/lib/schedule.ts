@@ -2,7 +2,7 @@
 const VN_OFFSET_MS = 7 * 3_600_000
 const DAY_MS = 86_400_000
 
-const isDateKey = (key: string) => /^\d{4}-\d{2}-\d{2}$/.test(key)
+export const isDateKey = (key: string) => /^\d{4}-\d{2}-\d{2}$/.test(key)
 
 /** Calendar day in Vietnam as YYYY-MM-DD. */
 export const dateKey = (date: Date = new Date()) => new Date(date.getTime() + VN_OFFSET_MS).toISOString().slice(0, 10)

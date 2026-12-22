@@ -1,5 +1,5 @@
 import { matchesText } from '@/lib/format'
-import { dateKey, formatDateKey, isPastSlot, toScheduledAt } from '@/lib/schedule'
+import { dateKey, formatDateKey, isDateKey, isPastSlot, toScheduledAt } from '@/lib/schedule'
 import type { BookingOptions, Device, NewBooking, Reminder, RepairOptions, Service, TechnicianOption } from '@/lib/types'
 
 export interface Draft {
@@ -65,7 +65,7 @@ export function startDraft({ params, catalogue, address, devices, reminders }: S
     room: device?.room && catalogue.repair.rooms.includes(device.room) ? device.room : '',
     urgencyId: catalogue.repair.urgencyLevels[0]?.id ?? '',
     addOnIds: [],
-    date: reminder && reminder.dueDate > dateKey() ? reminder.dueDate : dateKey(),
+    date: reminder && isDateKey(reminder.dueDate) && reminder.dueDate > dateKey() ? reminder.dueDate : dateKey(),
     time: '',
     technicianId: '',
     voucher: '',

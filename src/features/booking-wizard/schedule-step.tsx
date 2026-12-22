@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { Field } from '@/components/ui/field'
-import { addDays, dateKey, isPastSlot, relativeDay, weekday } from '@/lib/schedule'
+import { addDays, dateKey, isDateKey, isPastSlot, relativeDay, weekday } from '@/lib/schedule'
 import { slotsFor } from './draft'
 import type { StepProps } from './step-props'
 
@@ -34,7 +34,7 @@ export function ScheduleStep({ draft, catalogue, service, errors, update, availa
           ))}
         </ChoiceGroup>
         <Field label="Hoặc chọn ngày khác" className="sm:max-w-60">
-          {(control) => <input {...control} type="date" min={today} value={draft.date} onChange={(event) => update({ date: event.target.value || today })} />}
+          {(control) => <input {...control} type="date" min={today} max={addDays(today, 365)} value={draft.date} onChange={(event) => update({ date: isDateKey(event.target.value) ? event.target.value : today })} />}
         </Field>
       </div>
 
