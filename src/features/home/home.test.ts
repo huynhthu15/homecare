@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import type { Booking, Payment, Reminder } from '@/lib/types'
+import { nextAction } from './next-action'
+import { monthlySpending } from './spending'
+
+const now = new Date('2026-12-22T03:00:00Z')
+const booking = (extra: Partial<Booking>): Booking => ({
+  id: 'BK', service: 'Vệ sinh', domain: '', time: '', status: 'Chờ xác nhận thanh toán', amount: 1, createdAt: '', ...extra,
+})
+const reminder: Reminder = { id: 'RM', deviceId: '', deviceName: 'Quạt', title: 'Lau quạt', type: '', domain: '', dueDate: '2026-12-20', status: 'pending' }
+
+describe('home', () => {
+  it('puts a visit in progress before payment, and payment before maintenance', () => {
+    const unpaid = booking({ id: 'A' })
+    expect(nextAction([unpaid, booking({ id: 'B', status: 'Đang di chuyển' })], [reminder], now).to).toBe('/bookings/B')
+    expect(nextAction([unpaid], [reminder], now).to).toBe('/payments/A')
+    expect(nextAction([], [reminder], now).to).toBe('/book?reminder=RM')
+    expect(nextAction([], [{ ...reminder, dueDate: '2027-03-01' }], now).to).toBe('/book')
+  })
+
+  it('groups spending by Vietnamese month across a year boundary', () => {
+    const payment = (createdAt: string, amount: number) => ({ createdAt, amount }) as Payment
+    const months = monthlySpending(
+      [payment('2026-11-30T18:00:00Z', 5), payment('2026-12-05T00:00:00Z', 7), payment('2025-12-05T00:00:00Z', 9)], 6, now,
+    )
+    expect(months.map((item) => item.label)).toEqual(['T7', 'T8', 'T9', 'T10', 'T11', 'T12'])
+    expect(months.at(-1)?.total).toBe(12)
+    expect(monthlySpending([], 3, new Date('2027-01-15T00:00:00Z')).map((item) => item.key)).toEqual(['2026-11', '2026-12', '2027-01'])
+  })
+})
