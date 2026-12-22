@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: 248 250 252;
+    --surface: 255 255 255;
+    --subtle: 241 245 249;
+    --line: 226 232 240;
+    --control: 118 132 153;
+    --ink: 2 6 23;
+    --muted: 71 85 105;
+    --primary: 3 105 161;
+    --primary-ink: 255 255 255;
+    --primary-soft: 224 242 254;
+    --cta: 249 115 22;
+    --cta-hover: 251 140 60;
+    --cta-ink: 28 10 0;
+    --success: 4 108 78;
+    --success-soft: 220 252 236;
+    --warning: 146 64 14;
+    --warning-soft: 254 243 199;
+    --danger: 190 18 60;
+    --danger-soft: 255 235 238;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --canvas: 9 15 28;
+    --surface: 17 26 44;
+    --subtle: 27 39 62;
+    --line: 42 56 82;
+    --control: 112 130 160;
+    --ink: 241 245 249;
+    --muted: 166 180 202;
+    --primary: 56 189 248;
+    --primary-ink: 4 28 44;
+    --primary-soft: 12 46 74;
+    --success: 110 231 183;
+    --success-soft: 10 50 40;
+    --warning: 252 211 77;
+    --warning-soft: 56 41 10;
+    --danger: 253 164 175;
+    --danger-soft: 66 20 36;
+  }
+
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  [role='option'],
+  label:has(input[type='radio'], input[type='checkbox']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    .print-area,
+    .print-area * {
+      visibility: visible;
+    }
+    .print-area {
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+@layer components {
+  .control {
+    @apply h-12 w-full rounded-control border border-control bg-surface px-4 text-base text-ink transition-colors placeholder:text-muted focus:border-primary aria-[invalid=true]:border-danger;
+  }
+}

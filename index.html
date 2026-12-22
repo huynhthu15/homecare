@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0369a1" />
+    <meta name="description" content="Đặt lịch vệ sinh, sửa chữa, bảo trì thiết bị và theo dõi kỹ thuật viên tại nhà." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>HomeCare</title>
+    <script>
+      // Applied before first paint so dark mode does not flash white.
+      try {
+        const theme = localStorage.getItem('homecare_theme')
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
