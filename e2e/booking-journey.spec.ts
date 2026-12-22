@@ -26,13 +26,13 @@ test('a booking goes from request to completed visit', async ({ browser }) => {
   await customer.getByRole('button', { name: 'Tiếp tục' }).click()
 
   await customer.getByRole('radio', { name: /Ngày mai/ }).check()
-  await customer.getByRole('radio', { name: '10:00' }).check()
+  await customer.getByRole('radio', { name: '13:30' }).check()
   await customer.getByRole('radio', { name: /Phạm Quốc Việt/ }).check()
   await customer.getByRole('button', { name: 'Tiếp tục' }).click()
 
   // Back returns to the previous step rather than leaving the wizard.
   await customer.goBack()
-  await expect(customer.getByRole('radio', { name: '10:00' })).toBeChecked()
+  await expect(customer.getByRole('radio', { name: '13:30' })).toBeChecked()
   await customer.getByRole('button', { name: 'Tiếp tục' }).click()
   await customer.getByLabel(/Mã ưu đãi/).fill('homecare10')
   await expect(customer.getByText('Đã áp dụng ưu đãi.')).toBeVisible()
@@ -44,7 +44,7 @@ test('a booking goes from request to completed visit', async ({ browser }) => {
   await expect(customer.getByText('Đã thanh toán', { exact: true })).toBeVisible()
 
   await signIn(worker, technician)
-  await worker.getByRole('link', { name: /Vệ sinh bếp.*Ngày mai, 10:00/ }).click()
+  await worker.getByRole('link', { name: /Vệ sinh bếp.*Ngày mai, 13:30/ }).click()
   await worker.getByRole('button', { name: 'Nhận việc' }).click()
   await worker.getByRole('button', { name: 'Bắt đầu di chuyển' }).click()
   await worker.getByRole('button', { name: 'Bật chia sẻ vị trí' }).click()
