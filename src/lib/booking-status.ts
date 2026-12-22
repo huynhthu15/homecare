@@ -51,6 +51,15 @@ const time = (booking: Booking) => Date.parse(booking.scheduledAt ?? '') || Numb
 export const activeBookings = (bookings: Booking[]) =>
   bookings.filter((item) => !isFinished(item.status)).sort((a, b) => time(a) - time(b))
 
+/** Declined visits that are still ahead and have not been booked again. */
+export const declinedBookings = (bookings: Booking[], now = new Date()) =>
+  bookings.filter(
+    (item) =>
+      item.status === 'Từ chối' &&
+      Date.parse(item.scheduledAt ?? '') > now.getTime() &&
+      !bookings.some((other) => other.service === item.service && other.createdAt > item.createdAt && other.status !== 'Từ chối'),
+  )
+
 /** When each step was reached, for steps whose time was recorded. */
 export function stepTimes(createdAt: string, history: StatusEvent[] = []): (string | undefined)[] {
   const times: (string | undefined)[] = [createdAt, undefined, undefined, undefined, undefined]

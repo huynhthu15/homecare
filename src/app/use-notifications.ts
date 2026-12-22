@@ -1,4 +1,4 @@
-import { activeBookings, needsPayment, statusInfo, type Tone } from '@/lib/booking-status'
+import { activeBookings, declinedBookings, needsPayment, statusInfo, type Tone } from '@/lib/booking-status'
 import { useAlerts, useBookings, useReminders } from '@/lib/queries'
 import { describeDue, formatAppointment } from '@/lib/schedule'
 import { useNotificationPreferences, type NotificationTopic } from '@/lib/notification-preferences'
@@ -17,11 +17,20 @@ export interface Notification {
 export function useNotifications() {
   const [readList, setReadList] = useStoredList(`homecare_read_${useSession()?.id ?? ''}`)
   const { isEnabled } = useNotificationPreferences()
-  const bookings = activeBookings(useBookings().data ?? [])
+  const allBookings = useBookings().data ?? []
+  const bookings = activeBookings(allBookings)
   const reminders = useReminders().data ?? []
   const alerts = useAlerts().data ?? []
 
   const all: Notification[] = [
+    ...declinedBookings(allBookings).map((item) => ({
+      id: `booking-${item.id}-${item.status}`,
+      topic: 'progress' as const,
+      title: `${item.service}: cần đổi kỹ thuật viên`,
+      detail: formatAppointment(item),
+      tone: 'danger' as const,
+      to: `/bookings/${encodeURIComponent(item.id)}`,
+    })),
     ...bookings.filter(needsPayment).map((item) => ({
       id: `pay-${item.id}`,
       topic: 'payment' as const,

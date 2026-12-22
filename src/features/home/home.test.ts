@@ -18,6 +18,13 @@ describe('home', () => {
     expect(nextAction([], [{ ...reminder, dueDate: '2027-03-01' }], now).to).toBe('/book')
   })
 
+  it('asks to replace a declined visit until it is booked again', () => {
+    const declined = booking({ id: 'C', status: 'Từ chối', scheduledAt: '2026-12-25T03:00:00Z', createdAt: '2026-12-21' })
+    expect(nextAction([declined], [reminder], now).to).toBe('/bookings/C')
+    expect(nextAction([declined, booking({ id: 'D', status: 'Đã nhận', createdAt: '2026-12-22' })], [], now).to).not.toBe('/bookings/C')
+    expect(nextAction([{ ...declined, scheduledAt: '2026-12-01T03:00:00Z' }], [], now).to).toBe('/book')
+  })
+
   it('groups spending by Vietnamese month across a year boundary', () => {
     const payment = (createdAt: string, amount: number) => ({ createdAt, amount }) as Payment
     const months = monthlySpending(

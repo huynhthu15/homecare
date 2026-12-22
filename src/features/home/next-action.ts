@@ -1,4 +1,4 @@
-import { activeBookings, needsPayment, statusInfo } from '@/lib/booking-status'
+import { activeBookings, declinedBookings, needsPayment, statusInfo } from '@/lib/booking-status'
 import { daysBetween, dateKey, describeDue, formatAppointment } from '@/lib/schedule'
 import type { Booking, Reminder } from '@/lib/types'
 
@@ -9,7 +9,7 @@ export interface NextAction {
   to: string
 }
 
-/** The single most useful thing to do now: follow a visit in progress, pay, then catch up on maintenance. */
+/** The single most useful thing to do now: follow a visit in progress, replace a declined one, pay, then catch up on maintenance. */
 export function nextAction(bookings: Booking[], reminders: Reminder[], now = new Date()): NextAction {
   const active = activeBookings(bookings)
   const moving = active.find((item) => statusInfo(item.status).step >= 2)
@@ -19,6 +19,16 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
       detail: `${moving.technician}: ${statusInfo(moving.status).label.toLowerCase()}.`,
       cta: 'Theo dõi',
       to: `/bookings/${encodeURIComponent(moving.id)}`,
+    }
+  }
+
+  const declined = declinedBookings(bookings, now)[0]
+  if (declined) {
+    return {
+      title: `${declined.service} cần đổi kỹ thuật viên`,
+      detail: `Kỹ thuật viên không nhận lịch ${formatAppointment(declined, now).toLowerCase()}.`,
+      cta: 'Xem lịch hẹn',
+      to: `/bookings/${encodeURIComponent(declined.id)}`,
     }
   }
 
