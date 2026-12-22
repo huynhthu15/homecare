@@ -1,5 +1,5 @@
 import { activeBookings, declinedBookings, needsPayment, statusInfo } from '@/lib/booking-status'
-import { daysBetween, dateKey, describeDue, formatAppointment } from '@/lib/schedule'
+import { daysBetween, dateKey, describeDue, formatAppointment, midSentence } from '@/lib/schedule'
 import type { Booking, Reminder } from '@/lib/types'
 
 export interface NextAction {
@@ -26,7 +26,7 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
   if (declined) {
     return {
       title: `${declined.service} cần đổi kỹ thuật viên`,
-      detail: `Kỹ thuật viên không nhận lịch ${formatAppointment(declined, now).toLowerCase()}.`,
+      detail: `Kỹ thuật viên không nhận lịch ${midSentence(formatAppointment(declined, now))}.`,
       cta: 'Xem lịch hẹn',
       to: `/bookings/${encodeURIComponent(declined.id)}`,
     }
@@ -36,7 +36,7 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
   if (unpaid) {
     return {
       title: `Thanh toán để giữ lịch ${unpaid.service.toLowerCase()}`,
-      detail: `Lịch hẹn ${formatAppointment(unpaid, now).toLowerCase()}.`,
+      detail: `Lịch hẹn ${midSentence(formatAppointment(unpaid, now))}.`,
       cta: 'Thanh toán',
       to: `/payments/${encodeURIComponent(unpaid.id)}`,
     }

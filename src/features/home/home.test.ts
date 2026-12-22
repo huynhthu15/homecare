@@ -14,6 +14,8 @@ describe('home', () => {
     const unpaid = booking({ id: 'A' })
     expect(nextAction([unpaid, booking({ id: 'B', status: 'Đang di chuyển' })], [reminder], now).to).toBe('/bookings/B')
     expect(nextAction([unpaid], [reminder], now).to).toBe('/payments/A')
+    expect(nextAction([{ ...unpaid, scheduledAt: '2026-12-22T08:30:00Z' }], [], now).detail).toBe('Lịch hẹn hôm nay, 15:30.')
+    expect(nextAction([{ ...unpaid, scheduledAt: '2026-12-30T08:30:00Z' }], [], now).detail).toBe('Lịch hẹn T4, 30/12/2026, 15:30.')
     expect(nextAction([], [reminder], now).to).toBe('/book?reminder=RM')
     expect(nextAction([], [{ ...reminder, dueDate: '2027-03-01' }], now).to).toBe('/book')
   })

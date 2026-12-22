@@ -39,6 +39,9 @@ export function formatAppointment(item: { scheduledAt?: string | null; time: str
   return `${relativeDay(dateKey(date), now)}, ${clock}`
 }
 
+/** For use inside a sentence: "hôm nay", but still "T4". */
+export const midSentence = (label: string) => label.replace(/^(Hôm|Ngày)/, (word) => word.toLowerCase())
+
 export function describeDue(key: string, now = new Date()): { label: string; overdue: boolean; soon: boolean } {
   if (!isDateKey(key)) return { label: key || 'Chưa đặt hạn', overdue: false, soon: false }
   const diff = daysBetween(dateKey(now), key)
