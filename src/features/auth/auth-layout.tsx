@@ -16,20 +16,19 @@ export function AuthLayout({ title, description, children }: { title: string; de
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-sky-950 p-12 text-white lg:flex">
+      <aside className="hidden flex-col gap-24 bg-sky-950 p-12 text-white lg:flex">
         <Logo />
         <div className="max-w-md">
           <p className="text-4xl font-bold leading-tight">Nhà cửa có người lo, bạn chỉ cần chọn giờ.</p>
           <ul className="mt-10 space-y-6">
             {points.map(({ icon: Icon, title: heading, detail }) => (
               <li key={heading} className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-white/10 text-orange-300"><Icon size={22} aria-hidden /></span>
+                <Icon size={24} className="mt-0.5 shrink-0 text-orange-300" aria-hidden />
                 <span><span className="block font-semibold">{heading}</span><span className="text-sky-100">{detail}</span></span>
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-sm text-sky-200">Dành cho khách hàng và kỹ thuật viên HomeCare</p>
       </aside>
 
       <main className="flex flex-col px-5 py-5 sm:px-10">
