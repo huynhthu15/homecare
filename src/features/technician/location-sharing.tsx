@@ -19,10 +19,7 @@ export function useLocationSharing() {
   return value
 }
 
-const positionError = (error: GeolocationPositionError) =>
-  error.code === error.PERMISSION_DENIED
-    ? 'Bạn chưa cho phép truy cập vị trí. Hãy bật quyền này trong trình duyệt.'
-    : 'Không lấy được vị trí hiện tại.'
+const SIGNAL_LOST_AFTER_MS = 30_000
 
 export function LocationSharingProvider({ children }: { children: ReactNode }) {
   const [jobId, setJobId] = useState<string | null>(null)
@@ -49,9 +46,15 @@ export function LocationSharingProvider({ children }: { children: ReactNode }) {
         )
       },
       (error) => {
-        if (error.code === error.TIMEOUT) return
-        toast.error(positionError(error))
-        setJobId(null)
+        if (error.code === error.PERMISSION_DENIED) {
+          toast.error('Bạn chưa cho phép truy cập vị trí. Hãy bật quyền này trong trình duyệt.')
+          setJobId(null)
+          return
+        }
+        // A tunnel or a basement passes: keep watching, and say so only when the gap is noticeable.
+        if (Date.now() - lastAttempt.current > SIGNAL_LOST_AFTER_MS) {
+          toast.warning('Chưa bắt được vị trí. Ứng dụng sẽ tự gửi khi có tín hiệu.', { id: 'signal-lost' })
+        }
       },
       { enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 },
     )
