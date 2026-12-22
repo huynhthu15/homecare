@@ -46,6 +46,11 @@
     --danger-soft: 66 20 36;
   }
 
+  /* Keeps a focused control clear of the sticky header and the bars at the bottom. */
+  html {
+    scroll-padding: 5rem 0 10rem;
+  }
+
   body {
     @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
   }

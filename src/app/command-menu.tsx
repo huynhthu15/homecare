@@ -47,7 +47,7 @@ function CommandContent({ onDone }: { onDone: () => void }) {
       <Command.Input
         autoFocus
         placeholder="Gõ để tìm, không cần dấu"
-        className="h-14 w-full border-b border-line bg-transparent px-4 text-base outline-none placeholder:text-muted"
+        className="h-14 w-full border-b border-line bg-transparent px-4 text-base outline-none placeholder:text-muted focus-visible:border-primary"
       />
       <Command.List className="max-h-[60dvh] overflow-y-auto p-2">
         <Command.Empty className="p-8 text-center text-sm text-muted">Không có kết quả phù hợp.</Command.Empty>
