@@ -13,6 +13,7 @@ export interface Session {
 
 let cachedRaw: string | null = null
 let cached: Session | null = null
+let signedOut = false
 
 /** Returns the same object until storage changes, as useSyncExternalStore requires. */
 export function getSession(): Session | null {
@@ -28,11 +29,19 @@ export function getSession(): Session | null {
   return cached
 }
 
-export function setSession(session: Session | null) {
+export function setSession(session: Session | null, byUser = false) {
+  signedOut = byUser
   if (session) localStorage.setItem(KEY, JSON.stringify(session))
   else localStorage.removeItem(KEY)
   window.dispatchEvent(new Event(CHANGED))
 }
+
+/** Unlike an expired session, signing out must not send the next person to this one's last page. */
+export function signOut() {
+  setSession(null, true)
+}
+
+export const wasSignedOut = () => signedOut
 
 function subscribe(listener: () => void) {
   window.addEventListener('storage', listener)

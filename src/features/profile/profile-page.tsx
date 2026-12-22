@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Loaded } from '@/components/ui/states'
 import { notificationTopics, useNotificationPreferences } from '@/lib/notification-preferences'
 import { usePaymentMethods, useProfile } from '@/lib/queries'
-import { setSession } from '@/lib/session'
+import { signOut } from '@/lib/session'
 import { useTheme, type Theme } from '@/lib/theme'
 import { PaymentMethods } from './payment-methods'
 import { ProfileForm } from './profile-form'
@@ -33,7 +33,7 @@ export default function ProfilePage() {
         </div>
         <div className="space-y-4">
           <Preferences />
-          <Button variant="danger" className="w-full" onClick={() => setSession(null)}><LogOut size={18} aria-hidden />Đăng xuất</Button>
+          <Button variant="danger" className="w-full" onClick={() => signOut()}><LogOut size={18} aria-hidden />Đăng xuất</Button>
         </div>
       </div>
     </>

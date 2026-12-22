@@ -13,6 +13,17 @@ test('visitors return to the page they asked for after signing in', async ({ pag
   await expect(page).toHaveURL(/bookings\?view=finished/)
 })
 
+test('signing out does not hand the last page to the next person', async ({ page }) => {
+  await signIn(page, customers.khang)
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await expect(page).toHaveURL(/login/)
+  await page.getByLabel('Email hoặc mã kỹ thuật viên').fill(customers.linh)
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('123456')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
 test('each role stays in its own area', async ({ page }) => {
   await signIn(page, technician)
   await expect(page).toHaveURL(/\/tech$/)
