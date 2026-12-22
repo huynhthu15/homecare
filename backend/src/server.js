@@ -589,6 +589,11 @@ async function handleTechnician(pathname, request, response) {
   sendJson(response, 404, { message: "Không tìm thấy endpoint technician" });
 }
 
+function healthFrom(value, fallback) {
+  const health = Number(value ?? fallback);
+  return Number.isFinite(health) ? Math.min(Math.max(health, 0), 100) : fallback;
+}
+
 // Everything else belongs to one customer and needs a valid session.
 const PUBLIC_PATHS = [
   "/health",
@@ -724,7 +729,7 @@ async function handleApi(pathname, request, response) {
       room: String(body.room || "").trim(),
       brand: String(body.brand || "").trim(),
       status: String(body.status || "Đang hoạt động").trim(),
-      health: Math.min(Math.max(Number(body.health || 85), 0), 100),
+      health: healthFrom(body.health, 85),
       energy: String(body.energy || "Ổn định").trim(),
       nextService: String(body.nextService || "Theo lịch định kỳ").trim(),
       lastService: String(body.lastService || "Chưa có").trim(),
@@ -761,7 +766,7 @@ async function handleApi(pathname, request, response) {
     device.room = String(body.room || device.room || "").trim();
     device.brand = String(body.brand || device.brand || "").trim();
     device.status = String(body.status || device.status || "Đang hoạt động").trim();
-    device.health = Math.min(Math.max(Number(body.health ?? device.health ?? 85), 0), 100);
+    device.health = healthFrom(body.health, device.health ?? 85);
     device.energy = String(body.energy || device.energy || "Ổn định").trim();
     device.nextService = String(body.nextService || device.nextService || "Theo lịch định kỳ").trim();
     device.lastService = String(body.lastService || device.lastService || "Chưa có").trim();
@@ -880,6 +885,16 @@ async function handleApi(pathname, request, response) {
 
     if (!booking.service || !booking.time || !booking.address) {
       sendJson(response, 400, { message: "Dịch vụ, thời gian và địa chỉ là bắt buộc" });
+      return;
+    }
+
+    if (!Number.isFinite(booking.amount) || booking.amount < 0) {
+      sendJson(response, 400, { message: "Chi phí không hợp lệ" });
+      return;
+    }
+
+    if (booking.scheduledAt && Date.parse(booking.scheduledAt) <= Date.now()) {
+      sendJson(response, 400, { message: "Khung giờ này đã qua. Vui lòng chọn giờ khác." });
       return;
     }
 
