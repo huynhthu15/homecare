@@ -148,3 +148,9 @@ test("a customer cannot pay for someone else's booking", async () => {
   assert.equal(payment.status, 404);
   assert.equal((await call(`/bookings/${booking.id}/tracking`, { token: owner })).data.booking.paymentId, undefined);
 });
+
+test("the phone number can be cleared", async () => {
+  const token = await login("linh.tran@example.com");
+  await call("/profile", { token, method: "PUT", body: { phone: "" } });
+  assert.equal((await call("/profile", { token })).data.phone, "");
+});

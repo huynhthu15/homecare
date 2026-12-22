@@ -987,7 +987,7 @@ async function handleApi(pathname, request, response) {
     const profile = {
       ...latest,
       name: String(body.name || latest.name || "").trim(),
-      phone: String(body.phone || latest.phone || "").trim(),
+      phone: String(body.phone ?? latest.phone ?? "").trim(),
       email: String(body.email || latest.email || "").trim(),
       address: String(body.address ?? latest.address ?? "").trim(),
       updatedAt: new Date().toISOString()
