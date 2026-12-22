@@ -1,82 +1,91 @@
 # HomeCare Super App
 
-HomeCare is a single React application for customer services and technician workflows. All frontend modules are bundled and served by one Vite app; the Node.js backend remains a separate API service.
+HomeCare is a home-services web app. Customers book cleaning and repairs, follow the technician, look after their devices and pay. Technicians work through their jobs from a phone. One React app serves both roles; a small Node.js API stores the data.
 
 ## Features
 
-- Customer and technician sign-in from one portal.
-- Customer dashboard with cleaning, repair, appliance, booking, tracking, payment, and profile features.
-- Technician workspace for jobs, status updates, location, and reports.
-- User-scoped data stored by the backend in `backend/data/db.json`.
+**Customers**
 
-## Structure
+- Dashboard with the next thing to do, spending by month and maintenance reminders.
+- Four-step booking wizard with a running price and a draft that survives a reload.
+- Booking page with a progress timeline and the technician's last shared location, refreshed every 10 seconds.
+- Devices with health, room filter and reminders.
+- Checkout, payment history and printable receipts.
+- Quick search with Ctrl+K, which also matches Vietnamese typed without accents.
+- Light and dark themes, on phone and desktop layouts.
 
-```text
-homecare-superapp/
-├─ src/
-│  ├─ portal/       # Shared sign-in and role selection
-│  ├─ customer/     # Customer dashboard and navigation
-│  └─ features/     # Auth and business feature modules
-├─ public/          # Static assets
-└─ backend/         # API server and JSON data store
-```
+**Technicians**
+
+- Today's jobs, with one button for the next step.
+- Directions, calls to the customer and location sharing.
+- Checklist and photo report to complete a job.
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 20.19+ or 22.12+
 - npm
-
-## Install
-
-Install the frontend and backend dependencies once:
-
-```bash
-npm install
-cd backend
-npm install
-```
 
 ## Run
 
-Start the backend in one terminal:
-
 ```bash
-cd backend
-npm run dev
+npm install
+npm run dev:api   # API on http://localhost:4000
+npm run dev       # in a second terminal: app on http://127.0.0.1:3020
 ```
 
-Start the single frontend app in another terminal from the repository root:
+The backend has no dependencies of its own to install.
 
-```bash
-npm run dev
-```
+| Variable | Used by | Default |
+| --- | --- | --- |
+| `VITE_API_URL` | Frontend | `http://localhost:4000` |
+| `PORT` | Backend | `4000` |
+| `DB_PATH` | Backend | `backend/data/db.json` |
 
-Open <http://127.0.0.1:3020>. The API defaults to `http://localhost:4000`; override it with `VITE_API_URL` when needed.
+The API writes to `backend/data/db.json`, which is tracked in git. Point `DB_PATH` at another file to keep your working tree clean.
 
-## Sample Accounts
+## Sample accounts
 
 | Role | Account | Password |
 | --- | --- | --- |
 | Customer | `khang.nguyen@example.com` | `123456` |
 | Customer | `linh.tran@example.com` | `123456` |
-| Sample admin | `admin@homecare.test` | `123456` |
 | Technician | `TECH-088` | `123456` |
 
-## Build and Check
+`TECH-088` is the only technician who can sign in, so only bookings assigned to them move through every step.
 
-Build the complete frontend:
+## Structure
+
+```text
+src/
+  app/          Router, role guards, layouts, quick search, notifications
+  lib/          API client, session, scheduling, status and pricing rules
+  components/   Shared interface components
+  features/     auth, home, booking-wizard, bookings, devices, payments, profile, technician
+backend/
+  src/          API server, JSON store, booking and job rules
+  test/         API tests
+e2e/            Playwright tests
+```
+
+## Checks
 
 ```bash
+npm run typecheck
+npm run lint
+npm test            # unit tests
+npm run test:api    # API tests
+npm run test:e2e    # browser tests; run `npx playwright install chromium` once first
 npm run build
 ```
 
-Check the backend server syntax:
+API and browser tests use a temporary database.
 
-```bash
-cd backend
-node --check src/server.js
-```
+## Known limits
 
-## Backend API
+This is a demo. Before real use:
 
-The backend runs independently on port `4000` and stores data in `backend/data/db.json`. It provides authentication, technician workspace, dashboard, services, devices, reminders, bookings, payments, and profile APIs. Service and application options are served by `/booking-options`, `/repair-options`, `/profile-options`, `/payment-gateways`, and `/technicians`; backend defaults are maintained in `backend/src/store.js` and migrated into existing databases when missing.
+- Session tokens are not signed, so they can be forged.
+- `/bookings`, `/payments` and `/devices` return every user's records to anonymous callers.
+- Technician passwords are stored in plain text.
+- Payment is simulated; no money moves.
+- There is no arrival estimate, because customer addresses have no coordinates.
