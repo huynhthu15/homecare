@@ -11,12 +11,25 @@ export class ApiError extends Error {
   }
 }
 
+interface Outgoing {
+  method: string
+  headers: Record<string, string>
+  body?: string
+}
+
+/** The demo build has no server: the same API code answers inside the browser. */
+async function send(path: string, init: Outgoing) {
+  if (import.meta.env.MODE !== 'demo') return fetch(`${BASE_URL}${path}`, init)
+  const { demoFetch } = await import('@/demo/demo-api')
+  return demoFetch(path, init)
+}
+
 export async function api<T>(path: string, init: { method?: 'GET' | 'POST' | 'PUT'; body?: unknown } = {}): Promise<T> {
   const token = getSession()?.token
   let response: Response
 
   try {
-    response = await fetch(`${BASE_URL}${path}`, {
+    response = await send(path, {
       method: init.method ?? 'GET',
       headers: {
         ...(init.body !== undefined && { 'Content-Type': 'application/json' }),
