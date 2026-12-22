@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const dbPath = resolve(__dirname, "../data/db.json");
+const dbPath = process.env.DB_PATH || resolve(__dirname, "../data/db.json");
 
 const initialData = {
   users: [
