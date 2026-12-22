@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
 import { Loaded } from '@/components/ui/states'
+import { SwitchRow } from '@/components/ui/switch-row'
 import { notificationTopics, useNotificationPreferences } from '@/lib/notification-preferences'
 import { usePaymentMethods, useProfile } from '@/lib/queries'
 import { signOut } from '@/lib/session'
@@ -53,12 +54,9 @@ function Preferences() {
             </Choice>
           ))}
         </ChoiceGroup>
-        <ChoiceGroup legend="Thông báo trong ứng dụng" className="grid gap-2">
+        <ChoiceGroup legend="Thông báo trong ứng dụng" className="divide-y divide-line">
           {notificationTopics.map((item) => (
-            <Choice key={item.id} type="checkbox" name="topic" checked={isEnabled(item.id)} onChange={() => toggle(item.id)} className="items-center justify-between gap-4">
-              <span><span className="block font-semibold">{item.label}</span><span className="text-muted">{item.detail}</span></span>
-              <span aria-hidden className="shrink-0 font-semibold">{isEnabled(item.id) ? 'Bật' : 'Tắt'}</span>
-            </Choice>
+            <SwitchRow key={item.id} label={item.label} detail={item.detail} checked={isEnabled(item.id)} onChange={() => toggle(item.id)} />
           ))}
         </ChoiceGroup>
       </div>
