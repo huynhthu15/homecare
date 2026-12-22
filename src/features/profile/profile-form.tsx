@@ -9,7 +9,7 @@ import type { Profile } from '@/lib/types'
 
 const fields = [
   { key: 'name', label: 'Họ và tên', type: 'text', autoComplete: 'name', required: true },
-  { key: 'phone', label: 'Số điện thoại', type: 'tel', autoComplete: 'tel', required: false },
+  { key: 'phone', label: 'Số điện thoại', type: 'tel', autoComplete: 'tel', required: false, pattern: '[0-9+ .\\-]{8,15}', title: 'Số điện thoại gồm 8 đến 15 chữ số' },
   { key: 'address', label: 'Địa chỉ', type: 'text', autoComplete: 'street-address', required: false },
 ] as const
 
@@ -25,6 +25,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         event.preventDefault()
         save.mutate(form, {
           onSuccess: (saved) => {
+            // Show what was stored: blank names are refused and extra spaces removed.
+            setForm({ name: saved.name, phone: saved.phone ?? '', address: saved.address ?? '' })
             const session = getSession()
             if (session) setSession({ ...session, name: saved.name })
             toast.success('Đã lưu thông tin')
