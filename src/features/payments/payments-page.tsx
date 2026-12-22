@@ -8,7 +8,8 @@ import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { needsPayment } from '@/lib/booking-status'
 import { formatCurrency, formatDateTime } from '@/lib/format'
-import { useBookings, usePayments } from '@/lib/queries'
+import { useBookingOptions, useBookings, usePayments } from '@/lib/queries'
+import { paymentFeeNote } from '@/lib/pricing'
 import { formatAppointment } from '@/lib/schedule'
 import type { Booking, Payment } from '@/lib/types'
 import { Receipt } from './receipt'
@@ -17,10 +18,10 @@ export default function PaymentsPage() {
   return (
     <>
       <PageHeader title="Thanh toán" />
-      <Loaded queries={[useBookings(), usePayments()]}>
-        {(bookings, payments) => (
+      <Loaded queries={[useBookings(), usePayments(), useBookingOptions()]}>
+        {(bookings, payments, options) => (
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            <Pending bookings={bookings.filter(needsPayment)} />
+            <Pending bookings={bookings.filter(needsPayment)} protectionRate={options.paymentProtectionRate} />
             <History payments={[...payments].sort((a, b) => b.createdAt.localeCompare(a.createdAt))} />
           </div>
         )}
@@ -29,9 +30,9 @@ export default function PaymentsPage() {
   )
 }
 
-function Pending({ bookings }: { bookings: Booking[] }) {
+function Pending({ bookings, protectionRate }: { bookings: Booking[]; protectionRate: number }) {
   return (
-    <Card title="Cần thanh toán">
+    <Card title="Cần thanh toán" description={bookings.length > 0 ? paymentFeeNote(protectionRate) : undefined}>
       {bookings.length === 0 && <EmptyState icon={CircleCheck} title="Bạn đã thanh toán hết" />}
       <ul className="divide-y divide-line">
         {bookings.map((item) => (

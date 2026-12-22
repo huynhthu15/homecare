@@ -1,7 +1,7 @@
 import { PriceLines } from '@/components/price-lines'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { findVoucher, quoteBooking } from '@/lib/pricing'
+import { findVoucher, paymentFeeNote, quoteBooking } from '@/lib/pricing'
 import { relativeDay } from '@/lib/schedule'
 import type { StepProps } from './step-props'
 
@@ -42,6 +42,7 @@ export function ReviewStep({ draft, catalogue, service, update, onEdit }: StepPr
       <div className="lg:hidden">
         <PriceLines quote={quoteBooking({ service, options: catalogue.options, repair: catalogue.repair, urgency, addOnIds: draft.addOnIds, voucher: draft.voucher })} />
       </div>
+      <p className="text-sm text-muted">{paymentFeeNote(catalogue.options.paymentProtectionRate)}</p>
     </div>
   )
 }
