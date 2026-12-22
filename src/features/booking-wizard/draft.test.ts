@@ -58,6 +58,11 @@ describe('booking draft', () => {
     })
   })
 
+  it('asks for payment when a device booking has no reminder', () => {
+    const draft = { ...start('service=clean'), deviceId: 'D1', time: '08:00', technicianId: 'T1' }
+    expect(toBooking(draft, catalogue, 5).source).toBe('booking')
+  })
+
   it('resumes a draft unless the link asks for something else', () => {
     sessionStorage.setItem('k', JSON.stringify(start('service=clean')))
     expect(readDraft('k', new URLSearchParams())?.serviceId).toBe('clean')

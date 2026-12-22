@@ -145,7 +145,7 @@ export function toBooking(draft: Draft, catalogue: Catalogue, total: number): Ne
     voucher: draft.voucher.trim().toUpperCase(),
     addOns: repair ? [] : draft.addOnIds,
     priority: repair ? urgency?.label : undefined,
-    source: draft.deviceId || draft.reminderId ? 'reminder' : 'booking',
+    source: draft.reminderId ? 'reminder' : 'booking',
     reminderId: draft.reminderId,
     deviceId: draft.deviceId,
     deviceName: draft.deviceName,
