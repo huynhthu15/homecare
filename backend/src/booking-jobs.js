@@ -1,0 +1,158 @@
+// Links customer bookings to technician jobs and keeps both statuses in step.
+// Appointments are stored as an absolute `scheduledAt`; the service operates in Vietnam (UTC+7).
+
+const VN_OFFSET = "+07:00";
+const DAY_MS = 86_400_000;
+const LIVE_LOCATION_STATUSES = ["Đang di chuyển", "Đang thực hiện"];
+const INACTIVE_STATUSES = ["đã hủy", "hoàn tất", "hoàn thành", "từ chối", "cancelled", "completed"];
+
+const checklistByDomain = {
+  Cleaning: ["Chụp ảnh trước", "Vệ sinh theo gói dịch vụ", "Dọn khu vực làm việc", "Chụp ảnh sau"],
+  Repair: ["Chẩn đoán lỗi", "Báo giá linh kiện", "Sửa chữa và chạy thử", "Khách nghiệm thu"],
+  Appliance: ["Kiểm tra tổng quát", "Vệ sinh và bảo trì", "Chạy thử thiết bị", "Khuyến nghị sử dụng"]
+};
+
+const normalize = (value = "") => String(value).trim().toLowerCase().replace(/\s+/g, " ");
+
+export const isActiveStatus = (status) => !INACTIVE_STATUSES.includes(normalize(status));
+
+export function toIsoOrNull(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+const vnDateKey = (date) => new Date(date.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
+
+/** Older records only hold text such as "Hôm nay, 15:30", which is relative to when they were created. */
+export function scheduleFromText(time, createdAt) {
+  const match = /^(.*?),\s*(\d{1,2}):(\d{2})$/.exec(String(time || "").trim());
+  if (!match) return null;
+
+  const [, day, hour, minute] = match;
+  const clock = `${hour.padStart(2, "0")}:${minute}:00${VN_OFFSET}`;
+  const calendar = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(day);
+
+  if (calendar) {
+    const [, d, m, y] = calendar;
+    return toIsoOrNull(`${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}T${clock}`);
+  }
+
+  const created = new Date(createdAt || Number.NaN);
+  const offset = { "hôm nay": 0, "ngày mai": 1 }[normalize(day)];
+  if (offset === undefined || Number.isNaN(created.getTime())) return null;
+
+  return toIsoOrNull(`${vnDateKey(new Date(created.getTime() + offset * DAY_MS))}T${clock}`);
+}
+
+/** Fills fields that records created by the previous version do not have. */
+export function upgradeRecords(db) {
+  for (const item of [...(db.bookings || []), ...(db.technicianJobs || [])]) {
+    item.scheduledAt ??= scheduleFromText(item.time, item.createdAt);
+  }
+  for (const payment of db.payments || []) {
+    const booking = (db.bookings || []).find((item) => item.id === payment.bookingId);
+    if (booking && !booking.paymentId) {
+      booking.paymentId = payment.id;
+      booking.paidAt = payment.createdAt;
+    }
+  }
+  return db;
+}
+
+function sameSlot(item, slot) {
+  if (slot.scheduledAt && item.scheduledAt) return item.scheduledAt === slot.scheduledAt;
+  return Boolean(slot.time) && normalize(item.time) === normalize(slot.time);
+}
+
+export function bookedTechnicianNames(db, slot) {
+  const fromBookings = db.bookings
+    .filter((item) => item.technician && sameSlot(item, slot) && isActiveStatus(item.status))
+    .map((item) => item.technician);
+  const fromJobs = db.technicianJobs
+    .filter((item) => sameSlot(item, slot) && isActiveStatus(item.status))
+    .map((item) => db.technicians.find((technician) => technician.id === item.technicianId)?.name)
+    .filter(Boolean);
+  return Array.from(new Set([...fromBookings, ...fromJobs]));
+}
+
+/** Creates the technician's job once. Technicians without an account get none. */
+export function ensureJobForBooking(db, booking) {
+  const existing = db.technicianJobs.find((job) => job.bookingId === booking.id);
+  if (existing) return existing;
+
+  const technician = db.technicians.find((item) => item.name === booking.technician);
+  if (!technician) return null;
+
+  const profile = db.profiles.find((item) => item.id === booking.userId);
+  const now = new Date().toISOString();
+  const job = {
+    id: `HC-${booking.id.replace(/^BK-/, "")}`,
+    bookingId: booking.id,
+    technicianId: technician.id,
+    service: booking.service,
+    customer: profile?.name || "Khách hàng",
+    phone: profile?.phone || "",
+    address: booking.address,
+    time: booking.time,
+    scheduledAt: booking.scheduledAt,
+    status: "Chờ nhận",
+    fee: booking.amount,
+    priority: booking.priority || "Tiêu chuẩn",
+    note: booking.note,
+    checklist: checklistByDomain[booking.domain] || checklistByDomain.Appliance,
+    history: [{ status: "Chờ nhận", at: now }],
+    createdAt: now
+  };
+  db.technicianJobs.push(job);
+  return job;
+}
+
+export function applyJobStatus(db, job, status, technician, at = new Date().toISOString()) {
+  job.status = status;
+  job.updatedAt = at;
+  job.history = [...(job.history || []), { status, at }];
+
+  const booking = db.bookings.find((item) => item.id === job.bookingId);
+  if (booking) {
+    booking.status = status;
+    booking.technician = technician.name;
+  }
+}
+
+/** Records payment on the booking without hiding the progress of a job already under way. */
+export function markBookingPaid(db, booking, payment) {
+  const hasJob = db.technicianJobs.some((job) => job.bookingId === booking.id);
+  booking.paymentId = payment.id;
+  booking.paidAt = payment.createdAt;
+  if (!hasJob && isActiveStatus(booking.status)) {
+    booking.status = "Đã thanh toán";
+    ensureJobForBooking(db, booking);
+  }
+}
+
+export function trackingForBooking(db, booking) {
+  const job = db.technicianJobs.find((item) => item.bookingId === booking.id) || null;
+  const technician = db.technicians.find((item) => item.id === job?.technicianId);
+  const location =
+    job && LIVE_LOCATION_STATUSES.includes(job.status)
+      ? db.technicianLocations
+          .filter((item) => item.jobId === job.id && item.technicianId === job.technicianId)
+          .at(-1)
+      : null;
+  const report = job?.reportId ? db.technicianReports.find((item) => item.id === job.reportId) : null;
+
+  return {
+    booking,
+    job: job && { id: job.id, status: job.status, history: job.history || [] },
+    technician: technician
+      ? { name: technician.name, role: technician.role, phone: technician.phone, rating: technician.rating }
+      : null,
+    location: location
+      ? { lat: location.lat, lng: location.lng, accuracy: location.accuracy, createdAt: location.createdAt }
+      : null,
+    report: report
+      ? { beforePhoto: report.beforePhoto, afterPhoto: report.afterPhoto, note: report.note }
+      : null
+  };
+}

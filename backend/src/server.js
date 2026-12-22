@@ -1,5 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import http from "node:http";
+import {
+  applyJobStatus,
+  bookedTechnicianNames,
+  ensureJobForBooking,
+  markBookingPaid,
+  toIsoOrNull,
+  trackingForBooking,
+  upgradeRecords
+} from "./booking-jobs.js";
 import { createId, readDb, writeDb } from "./store.js";
 
 const port = Number(process.env.PORT || 4000);
@@ -15,7 +24,7 @@ function sendJson(response, statusCode, payload) {
   response.end(JSON.stringify(payload));
 }
 
-function parseBody(request) {
+function readBody(request) {
   return new Promise((resolve, reject) => {
     let body = "";
 
@@ -42,6 +51,10 @@ function parseBody(request) {
   });
 }
 
+// The body is read before a request is queued, so a slow upload never blocks other requests.
+const bodies = new WeakMap();
+const parseBody = (request) => bodies.get(request);
+
 function hashPassword(password, salt = randomBytes(16).toString("hex")) {
   const hash = createHash("sha256").update(`${salt}:${password}`).digest("hex");
   return `${salt}:${hash}`;
@@ -63,50 +76,6 @@ function publicUser(user) {
 
 function servicesFromDb(db) {
   return Array.isArray(db.services) ? db.services : [];
-}
-
-function normalizeScheduleValue(value = "") {
-  return String(value).trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-function isActiveScheduleStatus(status = "") {
-  return !["đã hủy", "hoàn tất", "hoàn thành", "từ chối", "cancelled", "completed"].includes(
-    normalizeScheduleValue(status)
-  );
-}
-
-function technicianNameById(db, technicianId) {
-  const data = ensureTechnicianData(db);
-  return data.technicians.find((technician) => technician.id === technicianId)?.name || "";
-}
-
-function bookedTechniciansAt(db, time) {
-  const normalizedTime = normalizeScheduleValue(time);
-
-  if (!normalizedTime) {
-    return [];
-  }
-
-  const fromBookings = (Array.isArray(db.bookings) ? db.bookings : [])
-    .filter(
-      (booking) =>
-        booking.technician &&
-        normalizeScheduleValue(booking.time) === normalizedTime &&
-        isActiveScheduleStatus(booking.status)
-    )
-    .map((booking) => booking.technician);
-
-  const data = ensureTechnicianData(db);
-  const fromJobs = data.technicianJobs
-    .filter(
-      (job) =>
-        normalizeScheduleValue(job.time) === normalizedTime &&
-        isActiveScheduleStatus(job.status)
-    )
-    .map((job) => technicianNameById(data, job.technicianId))
-    .filter(Boolean);
-
-  return Array.from(new Set([...fromBookings, ...fromJobs]));
 }
 
 const defaultPaymentMethods = [
@@ -280,7 +249,7 @@ function ensureTechnicianData(db) {
         "Có ảnh trước/sau đầy đủ, khu vực làm việc rất gọn.",
         "Thái độ chuyên nghiệp, tư vấn cách sử dụng thiết bị tốt."
       ],
-      createdAt: "2026-06-23T08:00:00.000Z"
+      createdAt: new Date().toISOString()
     });
   }
 
@@ -300,7 +269,7 @@ function ensureTechnicianData(db) {
         priority: "Gấp",
         note: "Máy lạnh phòng ngủ, cần dung dịch không mùi.",
         checklist: ["Chụp ảnh trước", "Vệ sinh lưới lọc", "Kiểm tra dàn lạnh", "Chạy thử sau xử lý"],
-        createdAt: "2026-06-23T08:00:00.000Z"
+        createdAt: new Date().toISOString()
       },
       {
         id: "HC-2411",
@@ -316,7 +285,7 @@ function ensureTechnicianData(db) {
         priority: "Tiêu chuẩn",
         note: "Máy báo lỗi E2, khách có mặt sau 13:00.",
         checklist: ["Chẩn đoán lỗi", "Báo linh kiện", "Cập nhật trạng thái", "Xác nhận nghiệm thu"],
-        createdAt: "2026-06-23T08:15:00.000Z"
+        createdAt: new Date().toISOString()
       },
       {
         id: "HC-2415",
@@ -332,7 +301,7 @@ function ensureTechnicianData(db) {
         priority: "Tiêu chuẩn",
         note: "Sofa vải màu xám, có vết cà phê.",
         checklist: ["Chụp ảnh trước", "Hút bụi sâu", "Giặt hơi nước", "Chụp ảnh sau"],
-        createdAt: "2026-06-23T08:30:00.000Z"
+        createdAt: new Date().toISOString()
       },
       {
         id: "HC-2422",
@@ -348,7 +317,7 @@ function ensureTechnicianData(db) {
         priority: "Tiêu chuẩn",
         note: "Cần vệ sinh máy hút mùi và mặt đá.",
         checklist: ["Xác nhận lịch", "Vệ sinh bếp", "Khử mùi", "Bàn giao"],
-        createdAt: "2026-06-23T08:45:00.000Z"
+        createdAt: new Date().toISOString()
       }
     );
   }
@@ -456,7 +425,7 @@ async function handleAuth(pathname, request, response) {
 }
 
 async function handleTechnician(pathname, request, response) {
-  const db = ensureTechnicianData(await readDb());
+  const db = upgradeRecords(ensureTechnicianData(await readDb()));
 
   if (pathname === "/technician/login" && request.method === "POST") {
     const body = await parseBody(request);
@@ -529,14 +498,7 @@ async function handleTechnician(pathname, request, response) {
       return;
     }
 
-    job.status = status;
-    job.updatedAt = new Date().toISOString();
-
-    const booking = db.bookings.find((item) => item.id === job.bookingId);
-    if (booking) {
-      booking.status = status;
-      booking.technician = technician.name;
-    }
+    applyJobStatus(db, job, status, technician);
 
     await writeDb(db);
     sendJson(response, 200, job);
@@ -592,17 +554,10 @@ async function handleTechnician(pathname, request, response) {
     }
 
     db.technicianReports.push(report);
-    job.status = "Hoàn thành";
+    applyJobStatus(db, job, "Hoàn thành", technician, report.completedAt);
     job.reportId = report.id;
     job.reportNote = report.note;
     job.completedAt = report.completedAt;
-    job.updatedAt = report.completedAt;
-
-    const booking = db.bookings.find((item) => item.id === job.bookingId);
-    if (booking) {
-      booking.status = "Hoàn thành";
-      booking.technician = technician.name;
-    }
 
     await writeDb(db);
     sendJson(response, 201, { report, job });
@@ -613,7 +568,7 @@ async function handleTechnician(pathname, request, response) {
 }
 
 async function handleApi(pathname, request, response) {
-  const db = await readDb();
+  const db = upgradeRecords(ensureTechnicianData(await readDb()));
   db.reminders = Array.isArray(db.reminders) ? db.reminders : [];
   const user = findUserByToken(request, db);
   const userBookings = user
@@ -714,10 +669,11 @@ async function handleApi(pathname, request, response) {
   if (pathname === "/technician-availability" && request.method === "GET") {
     const url = new URL(request.url || "/", `http://${request.headers.host}`);
     const time = url.searchParams.get("time") || "";
+    const scheduledAt = toIsoOrNull(url.searchParams.get("scheduledAt"));
 
     sendJson(response, 200, {
       time,
-      bookedTechnicians: bookedTechniciansAt(db, time)
+      bookedTechnicians: bookedTechnicianNames(db, { time, scheduledAt })
     });
     return;
   }
@@ -855,6 +811,23 @@ async function handleApi(pathname, request, response) {
     return;
   }
 
+  const trackingMatch = /^\/bookings\/([^/]+)\/tracking$/.exec(pathname);
+  if (trackingMatch && request.method === "GET") {
+    if (!user) {
+      sendJson(response, 401, { message: "Vui lòng đăng nhập để theo dõi lịch hẹn" });
+      return;
+    }
+
+    const booking = userBookings.find((item) => item.id === decodeURIComponent(trackingMatch[1]));
+    if (!booking) {
+      sendJson(response, 404, { message: "Không tìm thấy lịch hẹn" });
+      return;
+    }
+
+    sendJson(response, 200, trackingForBooking(db, booking));
+    return;
+  }
+
   if (pathname === "/bookings" && request.method === "POST") {
     const body = await parseBody(request);
     const booking = {
@@ -863,6 +836,8 @@ async function handleApi(pathname, request, response) {
       service: String(body.service || "").trim(),
       domain: String(body.domain || "Booking").trim(),
       time: String(body.time || "").trim(),
+      scheduledAt: toIsoOrNull(body.scheduledAt),
+      priority: String(body.priority || "").trim() || undefined,
       status: body.source === "reminder" ? "Chờ kỹ thuật viên tiếp nhận" : "Chờ xác nhận thanh toán",
       technician: String(body.technician || "").trim(),
       amount: Number(body.amount || 0),
@@ -882,7 +857,7 @@ async function handleApi(pathname, request, response) {
       return;
     }
 
-    if (booking.technician && bookedTechniciansAt(db, booking.time).includes(booking.technician)) {
+    if (booking.technician && bookedTechnicianNames(db, booking).includes(booking.technician)) {
       sendJson(response, 409, {
         message: `${booking.technician} đã có lịch trong khung giờ ${booking.time}. Vui lòng chọn kỹ thuật viên hoặc giờ khác.`
       });
@@ -901,6 +876,11 @@ async function handleApi(pathname, request, response) {
         reminder.bookingId = booking.id;
         reminder.updatedAt = booking.createdAt;
       }
+    }
+
+    // Maintenance visits go straight to the technician; other bookings do so once paid.
+    if (booking.source === "reminder") {
+      ensureJobForBooking(db, booking);
     }
 
     await writeDb(db);
@@ -964,15 +944,18 @@ async function handleApi(pathname, request, response) {
       return;
     }
 
-    db.payments.push(payment);
     const booking = db.bookings.find(
       (item) => item.id === payment.bookingId && (!user || item.userId === user.id)
     );
 
+    if (booking?.paymentId) {
+      sendJson(response, 409, { message: "Lịch hẹn này đã được thanh toán" });
+      return;
+    }
+
+    db.payments.push(payment);
     if (booking) {
-      booking.status = "Đã thanh toán";
-      booking.paymentId = payment.id;
-      booking.paidAt = payment.createdAt;
+      markBookingPaid(db, booking, payment);
     }
 
     await writeDb(db);
@@ -1001,6 +984,7 @@ async function handleApi(pathname, request, response) {
       name: String(body.name || latest.name || "").trim(),
       phone: String(body.phone || latest.phone || "").trim(),
       email: String(body.email || latest.email || "").trim(),
+      address: String(body.address ?? latest.address ?? "").trim(),
       updatedAt: new Date().toISOString()
     };
 
@@ -1014,6 +998,25 @@ async function handleApi(pathname, request, response) {
   sendJson(response, 404, { message: "Không tìm thấy endpoint" });
 }
 
+async function route(request, response) {
+  try {
+    const url = new URL(request.url || "/", `http://${request.headers.host}`);
+    if (url.pathname.startsWith("/auth/")) {
+      await handleAuth(url.pathname, request, response);
+    } else if (url.pathname.startsWith("/technician/")) {
+      await handleTechnician(url.pathname, request, response);
+    } else {
+      await handleApi(url.pathname, request, response);
+    }
+  } catch (error) {
+    sendJson(response, 500, { message: error.message || "Lỗi server" });
+  }
+}
+
+// Every handler reads, changes and rewrites the whole JSON file. Running them one at a time
+// stops overlapping requests (for example GPS updates and payments) from losing each other's data.
+let queue = Promise.resolve();
+
 const server = http.createServer(async (request, response) => {
   if (request.method === "OPTIONS") {
     sendJson(response, 204, {});
@@ -1021,21 +1024,13 @@ const server = http.createServer(async (request, response) => {
   }
 
   try {
-    const url = new URL(request.url || "/", `http://${request.headers.host}`);
-    if (url.pathname.startsWith("/auth/")) {
-      await handleAuth(url.pathname, request, response);
-      return;
-    }
-
-    if (url.pathname.startsWith("/technician/")) {
-      await handleTechnician(url.pathname, request, response);
-      return;
-    }
-
-    await handleApi(url.pathname, request, response);
+    bodies.set(request, await readBody(request));
   } catch (error) {
-    sendJson(response, 500, { message: error.message || "Lỗi server" });
+    sendJson(response, 400, { message: error.message });
+    return;
   }
+
+  queue = queue.then(() => route(request, response));
 });
 
 server.listen(port, () => {
