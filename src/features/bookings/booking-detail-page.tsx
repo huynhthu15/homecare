@@ -86,7 +86,7 @@ function Actions({ booking }: Pick<Tracking, 'booking'>) {
   if (!needsPayment(booking)) return null
   return (
     <Link to={`/payments/${encodeURIComponent(booking.id)}`} className={buttonClass('cta')}>
-      <CreditCard size={18} aria-hidden />Thanh toán {formatCurrency(booking.amount)}
+      <CreditCard size={18} aria-hidden />Thanh toán
     </Link>
   )
 }

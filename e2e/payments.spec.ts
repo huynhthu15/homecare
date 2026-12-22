@@ -38,7 +38,9 @@ test('cash is owed until the technician collects it at the end of the visit', as
 test('impatient double clicks pay once', async ({ page }) => {
   const customer = await newCustomerPage(page)
   const booking = await createBooking(customer, 21, '08:00')
-  await page.goto(`/payments/${booking.id}`)
+  await page.goto(`/bookings/${booking.id}`)
+  // The total depends on the fees added at checkout, so the button leading there promises no amount.
+  await page.getByRole('main').getByRole('link', { name: 'Thanh toán', exact: true }).click()
   await page.getByRole('radio', { name: /MoMo/ }).check()
   await expect(page.getByText(/205\.500/).first()).toBeVisible()
   await page.getByRole('button', { name: /^Thanh toán/ }).dblclick()
