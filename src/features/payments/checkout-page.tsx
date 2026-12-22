@@ -62,7 +62,7 @@ function Checkout({ booking, gateways, protectionRate }: { booking: Booking; gat
       },
       {
         onSuccess: () => {
-          toast.success('Đã ghi nhận thanh toán')
+          toast.success(gateway.cash ? 'Bạn sẽ trả tiền mặt khi kỹ thuật viên làm xong' : 'Đã ghi nhận thanh toán')
           navigate(`/bookings/${encodeURIComponent(booking.id)}`, { replace: true })
         },
         onError: (error) => toast.error(errorMessage(error)),

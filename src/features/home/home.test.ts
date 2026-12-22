@@ -32,6 +32,8 @@ describe('home', () => {
     )
     expect(months.map((item) => item.label)).toEqual(['T7', 'T8', 'T9', 'T10', 'T11', 'T12'])
     expect(months.at(-1)?.total).toBe(12)
+    const cash = { ...payment('2026-12-05T00:00:00Z', 7), status: 'Chờ thu tiền mặt' }
+    expect(monthlySpending([cash, { ...cash, status: 'Đã hủy' }, { ...cash, status: 'Thành công' }], 1, now)[0]?.total).toBe(7)
     expect(monthlySpending([], 3, new Date('2027-01-15T00:00:00Z')).map((item) => item.key)).toEqual(['2026-11', '2026-12', '2027-01'])
   })
 })

@@ -29,7 +29,8 @@ function Detail({ booking, job, technician, location, report }: Tracking) {
     ['Thời gian', formatAppointment(booking)],
     ['Địa chỉ', booking.address || 'Chưa có'],
     ['Thiết bị', booking.deviceName],
-    ['Chi phí', `${formatCurrency(booking.amount)}${isPaid(booking) ? ' (đã thanh toán)' : ''}`],
+    ['Chi phí', `${formatCurrency(booking.amount)}${isPaid(booking) && !booking.cashDue ? ' (đã thanh toán)' : ''}`],
+    ['Trả tiền mặt cho kỹ thuật viên', booking.cashDue && formatCurrency(booking.cashDue)],
     ['Ghi chú', booking.note],
   ].filter(([, value]) => value)
 

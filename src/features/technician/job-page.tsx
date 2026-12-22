@@ -50,6 +50,9 @@ function JobDetail({ job }: { job: TechnicianJob }) {
           </div>
           <p className="mt-4 flex justify-between text-sm"><span className="text-muted">Giá trị công việc</span><span className="font-semibold">{formatCurrency(job.fee)}</span></p>
         </Card>
+        {job.cashDue && (
+          <p className="rounded-card bg-warning-soft p-4 font-semibold text-warning">Thu {formatCurrency(job.cashDue)} tiền mặt của khách trước khi gửi báo cáo.</p>
+        )}
         <StepActions job={job} />
         {(step === 2 || step === 3) && <SharingCard job={job} />}
         {step === 3 && <JobChecklist job={job} />}

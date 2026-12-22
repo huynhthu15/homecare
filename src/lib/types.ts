@@ -24,6 +24,10 @@ export interface Booking {
   createdAt: string
   paymentId?: string
   paidAt?: string
+  /** Amount the customer still has to hand to the technician. */
+  cashDue?: number
+  serviceId?: string
+  reminderId?: string
   deviceId?: string
   deviceName?: string
 }
@@ -187,6 +191,7 @@ export interface TechnicianJob {
   scheduledAt?: string | null
   status: string
   fee: number
+  cashDue?: number
   priority: string
   note?: string
   checklist: string[]
