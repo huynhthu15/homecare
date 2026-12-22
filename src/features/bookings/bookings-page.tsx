@@ -1,4 +1,5 @@
 import { CalendarPlus, CalendarSearch, Search } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -33,7 +34,8 @@ function BookingList({ bookings }: { bookings: Booking[] }) {
   // Kept in the address so Back returns to the same view.
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'finished' ? 'finished' : 'active'
-  const keyword = params.get('q') ?? ''
+  // Typing goes to local state first: address updates are too slow to feed a text field and drop letters.
+  const [keyword, setKeyword] = useState(params.get('q') ?? '')
 
   const update = (key: string, value: string) =>
     setParams((current) => {
@@ -60,7 +62,10 @@ function BookingList({ bookings }: { bookings: Booking[] }) {
         <label className="relative block sm:w-72">
           <span className="sr-only">Tìm lịch hẹn</span>
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-          <input type="search" className="control pl-10" placeholder="Mã, dịch vụ, kỹ thuật viên" value={keyword} onChange={(event) => update('q', event.target.value)} />
+          <input type="search" className="control pl-10" placeholder="Mã, dịch vụ, kỹ thuật viên" value={keyword} onChange={(event) => {
+            setKeyword(event.target.value)
+            update('q', event.target.value)
+          }} />
         </label>
       </div>
 
