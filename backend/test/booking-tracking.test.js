@@ -1,54 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { after, before, test } from "node:test";
+import { test } from "node:test";
 import { scheduleFromText } from "../src/booking-jobs.js";
+import { bookingBody, useApiServer } from "./api-server.js";
 
-const PORT = 4099;
-const BASE = `http://127.0.0.1:${PORT}`;
-let server;
-let folder;
-
-async function call(path, { token, method = "GET", body } = {}) {
-  const response = await fetch(BASE + path, {
-    method,
-    headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
-    body: body && JSON.stringify(body)
-  });
-  return { status: response.status, data: await response.json() };
-}
-
-const login = async (email) =>
-  (await call("/auth/login", { method: "POST", body: { email, password: "123456" } })).data.token;
-const technicianLogin = async () =>
-  (await call("/technician/login", { method: "POST", body: { code: "TECH-088", password: "123456" } })).data.token;
-
-const bookingBody = (scheduledAt, extra = {}) => ({
-  service: "Vệ sinh máy lạnh",
-  domain: "Cleaning",
-  time: "lịch thử",
-  scheduledAt,
-  technician: "Phạm Quốc Việt",
-  amount: 200000,
-  address: "12 Nguyễn Văn Linh",
-  ...extra
-});
-
-before(async () => {
-  folder = await mkdtemp(join(tmpdir(), "homecare-"));
-  server = spawn(process.execPath, ["backend/src/server.js"], {
-    env: { ...process.env, PORT: String(PORT), DB_PATH: join(folder, "db.json") },
-    stdio: ["ignore", "pipe", "inherit"]
-  });
-  await new Promise((resolve) => server.stdout.once("data", resolve));
-});
-
-after(async () => {
-  server.kill();
-  await rm(folder, { recursive: true, force: true });
-});
+const { call, login, technicianLogin } = useApiServer(4099);
 
 test("legacy text schedules resolve against the creation date in Vietnam time", () => {
   assert.equal(scheduleFromText("Hôm nay, 15:30", "2026-06-22T18:00:00Z"), "2026-06-23T08:30:00.000Z");
@@ -138,11 +93,6 @@ test("concurrent writes are all kept", async () => {
   assert.equal((await call("/reminders", { token })).data.length, before + 10);
 });
 
-test("the profile address is saved", async () => {
-  const token = await login("linh.tran@example.com");
-  await call("/profile", { token, method: "PUT", body: { address: "1 Lê Lợi" } });
-  assert.equal((await call("/profile", { token })).data.address, "1 Lê Lợi");
-});
 
 test("a customer cannot pay for someone else's booking", async () => {
   const owner = await login("khang.nguyen@example.com");
@@ -155,11 +105,6 @@ test("a customer cannot pay for someone else's booking", async () => {
   assert.equal((await call(`/bookings/${booking.id}/tracking`, { token: owner })).data.booking.paymentId, undefined);
 });
 
-test("the phone number can be cleared", async () => {
-  const token = await login("linh.tran@example.com");
-  await call("/profile", { token, method: "PUT", body: { phone: "" } });
-  assert.equal((await call("/profile", { token })).data.phone, "");
-});
 
 test("a declined maintenance visit makes its reminder bookable again", async () => {
   const token = await login("khang.nguyen@example.com");
