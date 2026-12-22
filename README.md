@@ -1,6 +1,31 @@
 # HomeCare Super App
 
-HomeCare is a home-services web app. Customers book cleaning and repairs, follow the technician, look after their devices and pay. Technicians work through their jobs from a phone. One React app serves both roles; a small Node.js API stores the data.
+A frontend showcase: one React app where customers book home services and follow the technician, and technicians work through their jobs from a phone.
+
+![A customer follows the visit while the technician works through it](docs/images/visit.gif)
+
+[Watch the full demo (2 min)](docs/homecare-demo.mp4)
+
+| Home | Home, dark theme |
+| --- | --- |
+| ![Home page with the next thing to do, device health and spending](docs/images/home.png) | ![The same page in the dark theme](docs/images/home-dark.png) |
+
+![Following a visit, with the technician on a map](docs/images/tracking.png)
+
+![Four phone screens: home, booking wizard, photo report and technician job](docs/images/phones.png)
+
+## Try it
+
+```bash
+npm install
+npm run demo      # http://127.0.0.1:3020
+```
+
+No server and no account needed: pick a role on the login page, and switch roles from the bar at the top to see both sides of the same visit. The demo runs the API code inside the browser and keeps its sample data there. The data starts fresh after a day, or when you press "Làm mới dữ liệu".
+
+### Put the demo online
+
+`npm run build:demo` writes a static site to `dist/`. `vercel.json` holds the settings for Vercel, so `npx vercel` from this folder is enough. On any other static host, send unknown paths to `index.html`. Serve it over HTTPS, which the browser features behind the demo require.
 
 ## Features
 
@@ -25,7 +50,7 @@ HomeCare is a home-services web app. Customers book cleaning and repairs, follow
 - Node.js 20.19+ or 22.12+
 - npm
 
-## Run
+## Run with the API
 
 ```bash
 npm install
@@ -60,9 +85,10 @@ src/
   app/          Router, role guards, layouts, quick search, notifications
   lib/          API client, session, scheduling, status and pricing rules
   components/   Shared interface components
+  demo/         In-browser API and sample data for the demo build
   features/     auth, home, booking-wizard, bookings, devices, payments, profile, technician
 backend/
-  src/          API server, JSON store, booking and job rules
+  src/          Endpoints (api.js), HTTP server, JSON store, booking and job rules
   test/         API tests
 e2e/            Playwright tests
 ```
@@ -82,7 +108,7 @@ API and browser tests use a temporary database.
 
 ## Known limits
 
-This is a demo. Before real use:
+This is a demo:
 
 - Session tokens are not signed, so they can be forged.
 - Technician passwords are stored in plain text.
