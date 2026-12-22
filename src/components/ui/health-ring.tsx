@@ -25,8 +25,8 @@ export function HealthRing({ health, className }: { health: number; className?: 
         transform="rotate(-90 24 24)"
         className={strokes[healthTone(value)]}
       />
-      <text x="24" y="24" dy="0.36em" textAnchor="middle" className="fill-ink text-[13px] font-bold">
-        {value}
+      <text x="24" y="24" dy="0.36em" textAnchor="middle" className="fill-ink text-[12px] font-bold">
+        {value}%
       </text>
     </svg>
   )

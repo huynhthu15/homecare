@@ -16,9 +16,9 @@ export function AuthLayout({ title, description, children }: { title: string; de
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="hidden flex-col gap-24 bg-sky-950 p-12 text-white lg:flex">
+      <aside className="hidden flex-col bg-sky-950 p-12 text-white lg:flex">
         <Logo />
-        <div className="max-w-md">
+        <div className="my-auto max-w-md py-12">
           <p className="text-4xl font-bold leading-tight">Nhà cửa có người lo, bạn chỉ cần chọn giờ.</p>
           <ul className="mt-10 space-y-6">
             {points.map(({ icon: Icon, title: heading, detail }) => (

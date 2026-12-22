@@ -16,7 +16,7 @@ export function DeviceSummary({ devices }: { devices: Device[] }) {
     )
   }
   return (
-    <Card title="Thiết bị trong nhà" action={<Link to="/devices" className={buttonClass('ghost', '-my-2')}>Xem tất cả</Link>}>
+    <Card title="Tình trạng thiết bị" action={<Link to="/devices" className={buttonClass('ghost', '-my-2')}>Xem tất cả</Link>}>
       <ul className="divide-y divide-line">
         {[...devices].sort((a, b) => a.health - b.health).slice(0, 4).map((device) => (
           <li key={device.id}>
