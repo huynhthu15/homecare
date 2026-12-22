@@ -21,6 +21,12 @@ export const matchesText = (haystack: string, needle: string) =>
     .split(/\s+/)
     .every((word) => foldText(haystack).includes(word))
 
+/** Keeps only the last four digits of a card number, whatever the customer typed. */
+export const maskCard = (value: string) => {
+  const digits = value.replace(/\D/g, '')
+  return digits.length > 4 ? `**** ${digits.slice(-4)}` : value.trim()
+}
+
 export const initials = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean)
   return ((words.at(-2)?.[0] ?? '') + (words.at(-1)?.[0] ?? '')).toUpperCase() || 'HC'

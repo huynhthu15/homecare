@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { errorMessage } from '@/lib/api'
+import { maskCard } from '@/lib/format'
 import { useSavePaymentMethod } from '@/lib/queries'
 import type { PaymentMethod } from '@/lib/types'
 
@@ -19,7 +20,7 @@ export function PaymentMethods({ methods }: { methods: PaymentMethod[] }) {
           </li>
         ))}
       </ul>
-      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} title={editing?.name ?? ''} description="Chỉ lưu phần hiển thị rút gọn, không nhập số thẻ đầy đủ.">
+      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} title={editing?.name ?? ''} description="Thẻ chỉ được lưu bốn số cuối.">
         {editing && <MethodForm key={editing.id} method={editing} onDone={() => setEditing(null)} />}
       </Dialog>
     </>
@@ -34,7 +35,8 @@ function MethodForm({ method, onDone }: { method: PaymentMethod; onDone: () => v
       className="space-y-4 p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        save.mutate({ id: method.id, ...form }, {
+        const accountValue = method.id === 'card' ? maskCard(form.accountValue) : form.accountValue
+        save.mutate({ id: method.id, provider: form.provider, accountValue }, {
           onSuccess: () => {
             toast.success('Đã lưu phương thức')
             onDone()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { activeBookings, isPaid, needsPayment, statusInfo, stepTimes } from './booking-status'
-import { matchesText, initials } from './format'
+import { initials, maskCard, matchesText } from './format'
 import { quoteBooking, quotePayment } from './pricing'
 import { addDays, dateKey, describeDue, formatAppointment, isPastSlot, toScheduledAt } from './schedule'
 import type { Booking, BookingOptions, RepairOptions, Service } from './types'
@@ -96,5 +96,10 @@ describe('text', () => {
     expect(matchesText('Sửa chữa điện', 'dien sua')).toBe(true)
     expect(matchesText('Vệ sinh bếp', 'may lanh')).toBe(false)
     expect(initials('Nguyễn Minh Khang')).toBe('MK')
+  })
+
+  it('never keeps a full card number', () => {
+    expect(maskCard('4111 1111 1111 2486')).toBe('**** 2486')
+    expect(maskCard('**** 2486')).toBe('**** 2486')
   })
 })
