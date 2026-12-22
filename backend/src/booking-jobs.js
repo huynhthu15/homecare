@@ -136,11 +136,15 @@ export function applyJobStatus(db, job, status, technician, at = new Date().toIS
     booking.technician = technician.name;
   }
 
-  // The maintenance still has to happen, so a declined visit makes its reminder bookable again.
-  const reminder = status === "Từ chối" && (db.reminders || []).find((item) => item.bookingId === job.bookingId);
-  if (job.bookingId && reminder) {
+  const reminder = job.bookingId && (db.reminders || []).find((item) => item.bookingId === job.bookingId);
+  if (reminder && status === "Từ chối") {
+    // The maintenance still has to happen, so it can be booked again.
     reminder.status = "pending";
     delete reminder.bookingId;
+  }
+  if (reminder && status === "Hoàn thành") {
+    reminder.status = "done";
+    reminder.completedAt = at;
   }
 }
 
