@@ -26,7 +26,7 @@ export function Dialog({ open, onOpenChange, title, description, hideHeader = fa
             'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-[10dvh] sm:max-h-[80dvh] sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:rounded-card',
           )}
         >
-          <div className={hideHeader ? 'sr-only' : 'flex items-start justify-between gap-3 border-b border-line p-4'}>
+          <div className={hideHeader ? 'sr-only' : 'no-print flex items-start justify-between gap-3 border-b border-line p-4'}>
             <div>
               <Radix.Title className="text-lg font-semibold">{title}</Radix.Title>
               {description && <Radix.Description className="mt-1 text-sm text-muted">{description}</Radix.Description>}

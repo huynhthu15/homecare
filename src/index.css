@@ -70,17 +70,25 @@
     }
   }
 
+  /* Prints only the receipt, always in light colours. */
   @media print {
-    body * {
-      visibility: hidden;
+    :root,
+    .dark {
+      --ink: 0 0 0;
+      --muted: 60 60 60;
+      --surface: 255 255 255;
+      --line: 200 200 200;
     }
-    .print-area,
-    .print-area * {
-      visibility: visible;
+    body:has(.print-area) > :not(:has(.print-area)),
+    .no-print {
+      display: none;
     }
-    .print-area {
-      position: absolute;
-      inset: 0;
+    [role='dialog'],
+    [role='dialog'] > div {
+      position: static !important;
+      transform: none !important;
+      max-height: none !important;
+      overflow: visible !important;
     }
   }
 }
