@@ -54,7 +54,7 @@ test("the address is saved and the phone number can be cleared", async () => {
   const token = await register("Hồ Sơ");
   await put("/profile", token, { address: "1 Lê Lợi", phone: "0909" });
   assert.equal((await call("/profile", { token })).data.address, "1 Lê Lợi");
-  await put("/profile", token, { phone: "" });
+  await put("/profile", token, { phone: "", name: "   " });
   const profile = (await call("/profile", { token })).data;
   assert.deepEqual([profile.phone, profile.address, profile.name], ["", "1 Lê Lợi", "Hồ Sơ"]);
 });

@@ -1037,7 +1037,7 @@ async function handleApi(pathname, request, response) {
       { id: user?.id || "profile-default" };
     const profile = {
       ...latest,
-      name: String(body.name || latest.name || "").trim(),
+      name: String(body.name || "").trim() || latest.name || "",
       phone: String(body.phone ?? latest.phone ?? "").trim(),
       email: String(body.email || latest.email || "").trim(),
       address: String(body.address ?? latest.address ?? "").trim(),
