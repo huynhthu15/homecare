@@ -35,7 +35,7 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
             {urgencyLevels.map((item) => (
               <Choice key={item.id} name="urgency" checked={draft.urgencyId === item.id} onChange={() => update({ urgencyId: item.id })} className="flex-col">
                 <span className="font-semibold">{item.label}</span>
-                <span className="text-muted">Có mặt {item.eta.toLowerCase()}</span>
+                <span className="text-muted">Có mặt {/^trong/i.test(item.eta) ? item.eta.toLowerCase() : `trong ${item.eta}`}</span>
                 <span className="mt-1 font-medium">{item.fee ? `+${formatCurrency(item.fee)}` : 'Không phụ phí'}</span>
               </Choice>
             ))}

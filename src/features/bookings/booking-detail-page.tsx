@@ -78,7 +78,10 @@ function Detail({ booking, job, technician, location, report }: Tracking) {
 
 function Actions({ booking }: Pick<Tracking, 'booking'>) {
   if (booking.status === 'Từ chối') {
-    return <Link to="/book" className={buttonClass('cta')}><RotateCcw size={18} aria-hidden />Đặt lại</Link>
+    const again = booking.reminderId
+      ? `?reminder=${encodeURIComponent(booking.reminderId)}`
+      : booking.serviceId ? `?service=${encodeURIComponent(booking.serviceId)}` : ''
+    return <Link to={`/book${again}`} className={buttonClass('cta')}><RotateCcw size={18} aria-hidden />Đặt lại</Link>
   }
   if (!needsPayment(booking)) return null
   return (
