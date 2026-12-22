@@ -12,8 +12,12 @@ const useGet = <T,>(path: string, staleTime?: number) =>
   useQuery({ queryKey: [path], queryFn: () => api<T>(path), staleTime })
 
 const CATALOGUE = 10 * 60_000
+const BOOKINGS_INTERVAL_MS = 30_000
 
-export const useBookings = () => useGet<Booking[]>('/bookings')
+/** Refreshed while open, so notifications show what the technician just did. */
+export const useBookings = () =>
+  useQuery({ queryKey: ['/bookings'], queryFn: () => api<Booking[]>('/bookings'), refetchInterval: BOOKINGS_INTERVAL_MS })
+
 export const usePayments = () => useGet<Payment[]>('/payments')
 export const useDevices = () => useGet<Device[]>('/devices')
 export const useReminders = () => useGet<Reminder[]>('/reminders')

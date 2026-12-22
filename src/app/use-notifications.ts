@@ -54,7 +54,7 @@ export function useNotifications() {
       title: item.title,
       detail: `${item.deviceName}, ${describeDue(item.dueDate).label.toLowerCase()}`,
       tone: 'warning' as const,
-      to: `/devices?device=${encodeURIComponent(item.deviceId)}`,
+      to: `/book?reminder=${encodeURIComponent(item.id)}`,
     })),
     ...alerts.map((item) => ({
       id: item.id,
