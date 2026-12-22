@@ -29,7 +29,7 @@ test('the demo opens on a visit in progress without calling any server', async (
 
 test('what one role does shows up for the other, until the data is reset', async ({ page }) => {
   await enter(page, 'Kỹ thuật viên')
-  await page.getByRole('link', { name: /Vệ sinh máy lạnh.*Nguyễn Minh Khang/s }).first().click()
+  await page.getByRole('link', { name: 'Mở công việc' }).click()
   await page.getByRole('button', { name: /Đã đến nơi/ }).click()
   await expect(page.getByRole('button', { name: 'Hoàn thành công việc' })).toBeVisible()
 

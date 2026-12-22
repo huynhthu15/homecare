@@ -22,8 +22,8 @@ export function DemoBar() {
   if (!session) return null
 
   return (
-    <aside aria-label="Bản demo" className="flex items-center justify-center gap-2 bg-sky-950 px-3 py-1 text-sm text-white print:hidden">
-      <span className="hidden text-sky-100 sm:inline">Bản demo, đang xem với vai</span>
+    <aside aria-label="Bản demo" className="flex items-center justify-center gap-2 border-b border-line bg-subtle px-3 py-1 text-sm text-ink print:hidden">
+      <span className="hidden text-muted sm:inline">Bản demo, đang xem với vai</span>
       <div role="group" aria-label="Vai đang xem" className="flex gap-1">
         {demoRoles.map(({ role, label, account }) => (
           <button
@@ -33,8 +33,8 @@ export function DemoBar() {
             disabled={enter.isPending}
             onClick={() => session.role !== role && enter.mutate(account, { onError })}
             className={clsx(
-              'min-h-11 rounded-control px-3 font-semibold transition-colors duration-200 focus-visible:outline-white',
-              session.role === role ? 'bg-white text-sky-950' : 'text-sky-100 hover:bg-white/10',
+              'min-h-11 rounded-control px-3 font-semibold transition-colors duration-200',
+              session.role === role ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
             )}
           >
             {label}
@@ -45,7 +45,7 @@ export function DemoBar() {
         type="button"
         disabled={reset.isPending}
         onClick={() => reset.mutate(undefined, { onError })}
-        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-3 text-sky-100 transition-colors duration-200 hover:bg-white/10 focus-visible:outline-white"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-3 text-muted transition-colors duration-200 hover:text-ink"
         aria-label="Làm mới dữ liệu"
       >
         <RotateCcw size={16} aria-hidden />

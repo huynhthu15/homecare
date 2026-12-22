@@ -65,7 +65,10 @@ export function createDemoData(now = new Date()) {
     payments: [...notMine(db.payments), ...payments],
     reminders: (db.reminders as Reminder[]).map((item) => ({ ...item, dueDate: addDays(today, dueIn[item.id] ?? 7) })),
     technicianJobs: [
-      ...(db.technicianJobs as { id: string }[]).filter((item) => item.id !== 'HC-2408'),
+      // The visitor's own visit is the one under way, so the other jobs wait for the days after.
+      ...(db.technicianJobs as { id: string }[]).filter((item) => item.id !== 'HC-2408').map((item, index) => ({
+        ...item, status: index === 0 ? 'Đã nhận' : 'Chờ nhận', scheduledAt: toScheduledAt(addDays(today, 1 + (index >> 1)), index % 2 ? '14:00' : '09:00'),
+      })),
       job(moving, {
         history: [{ status: 'Chờ nhận', at: ago(178) }, { status: 'Đã nhận', at: ago(120) }, { status: 'Đang di chuyển', at: ago(12) }],
       }),
