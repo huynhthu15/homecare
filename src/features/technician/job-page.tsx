@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, MapPinned, Navigation, Phone } from 'lucide-react'
+import { ArrowLeft, MapPinned, Navigation, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -82,7 +82,7 @@ function StepActions({ job }: { job: TechnicianJob }) {
     <Card title="Bước tiếp theo">
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button variant="cta" className="h-14 flex-1 text-base" loading={setStatus.isPending} onClick={() => change(next.status)}>
-          {next.label}<ArrowRight size={20} aria-hidden />
+          {next.label}
         </Button>
         {job.status === 'Chờ nhận' && <Button variant="danger" className="h-14" onClick={() => setDeclining(true)}>Từ chối</Button>}
       </div>
