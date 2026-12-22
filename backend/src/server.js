@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import http from "node:http";
 import {
+  CASH_DUE,
   applyJobStatus,
   canMoveTo,
   canShareLocation,
@@ -877,6 +878,7 @@ async function handleApi(pathname, request, response) {
       voucher: String(body.voucher || "").trim(),
       addOns: Array.isArray(body.addOns) ? body.addOns : [],
       source: String(body.source || "booking").trim(),
+      serviceId: body.serviceId ? String(body.serviceId).trim() : undefined,
       reminderId: body.reminderId ? String(body.reminderId).trim() : undefined,
       deviceId: body.deviceId ? String(body.deviceId).trim() : undefined,
       deviceName: body.deviceName ? String(body.deviceName).trim() : undefined,
@@ -980,7 +982,7 @@ async function handleApi(pathname, request, response) {
       createdAt: new Date().toISOString()
     };
 
-    if (!payment.service || !payment.method || payment.amount <= 0) {
+    if (!payment.service || !payment.method || !(payment.amount > 0)) {
       sendJson(response, 400, { message: "Dịch vụ, phương thức và số tiền là bắt buộc" });
       return;
     }
@@ -998,6 +1000,14 @@ async function handleApi(pathname, request, response) {
       sendJson(response, 409, { message: "Lịch hẹn này đã được thanh toán" });
       return;
     }
+
+    if (booking && payment.amount < booking.amount) {
+      sendJson(response, 400, { message: "Số tiền thấp hơn chi phí của lịch hẹn" });
+      return;
+    }
+
+    const cash = Boolean(booking) && db.paymentGateways.some((item) => item.cash && item.name === payment.gateway);
+    if (cash) payment.status = CASH_DUE;
 
     db.payments.push(payment);
     if (booking) {

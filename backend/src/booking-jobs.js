@@ -6,6 +6,8 @@ const DAY_MS = 86_400_000;
 // The longest service in the catalogue takes 90 minutes.
 const VISIT_MS = 90 * 60_000;
 const LIVE_LOCATION_STATUSES = ["Đang di chuyển", "Đang thực hiện"];
+export const CASH_DUE = "Chờ thu tiền mặt";
+const CANCELLED_PAYMENT = "Đã hủy";
 const NEXT_STATUSES = {
   "Chờ nhận": ["Đã nhận", "Từ chối"],
   "Đã nhận": ["Đang di chuyển"],
@@ -67,7 +69,7 @@ export function upgradeRecords(db) {
     const booking = (db.bookings || []).find(
       (item) => item.id === payment.bookingId && (item.userId ?? null) === (payment.userId ?? null)
     );
-    if (booking && !booking.paymentId) {
+    if (booking && !booking.paymentId && payment.status !== CANCELLED_PAYMENT) {
       booking.paymentId = payment.id;
       booking.paidAt = payment.createdAt;
     }
@@ -115,6 +117,7 @@ export function ensureJobForBooking(db, booking) {
     scheduledAt: booking.scheduledAt,
     status: "Chờ nhận",
     fee: booking.amount,
+    cashDue: booking.cashDue,
     priority: booking.priority || "Tiêu chuẩn",
     note: booking.note,
     checklist: checklistByDomain[booking.domain] || checklistByDomain.Appliance,
@@ -123,6 +126,20 @@ export function ensureJobForBooking(db, booking) {
   };
   db.technicianJobs.push(job);
   return job;
+}
+
+/** Cash is collected when the visit ends, and is never owed for a visit that was declined. */
+function settleCash(db, job, booking, status) {
+  if (!booking?.cashDue || !["Hoàn thành", "Từ chối"].includes(status)) return;
+
+  const payment = db.payments.find((item) => item.id === booking.paymentId);
+  if (payment) payment.status = status === "Hoàn thành" ? "Thành công" : CANCELLED_PAYMENT;
+  if (status === "Từ chối") {
+    delete booking.paymentId;
+    delete booking.paidAt;
+  }
+  delete booking.cashDue;
+  delete job.cashDue;
 }
 
 export function applyJobStatus(db, job, status, technician, at = new Date().toISOString()) {
@@ -135,6 +152,8 @@ export function applyJobStatus(db, job, status, technician, at = new Date().toIS
     booking.status = status;
     booking.technician = technician.name;
   }
+
+  settleCash(db, job, booking, status);
 
   const reminder = job.bookingId && (db.reminders || []).find((item) => item.bookingId === job.bookingId);
   if (reminder && status === "Từ chối") {
@@ -150,11 +169,18 @@ export function applyJobStatus(db, job, status, technician, at = new Date().toIS
 
 /** Records payment on the booking without hiding the progress of a job already under way. */
 export function markBookingPaid(db, booking, payment) {
-  const hasJob = db.technicianJobs.some((job) => job.bookingId === booking.id);
+  const job = db.technicianJobs.find((item) => item.bookingId === booking.id);
   booking.paymentId = payment.id;
   booking.paidAt = payment.createdAt;
-  if (!hasJob && isActiveStatus(booking.status)) {
-    booking.status = "Đã thanh toán";
+  // After the visit there is nothing left to wait for, so cash counts as collected.
+  if (payment.status === CASH_DUE && isActiveStatus(booking.status)) {
+    booking.cashDue = payment.amount;
+    if (job) job.cashDue = payment.amount;
+  } else {
+    payment.status = "Thành công";
+  }
+  if (!job && isActiveStatus(booking.status)) {
+    booking.status = booking.cashDue ? "Chờ kỹ thuật viên tiếp nhận" : "Đã thanh toán";
     ensureJobForBooking(db, booking);
   }
 }

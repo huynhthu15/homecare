@@ -78,7 +78,7 @@ test("paying for a reminder booking keeps the job status", async () => {
   const { data: booking } = await call("/bookings", {
     token, method: "POST", body: bookingBody("2030-03-01T02:30:00.000Z", { source: "reminder", reminderId: "RM-LINH-001" })
   });
-  await call("/payments", { token, method: "POST", body: { bookingId: booking.id, service: "x", method: "MoMo", amount: 1 } });
+  await call("/payments", { token, method: "POST", body: { bookingId: booking.id, service: "x", method: "MoMo", amount: 200000 } });
   const { data } = await call(`/bookings/${booking.id}/tracking`, { token });
   assert.equal(data.booking.status, "Chờ kỹ thuật viên tiếp nhận");
   assert.ok(data.booking.paymentId);
