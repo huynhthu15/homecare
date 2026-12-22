@@ -41,10 +41,10 @@ test('anything can be corrected from the review step', async ({ page }) => {
   await expect(page.getByText(/262\.000/).filter({ visible: true }).first()).toBeVisible()
 
   await page.getByRole('button', { name: 'Sửa địa chỉ' }).click()
-  await page.getByLabel('Địa chỉ').fill('')
+  await page.getByRole('textbox', { name: 'Địa chỉ' }).fill('')
   await next(page)
   await expect(page.getByText('Hãy nhập địa chỉ')).toBeVisible()
-  await page.getByLabel('Địa chỉ').fill('99 Võ Văn Tần, Quận 3')
+  await page.getByRole('textbox', { name: 'Địa chỉ' }).fill('99 Võ Văn Tần, Quận 3')
   await next(page)
   await next(page)
   await expect(page.getByText('99 Võ Văn Tần, Quận 3')).toBeVisible()
