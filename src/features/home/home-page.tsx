@@ -6,7 +6,7 @@ import { HealthRing, healthLabel } from '@/components/ui/health-ring'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { BookingRow } from '@/features/bookings/booking-row'
-import { activeBookings } from '@/lib/booking-status'
+import { upcomingBookings } from '@/lib/booking-status'
 import { useBookings, useDevices, usePayments, useReminders } from '@/lib/queries'
 import { describeDue } from '@/lib/schedule'
 import { useSession } from '@/lib/session'
@@ -42,7 +42,7 @@ interface OverviewProps {
 
 function Overview({ bookings, devices, reminders, payments }: OverviewProps) {
   const action = nextAction(bookings, reminders)
-  const upcoming = activeBookings(bookings).slice(0, 4)
+  const upcoming = upcomingBookings(bookings).slice(0, 4)
   const pending = reminders.filter((item) => item.status === 'pending').sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 4)
 
   return (

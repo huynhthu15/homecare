@@ -1,4 +1,4 @@
-import { activeBookings, declinedBookings, needsPayment, statusInfo } from '@/lib/booking-status'
+import { declinedBookings, needsPayment, statusInfo, upcomingBookings } from '@/lib/booking-status'
 import { daysBetween, dateKey, describeDue, formatAppointment, midSentence } from '@/lib/schedule'
 import type { Booking, Reminder } from '@/lib/types'
 
@@ -11,7 +11,7 @@ export interface NextAction {
 
 /** The single most useful thing to do now: follow a visit in progress, replace a declined one, pay, then catch up on maintenance. */
 export function nextAction(bookings: Booking[], reminders: Reminder[], now = new Date()): NextAction {
-  const active = activeBookings(bookings)
+  const active = upcomingBookings(bookings, now)
   const moving = active.find((item) => statusInfo(item.status).step >= 2)
   if (moving) {
     return {

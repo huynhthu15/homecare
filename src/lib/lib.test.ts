@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeBookings, isPaid, needsPayment, statusInfo, stepTimes } from './booking-status'
+import { activeBookings, isPaid, upcomingBookings, needsPayment, statusInfo, stepTimes } from './booking-status'
 import { initials, maskCard, matchesText } from './format'
 import { quoteBooking, quotePayment } from './pricing'
 import { addDays, dateKey, describeDue, formatAppointment, isPastSlot, toScheduledAt } from './schedule'
@@ -81,7 +81,18 @@ describe('booking status', () => {
       booking({ id: 'none' }), booking({ id: 'late', scheduledAt: '2026-02-02' }),
       booking({ id: 'early', scheduledAt: '2026-02-01' }), booking({ id: 'done', status: 'Hoàn thành' }),
     ]
-    expect(activeBookings(list).map((item) => item.id)).toEqual(['early', 'late', 'none'])
+    expect(activeBookings(list, new Date('2026-01-01')).map((item) => item.id)).toEqual(['early', 'late', 'none'])
+  })
+
+  it('puts missed appointments last and never calls them upcoming', () => {
+    const list = [
+      booking({ id: 'missed', status: 'Đã xác nhận', scheduledAt: '2026-12-21T08:00:00Z' }),
+      booking({ id: 'running', scheduledAt: '2026-12-20T08:00:00Z' }),
+      booking({ id: 'today', status: 'Đã xác nhận', scheduledAt: '2026-12-21T17:30:00Z' }),
+      booking({ id: 'undated', status: 'Đã xác nhận' }),
+    ]
+    expect(activeBookings(list, now).map((item) => item.id)).toEqual(['running', 'today', 'undated', 'missed'])
+    expect(upcomingBookings(list, now).map((item) => item.id)).toEqual(['running', 'today', 'undated'])
   })
 
   it('records when each step was reached', () => {

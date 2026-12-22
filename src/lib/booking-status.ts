@@ -1,3 +1,4 @@
+import { dateKey } from './schedule'
 import type { Booking, StatusEvent } from './types'
 
 export type Tone = 'info' | 'success' | 'warning' | 'danger' | 'neutral'
@@ -48,8 +49,18 @@ export const needsPayment = (booking: Booking) =>
 
 const time = (booking: Booking) => Date.parse(booking.scheduledAt ?? '') || Number.POSITIVE_INFINITY
 
-export const activeBookings = (bookings: Booking[]) =>
-  bookings.filter((item) => !isFinished(item.status)).sort((a, b) => time(a) - time(b))
+/** Its day went by without anyone starting the work, so it is no longer coming up. */
+export const isMissed = (booking: Booking, now = new Date()) =>
+  Boolean(booking.scheduledAt) && statusInfo(booking.status).step < 2 && dateKey(new Date(booking.scheduledAt!)) < dateKey(now)
+
+/** Soonest first, with missed appointments after everything still to come. */
+export const activeBookings = (bookings: Booking[], now = new Date()) =>
+  bookings
+    .filter((item) => !isFinished(item.status))
+    .sort((a, b) => Number(isMissed(a, now)) - Number(isMissed(b, now)) || time(a) - time(b))
+
+export const upcomingBookings = (bookings: Booking[], now = new Date()) =>
+  activeBookings(bookings, now).filter((item) => !isMissed(item, now))
 
 /** Declined visits that are still ahead and have not been booked again. */
 export const declinedBookings = (bookings: Booking[], now = new Date()) =>

@@ -1,4 +1,4 @@
-import { activeBookings, declinedBookings, needsPayment, statusInfo, type Tone } from '@/lib/booking-status'
+import { declinedBookings, needsPayment, statusInfo, upcomingBookings, type Tone } from '@/lib/booking-status'
 import { useAlerts, useBookings, useReminders } from '@/lib/queries'
 import { describeDue, formatAppointment } from '@/lib/schedule'
 import { useNotificationPreferences, type NotificationTopic } from '@/lib/notification-preferences'
@@ -18,7 +18,7 @@ export function useNotifications() {
   const [readList, setReadList] = useStoredList(`homecare_read_${useSession()?.id ?? ''}`)
   const { isEnabled } = useNotificationPreferences()
   const allBookings = useBookings().data ?? []
-  const bookings = activeBookings(allBookings)
+  const bookings = upcomingBookings(allBookings)
   const reminders = useReminders().data ?? []
   const alerts = useAlerts().data ?? []
 

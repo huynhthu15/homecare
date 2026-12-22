@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, StatusBadge } from '@/components/ui/badge'
-import { needsPayment } from '@/lib/booking-status'
+import { isFinished, isMissed, needsPayment } from '@/lib/booking-status'
 import { formatCurrency } from '@/lib/format'
 import { formatAppointment } from '@/lib/schedule'
 import type { Booking } from '@/lib/types'
@@ -17,6 +17,7 @@ export function BookingRow({ booking }: { booking: Booking }) {
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{booking.service}</span>
           <StatusBadge status={booking.status} />
+          {!isFinished(booking.status) && isMissed(booking) && <Badge tone="neutral">Đã qua ngày hẹn</Badge>}
           {needsPayment(booking) && !waitingForPayment && <Badge tone="warning">Chưa thanh toán</Badge>}
         </span>
         <span className="mt-1 block text-sm text-muted">
