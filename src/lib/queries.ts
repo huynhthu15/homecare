@@ -24,7 +24,6 @@ export const useBookingOptions = () => useGet<BookingOptions>('/booking-options'
 export const useRepairOptions = () => useGet<RepairOptions>('/repair-options', CATALOGUE)
 export const useTechnicians = () => useGet<TechnicianOption[]>('/technicians', CATALOGUE)
 export const useGateways = () => useGet<Gateway[]>('/payment-gateways', CATALOGUE)
-export const useProfileOptions = () => useGet<{ notificationOptions: string[] }>('/profile-options', CATALOGUE)
 
 export const useAlerts = () =>
   useQuery({

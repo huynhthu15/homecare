@@ -1,12 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useStoredValue } from './stored-value'
 
-const KEY = 'homecare_theme'
 export type Theme = 'light' | 'dark' | 'system'
-
-const read = (): Theme => {
-  const value = localStorage.getItem(KEY)
-  return value === 'light' || value === 'dark' ? value : 'system'
-}
 
 const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)')
 
@@ -14,10 +9,10 @@ const apply = (theme: Theme) =>
   document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && systemDark().matches))
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(read)
+  const [stored, setTheme] = useStoredValue('homecare_theme')
+  const theme: Theme = stored === 'light' || stored === 'dark' ? stored : 'system'
 
   useEffect(() => {
-    localStorage.setItem(KEY, theme)
     apply(theme)
     if (theme !== 'system') return
     const media = systemDark()
@@ -26,5 +21,5 @@ export function useTheme() {
     return () => media.removeEventListener('change', update)
   }, [theme])
 
-  return { theme, setTheme }
+  return { theme, setTheme: setTheme as (theme: Theme) => void }
 }
