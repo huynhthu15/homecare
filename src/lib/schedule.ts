@@ -2,7 +2,7 @@
 const VN_OFFSET_MS = 7 * 3_600_000
 const DAY_MS = 86_400_000
 
-export const isDateKey = (key: string) => /^\d{4}-\d{2}-\d{2}$/.test(key)
+export const isDateKey = (key: string) => /^\d{4}-\d{2}-\d{2}$/.test(key) && !Number.isNaN(Date.parse(key))
 
 /** Calendar day in Vietnam as YYYY-MM-DD. */
 export const dateKey = (date: Date = new Date()) => new Date(date.getTime() + VN_OFFSET_MS).toISOString().slice(0, 10)
@@ -18,9 +18,23 @@ export const toScheduledAt = (key: string, time: string) => new Date(`${key}T${t
 export const isPastSlot = (key: string, time: string, now = new Date()) =>
   Date.parse(toScheduledAt(key, time)) <= now.getTime()
 
+const QUARTER_MS = 15 * 60_000
+const RUSH_FROM = '08:00'
+const RUSH_UNTIL = '20:00'
+
+/** Paid urgency means coming soon, so its slot is counted from now; undefined outside working hours. */
+export function rushSlot(minutes: number, now = new Date()): { date: string; time: string } | undefined {
+  const arrival = Math.ceil((now.getTime() + minutes * 60_000) / QUARTER_MS) * QUARTER_MS
+  const local = new Date(arrival + VN_OFFSET_MS).toISOString()
+  const slot = { date: local.slice(0, 10), time: local.slice(11, 16) }
+  return slot.date === dateKey(now) && slot.time >= RUSH_FROM && slot.time <= RUSH_UNTIL ? slot : undefined
+}
+
+export const rushHours = `${RUSH_FROM} đến ${RUSH_UNTIL}`
+
 export const formatDateKey = (key: string) => (isDateKey(key) ? key.split('-').reverse().join('/') : key)
 
-const weekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+export const weekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 export const weekday = (key: string) => weekdays[new Date(`${key}T00:00:00Z`).getUTCDay()] ?? ''
 
 export function relativeDay(key: string, now = new Date()) {
@@ -38,6 +52,8 @@ export function formatAppointment(item: { scheduledAt?: string | null; time: str
   const clock = new Date(date.getTime() + VN_OFFSET_MS).toISOString().slice(11, 16)
   return `${relativeDay(dateKey(date), now)}, ${clock}`
 }
+
+export const scheduledDay = (item: { scheduledAt?: string | null }) => (item.scheduledAt ? dateKey(new Date(item.scheduledAt)) : undefined)
 
 /** For use inside a sentence: "hôm nay", but still "T4". */
 export const midSentence = (label: string) => label.replace(/^(Hôm|Ngày)/, (word) => word.toLowerCase())

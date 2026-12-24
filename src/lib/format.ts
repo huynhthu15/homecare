@@ -2,11 +2,16 @@ const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: '
 
 export const formatCurrency = (value: number) => currency.format(value || 0)
 
-export const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })
+const zone = { timeZone: 'Asia/Ho_Chi_Minh' } as const
 
-export const formatClock = (iso: string) =>
-  new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })
+export const formatClock = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', ...zone })
+
+export const formatDay = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', ...zone })
+
+export const formatDateTime = (iso: string) => `${formatDay(iso)}, ${formatClock(iso)}`
+
+/** One decimal with a Vietnamese comma: 4,9. */
+export const formatRating = (value: number) => value.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 /** Lets "may lanh" match "Máy lạnh". */
 export const foldText = (value: string) =>
@@ -33,4 +38,4 @@ export const initials = (name: string) => {
 }
 
 export const domainLabel = (domain: string) =>
-  ({ Cleaning: 'Vệ sinh', Repair: 'Sửa chữa', Appliance: 'Bảo trì thiết bị', Booking: 'Dịch vụ khác' })[domain] ?? domain
+  ({ Cleaning: 'Vệ sinh', Repair: 'Sửa chữa', Appliance: 'Bảo trì thiết bị' })[domain] ?? domain

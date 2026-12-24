@@ -4,7 +4,7 @@ const KEY = 'homecare_session'
 const CHANGED = 'homecare-session-changed'
 
 export interface Session {
-  role: 'customer' | 'technician'
+  role: 'customer' | 'technician' | 'admin'
   token: string
   id: string
   name: string

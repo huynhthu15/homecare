@@ -1,4 +1,6 @@
-import type { BookingOptions, RepairOptions, Service, Urgency } from './types'
+import { domainLabel, formatCurrency } from './format'
+import { dateKey } from './schedule'
+import type { BookingOptions, RepairOptions, Service, Urgency, Voucher } from './types'
 
 export interface PriceLine {
   label: string
@@ -8,6 +10,8 @@ export interface PriceLine {
 export interface Quote {
   lines: PriceLine[]
   total: number
+  /** Why the voucher typed in was not applied. */
+  voucherError?: string
 }
 
 interface QuoteInput {
@@ -21,6 +25,14 @@ interface QuoteInput {
 
 export const findVoucher = (options: BookingOptions, code: string) =>
   options.vouchers.find((item) => item.code === code.trim().toUpperCase())
+
+/** Why a voucher does not apply, or undefined when it does. */
+export function voucherProblem(voucher: Voucher, service: Service, subtotal: number, today = dateKey()) {
+  if (voucher.expiresAt < today) return 'Mã này đã hết hạn.'
+  if (voucher.domain && voucher.domain !== service.domain) return `Mã này chỉ dùng cho dịch vụ ${domainLabel(voucher.domain).toLowerCase()}.`
+  if (subtotal < voucher.minAmount) return `Mã này dùng cho lịch hẹn từ ${formatCurrency(voucher.minAmount)}.`
+  return undefined
+}
 
 function serviceLines({ service, options, repair, urgency, addOnIds }: QuoteInput): PriceLine[] {
   const base = { label: service.title, amount: service.price }
@@ -48,10 +60,13 @@ function serviceLines({ service, options, repair, urgency, addOnIds }: QuoteInpu
 export function quoteBooking(input: QuoteInput): Quote {
   const lines = serviceLines(input)
   const subtotal = lines.reduce((sum, line) => sum + line.amount, 0)
+  if (!input.voucher.trim()) return { lines, total: subtotal }
+
   const voucher = findVoucher(input.options, input.voucher)
-  const discount = Math.min(voucher?.discount ?? 0, subtotal)
-  if (voucher) lines.push({ label: `Ưu đãi ${voucher.code}`, amount: -discount })
-  return { lines, total: subtotal - discount }
+  const voucherError = voucher ? voucherProblem(voucher, input.service, subtotal) : 'Mã này không dùng được.'
+  if (!voucher || voucherError) return { lines, total: subtotal, voucherError }
+  const discount = Math.min(voucher.discount, subtotal)
+  return { lines: [...lines, { label: `Ưu đãi ${voucher.code}`, amount: -discount }], total: subtotal - discount }
 }
 
 /** The total of the plainest booking, fees included, so a "from" price is one a customer can really pay. */

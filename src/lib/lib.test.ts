@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeBookings, isPaid, upcomingBookings, needsPayment, statusInfo, stepTimes } from './booking-status'
+import { activeBookings, canChange, isPaid, upcomingBookings, needsPayment, statusInfo, stepTimes } from './booking-status'
 import { initials, maskCard, matchesText } from './format'
 import { paymentFeeNote, quoteBooking, quotePayment, startingPrice } from './pricing'
 import { addDays, dateKey, describeDue, formatAppointment, isPastSlot, toScheduledAt } from './schedule'
@@ -31,7 +31,11 @@ describe('schedule', () => {
 const options: BookingOptions = {
   cleaningTimeSlots: [], bookingTimeSlots: [], cleaningPlatformFee: 12000, bookingPlatformFee: 15000,
   paymentProtectionRate: 0.015, addOns: [{ id: 'photo', label: 'Ảnh', price: 20000 }],
-  vouchers: [{ code: 'HOMECARE10', discount: 30000 }],
+  vouchers: [
+    { code: 'HOMECARE10', title: '', description: '', discount: 30000, minAmount: 0, domain: '', expiresAt: '2099-01-01' },
+    { code: 'VESINH50', title: '', description: '', discount: 50000, minAmount: 350000, domain: 'Cleaning', expiresAt: '2099-01-01' },
+    { code: 'HETHAN', title: '', description: '', discount: 50000, minAmount: 0, domain: '', expiresAt: '2020-01-01' },
+  ],
 }
 const repair: RepairOptions = {
   urgencyLevels: [], timeSlots: [], rooms: [], diagnosticFee: 45000, warrantyRate: 0.08, warrantyDurationDays: 14,
@@ -54,6 +58,16 @@ describe('pricing', () => {
     expect(quote('Cleaning', 180000, { voucher: ' homecare10 ' })).toBe(162000)
     expect(quote('Cleaning', 0, { voucher: 'HOMECARE10' })).toBe(0)
     expect(quote('Cleaning', 180000, { voucher: 'SAI' })).toBe(192000)
+  })
+
+  it('explains why a voucher does not apply and charges the full price', () => {
+    const reason = (domain: Service['domain'], price: number, voucher: string) =>
+      quoteBooking({ service: service(domain, price), options, repair, addOnIds: [], voucher }).voucherError
+    expect(reason('Repair', 400000, 'vesinh50')).toContain('vệ sinh')
+    expect(reason('Cleaning', 180000, 'VESINH50')).toContain('350.000')
+    expect(reason('Cleaning', 400000, 'VESINH50')).toBeUndefined()
+    expect(reason('Cleaning', 400000, 'HETHAN')).toContain('hết hạn')
+    expect(quote('Cleaning', 400000, { voucher: 'HETHAN' })).toBe(412000)
   })
 
   it('quotes a starting price that includes the fees nobody can avoid', () => {
@@ -100,6 +114,18 @@ describe('booking status', () => {
     ]
     expect(activeBookings(list, now).map((item) => item.id)).toEqual(['running', 'today', 'undated', 'missed'])
     expect(upcomingBookings(list, now).map((item) => item.id)).toEqual(['running', 'today', 'undated'])
+  })
+
+  it('offers payment and changes only while they make sense', () => {
+    const missed = booking({ status: 'Chờ xác nhận thanh toán', scheduledAt: '2026-12-20T03:00:00Z' })
+    expect(needsPayment(missed, now)).toBe(false)
+    expect([missed, booking({ status: 'Từ chối' }), booking({ status: 'Đã nhận' })].every(canChange)).toBe(true)
+    expect([booking({}), booking({ status: 'Hoàn thành' }), booking({ status: 'Đã hủy' })].some(canChange)).toBe(false)
+  })
+
+  it('forgets later steps when a visit is moved back to waiting', () => {
+    const history = [['Chờ nhận', 'a'], ['Đã nhận', 'b'], ['Chờ nhận', 'c']].map(([status, at]) => ({ status: status!, at: at! }))
+    expect(stepTimes('t0', history)[1]).toBeUndefined()
   })
 
   it('records when each step was reached', () => {

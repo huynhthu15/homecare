@@ -1,5 +1,6 @@
 import { dateKey } from './schedule'
-import type { Booking, StatusEvent } from './types'
+import type { Booking } from './types'
+import type { StatusEvent } from './visit-types'
 
 export type Tone = 'info' | 'success' | 'warning' | 'danger' | 'neutral'
 
@@ -44,14 +45,21 @@ export const isFinished = (status: string) => {
 /** Payment is separate from progress: a finished job may be unpaid, and a paid one still in progress. */
 export const isPaid = (booking: Booking) => Boolean(booking.paymentId) || booking.status === 'Đã thanh toán'
 
-export const needsPayment = (booking: Booking) =>
-  booking.amount > 0 && !isPaid(booking) && statusInfo(booking.status).step !== -1
-
 const time = (booking: Booking) => Date.parse(booking.scheduledAt ?? '') || Number.POSITIVE_INFINITY
 
 /** Its day went by without anyone starting the work, so it is no longer coming up. */
 export const isMissed = (booking: Booking, now = new Date()) =>
   Boolean(booking.scheduledAt) && statusInfo(booking.status).step < 2 && dateKey(new Date(booking.scheduledAt!)) < dateKey(now)
+
+/** A visit that never happened is moved to another day first; one that is finished can still be paid. */
+export const needsPayment = (booking: Booking, now = new Date()) =>
+  booking.amount > 0 && !isPaid(booking) && statusInfo(booking.status).step !== -1 && !isMissed(booking, now)
+
+/** Moving and cancelling are possible until the technician sets off. */
+export const canChange = (booking: Booking) => {
+  const { step } = statusInfo(booking.status)
+  return booking.status === 'Từ chối' || (step >= 0 && step < 2)
+}
 
 /** Soonest first, with missed appointments after everything still to come. */
 export const activeBookings = (bookings: Booking[], now = new Date()) =>
@@ -62,14 +70,13 @@ export const activeBookings = (bookings: Booking[], now = new Date()) =>
 export const upcomingBookings = (bookings: Booking[], now = new Date()) =>
   activeBookings(bookings, now).filter((item) => !isMissed(item, now))
 
-/** Declined visits that are still ahead and have not been booked again. */
+/** Visits that need another technician. */
 export const declinedBookings = (bookings: Booking[], now = new Date()) =>
-  bookings.filter(
-    (item) =>
-      item.status === 'Từ chối' &&
-      Date.parse(item.scheduledAt ?? '') > now.getTime() &&
-      !bookings.some((other) => other.service === item.service && other.createdAt > item.createdAt && other.status !== 'Từ chối'),
-  )
+  bookings.filter((item) => item.status === 'Từ chối' && dateKey(new Date(item.scheduledAt ?? 0)) >= dateKey(now))
+
+/** Finished maintenance that was booked without paying first. */
+export const unpaidFinished = (bookings: Booking[]) =>
+  bookings.filter((item) => statusInfo(item.status).step === 4 && item.amount > 0 && !isPaid(item))
 
 /** When each step was reached, for steps whose time was recorded. */
 export function stepTimes(createdAt: string, history: StatusEvent[] = []): (string | undefined)[] {
@@ -77,6 +84,8 @@ export function stepTimes(createdAt: string, history: StatusEvent[] = []): (stri
   for (const event of history) {
     const { step } = statusInfo(event.status)
     if (step > 0) times[step] = event.at
+    // Moving a visit sends it back to waiting, so later steps have not happened yet.
+    if (step >= 0) times.fill(undefined, step + 1)
   }
   return times
 }

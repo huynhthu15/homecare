@@ -24,7 +24,7 @@ async function send(path: string, init: Outgoing) {
   return demoFetch(path, init)
 }
 
-export async function api<T>(path: string, init: { method?: 'GET' | 'POST' | 'PUT'; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown } = {}): Promise<T> {
   const token = getSession()?.token
   let response: Response
 

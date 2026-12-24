@@ -1,32 +1,48 @@
-export type Domain = 'Cleaning' | 'Repair' | 'Appliance' | 'Booking'
+export type Domain = 'Cleaning' | 'Repair' | 'Appliance'
 
 export interface Service {
   id: string
-  domain: Domain | 'Tracking'
+  domain: Domain
   title: string
   description: string
   price: number
   duration: string
   rating: number
+  ratingCount?: number
+  includes?: string[]
+  active?: boolean
 }
 
 export interface Booking {
   id: string
   service: string
+  serviceId?: string
   domain: string
   time: string
   scheduledAt?: string | null
   status: string
   technician?: string
+  technicianId?: string
   amount: number
   address?: string
   note?: string
+  priority?: string
+  addOns?: string[]
+  voucher?: string
+  source?: 'booking' | 'reminder' | 'warranty'
+  /** The visit a warranty visit belongs to. */
+  parentId?: string
   createdAt: string
   paymentId?: string
   paidAt?: string
   /** Amount the customer still has to hand to the technician. */
   cashDue?: number
-  serviceId?: string
+  completedAt?: string
+  warrantyUntil?: string
+  reviewId?: string
+  cancelReason?: string
+  cancelledBy?: 'customer' | 'admin'
+  refundedAmount?: number
   reminderId?: string
   deviceId?: string
   deviceName?: string
@@ -51,6 +67,13 @@ export interface NewBooking {
   deviceName?: string
 }
 
+/** A time and a technician, as sent when a visit is moved. */
+export interface VisitSlot {
+  scheduledAt: string
+  time: string
+  technician: string
+}
+
 export interface Payment {
   id: string
   bookingId?: string
@@ -61,6 +84,7 @@ export interface Payment {
   amount: number
   status: string
   createdAt: string
+  refundedAt?: string
 }
 
 export interface Device {
@@ -72,7 +96,6 @@ export interface Device {
   status: string
   health: number
   lastService?: string
-  nextService?: string
   warranty?: string
 }
 
@@ -84,8 +107,11 @@ export interface Reminder {
   type: string
   domain: string
   dueDate: string
+  /** Months until the work is due again; 0 or missing for one-off work. */
+  repeatMonths?: number
   note?: string
   status: 'pending' | 'scheduled' | 'done'
+  completedAt?: string
   bookingId?: string
 }
 
@@ -94,6 +120,7 @@ export interface Alert {
   title: string
   desc: string
   level: string
+  deviceId?: string
 }
 
 export interface Profile {
@@ -104,20 +131,46 @@ export interface Profile {
   address?: string
 }
 
-export interface Priced {
+export interface Address {
   id: string
   label: string
-  price: number
+  address: string
+  isDefault: boolean
 }
 
+/** What anyone may see of a technician. */
 export interface TechnicianOption {
   id: string
   name: string
+  role: string
   specialty: string
   domains: string[]
+  area: string
+  experience: string
+  certificates: string[]
   rating: number
+  ratingCount: number
   distance: string
   jobs: number
+}
+
+export interface TechnicianProfile extends TechnicianOption {
+  code: string
+  phone: string
+  email: string
+  daysOff: string[]
+  active: boolean
+}
+
+export interface Voucher {
+  code: string
+  title: string
+  description: string
+  discount: number
+  minAmount: number
+  domain: Domain | ''
+  expiresAt: string
+  active?: boolean
 }
 
 export interface BookingOptions {
@@ -126,8 +179,8 @@ export interface BookingOptions {
   cleaningPlatformFee: number
   bookingPlatformFee: number
   paymentProtectionRate: number
-  addOns: Priced[]
-  vouchers: { code: string; discount: number }[]
+  addOns: { id: string; label: string; price: number }[]
+  vouchers: Voucher[]
 }
 
 export interface Urgency {
@@ -135,6 +188,8 @@ export interface Urgency {
   label: string
   fee: number
   eta: string
+  /** Set for paid levels: the technician comes this many minutes from now. */
+  minutes?: number
 }
 
 export interface RepairOptions {
@@ -150,64 +205,14 @@ export interface Gateway {
   id: string
   name: string
   detail: string
-  settlement: string
   fee: number
   referencePrefix: string
-  authTitle: string
-  authHint: string
   cash?: boolean
 }
 
+/** The account a customer keeps for one payment gateway; both share the gateway's id. */
 export interface PaymentMethod {
   id: string
-  name: string
-  detail: string
-  provider: string
-  accountLabel: string
   accountValue: string
-}
-
-export interface StatusEvent {
-  status: string
-  at: string
-}
-
-export interface Tracking {
-  booking: Booking
-  job: { id: string; status: string; history: StatusEvent[] } | null
-  technician: { name: string; role: string; phone: string; rating: number } | null
-  location: { lat: number; lng: number; accuracy: string; createdAt: string } | null
-  report: { beforePhoto: string; afterPhoto: string; note: string } | null
-}
-
-export interface TechnicianJob {
-  id: string
-  bookingId?: string
-  service: string
-  customer: string
-  phone: string
-  address: string
-  time: string
-  scheduledAt?: string | null
-  status: string
-  fee: number
-  cashDue?: number
-  priority: string
-  note?: string
-  checklist: string[]
-}
-
-export interface TechnicianProfile {
-  id: string
-  code: string
-  name: string
-  role: string
-  phone: string
-  email: string
-  area: string
-  experience: string
-  completedJobs: number
-  certificates: string[]
-  rating: number
-  reviews: string[]
+  updatedAt: string
 }
