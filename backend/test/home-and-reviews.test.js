@@ -89,6 +89,7 @@ test("customer and technician write to each other about a visit", async () => {
 
   const unread = async (who) => (await list("/conversations", who)).find((item) => item.bookingId === booking.id).unread;
   assert.deepEqual([await unread(technician), await unread(token)], [1, 0]);
+  assert.equal((await list("/conversations", technician))[0].bookingId, booking.id);
   assert.equal((await call(path, { token: technician })).data.messages[0].text, "Cổng màu xanh");
   assert.equal(await unread(technician), 0);
   assert.equal((await call(path, { token: other })).status, 404);

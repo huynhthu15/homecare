@@ -41,7 +41,8 @@ export const conversationRoutes = [
     return visitsOf(db, context)
       .map((visit) => summary(db, visit, role))
       .filter((item) => item.last || isActiveStatus(item.status))
-      .sort((a, b) => (b.last?.createdAt || b.scheduledAt || "").localeCompare(a.last?.createdAt || a.scheduledAt || ""));
+      // Newest message first, then visits nobody has written about, soonest first.
+      .sort((a, b) => (b.last?.createdAt || "").localeCompare(a.last?.createdAt || "") || (a.scheduledAt || "").localeCompare(b.scheduledAt || ""));
   }),
 
   // Reading a conversation marks what the other person wrote as read.
