@@ -37,7 +37,7 @@ export default function MaintenancePage() {
         action={Boolean(devices.data?.length) && <Button onClick={() => setAdding(true)}><BellPlus size={18} aria-hidden />Thêm nhắc việc</Button>}
       />
       <Loaded queries={[useReminders(), devices]}>{(reminders, list) => <Plan reminders={reminders} devices={list} />}</Loaded>
-      <Dialog open={adding} onOpenChange={setAdding} title="Thêm nhắc việc">
+      <Dialog open={adding} onOpenChange={setAdding} keepOpen title="Thêm nhắc việc">
         <ReminderForm devices={devices.data} onDone={() => setAdding(false)} />
       </Dialog>
     </>

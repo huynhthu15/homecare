@@ -64,7 +64,7 @@ function DeviceList({ devices, reminders }: { devices: Device[]; reminders: Remi
         ))}
       </ul>
 
-      <Dialog open={Boolean(opened)} onOpenChange={close} title={opened?.name ?? 'Thiết bị'} description={opened?.room}>
+      <Dialog open={Boolean(opened)} onOpenChange={close} keepOpen title={opened?.name ?? 'Thiết bị'} description={opened?.room}>
         {opened && <DeviceDetails key={opened.id} device={opened} reminders={openReminders(opened)} onRemoved={close} />}
       </Dialog>
     </>

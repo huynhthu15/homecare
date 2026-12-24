@@ -26,7 +26,7 @@ export function PaymentMethods({ gateways, saved }: { gateways: Gateway[]; saved
           </li>
         ))}
       </ul>
-      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} title={editing?.name ?? ''} description={editing && !isWallet(editing) ? 'Chỉ bốn số cuối được lưu lại.' : undefined}>
+      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} keepOpen title={editing?.name ?? ''} description={editing && !isWallet(editing) ? 'Chỉ bốn số cuối được lưu lại.' : undefined}>
         {editing && <AccountForm key={editing.id} gateway={editing} current={accountOf(editing)} onDone={() => setEditing(null)} />}
       </Dialog>
     </>
