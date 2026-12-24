@@ -69,14 +69,19 @@ test("another technician can take over a declined visit without paying again", a
   assert.equal((await jobOf(first, booking)).status, "Từ chối");
 });
 
-test("a declined cash visit needs a new choice of payment", async () => {
+test("a declined cash visit goes to the next technician with the cash still due", async () => {
   const [token, technician] = [await register("Từ Chối Tiền Mặt"), await technicianLogin()];
   const booking = await book(token, 47);
   await pay(token, booking, "Tiền mặt");
   await move(technician, await jobOf(technician, booking), "Từ chối");
   const moved = (await schedule(token, booking, 47, "Đặng Hoài Nam")).data;
-  assert.deepEqual([moved.status, moved.paymentId], ["Chờ xác nhận thanh toán", undefined]);
-  assert.equal((await pay(token, booking)).status, 201);
+  assert.deepEqual([moved.status, moved.cashDue], ["Chờ kỹ thuật viên tiếp nhận", booking.amount]);
+  const next = await technicianLogin("TEC-018");
+  assert.equal((await jobOf(next, booking)).cashDue, booking.amount);
+  await finish(next, booking);
+  const [payment] = await payments(token);
+  assert.equal(payment.status, "Thành công");
+  assert.ok(payment.collectedAt);
 });
 
 test("the warranty gives one free visit at a time", async () => {

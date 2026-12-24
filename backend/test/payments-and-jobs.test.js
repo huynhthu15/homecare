@@ -30,17 +30,11 @@ test("cash stays due until the technician finishes the visit", async () => {
   assert.equal((await call("/payments", { token })).data[0].status, "Thành công");
 });
 
-test("cash is no longer due when the visit is declined", async () => {
-  const [token, technician] = [await register("Bị Từ Chối"), await technicianLogin()];
-  const booking = await book(token, "04");
-  await pay(token, booking, "Tiền mặt");
-  await move(technician, await jobOf(technician, booking), "Từ chối");
-
-  const declined = (await tracking(token, booking)).booking;
-  assert.equal(declined.status, "Từ chối");
-  assert.equal(declined.cashDue, undefined);
-  assert.equal(declined.paymentId, undefined);
-  assert.equal((await call("/payments", { token })).data[0].status, "Đã hủy");
+test("a free visit goes straight to the technician", async () => {
+  const [token, technician] = [await register("Miễn Phí"), await technicianLogin()];
+  const booking = await book(token, "04", { amount: 0 });
+  assert.equal(booking.status, "Chờ kỹ thuật viên tiếp nhận");
+  assert.ok(await jobOf(technician, booking));
 });
 
 test("a technician is busy for the whole visit, not only its first minute", async () => {

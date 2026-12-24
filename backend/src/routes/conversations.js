@@ -1,4 +1,4 @@
-import { createId, currentJob, isActiveStatus } from "../booking-jobs.js";
+import { contactOf, createId, currentJob, isActiveStatus } from "../booking-jobs.js";
 import { refuse } from "../refusal.js";
 import { created, get, post, text } from "./route.js";
 
@@ -23,9 +23,10 @@ function summary(db, visit, role) {
   const messages = messagesOf(db, visit);
   const last = messages.at(-1);
   const technician = db.technicians.find((item) => item.id === job.technicianId);
+  const contact = contactOf(db, booking, job);
   return {
     bookingId: booking.id, jobId: job.id, service: booking.service, status: booking.status, scheduledAt: booking.scheduledAt, time: booking.time,
-    with: role === "technician" ? job.customer : technician?.name, phone: role === "technician" ? job.phone : technician?.phone,
+    with: role === "technician" ? contact.customer : technician?.name, phone: role === "technician" ? contact.phone : technician?.phone,
     open: isOpen(visit), unread: messages.filter((item) => item.from !== role && !item.readAt).length,
     last: last ? { from: last.from, text: last.text, createdAt: last.createdAt } : null
   };

@@ -31,6 +31,7 @@ export default function BookingDetailPage() {
 
 function costText(booking: Booking) {
   if (booking.source === 'warranty') return 'Miễn phí, bảo hành'
+  if (booking.amount === 0) return 'Miễn phí'
   const paid = booking.refundedAmount ? ' (đã hoàn tiền)' : isPaid(booking) && !booking.cashDue ? ' (đã thanh toán)' : ''
   return formatCurrency(booking.amount) + paid
 }
@@ -45,7 +46,7 @@ function Detail({ tracking, options }: { tracking: Tracking; options: BookingOpt
     ['Mức độ', booking.priority !== 'Tiêu chuẩn' && booking.priority],
     ['Dịch vụ thêm', options.addOns.filter((item) => booking.addOns?.includes(item.id)).map((item) => item.label).join(', ')],
     ['Chi phí', costText(booking)],
-    ['Trả tiền mặt cho kỹ thuật viên', booking.cashDue && formatCurrency(booking.cashDue)],
+    ['Trả tiền mặt cho kỹ thuật viên', booking.status !== 'Từ chối' && booking.cashDue && formatCurrency(booking.cashDue)],
     ['Ghi chú', booking.note],
     ['Lý do hủy', booking.cancelReason],
   ].filter(([, value]) => value)

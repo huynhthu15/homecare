@@ -84,6 +84,8 @@ export interface Payment {
   amount: number
   status: string
   createdAt: string
+  /** When promised cash was handed over. */
+  collectedAt?: string
   refundedAt?: string
 }
 

@@ -1,6 +1,6 @@
 // What can happen to a visit besides going ahead: cancelling, moving, changing technician, warranty.
 import {
-  CANCELLED_PAYMENT, CASH_DUE, MAX_AHEAD_MS, WAITING_PAYMENT, WAITING_TECHNICIAN, bookedTechnicianNames, createId, createJob, currentJob,
+  CANCELLED_PAYMENT, CASH_DUE, MAX_AHEAD_MS, WAITING_PAYMENT, WAITING_TECHNICIAN, bookedTechnicianNames, createId, createJob, currentJob, goesStraightToWork,
   isActiveStatus, isUnderWay, reopenReminder, toIsoOrNull
 } from "./booking-jobs.js";
 import { refuse } from "./refusal.js";
@@ -75,7 +75,7 @@ export function moveBooking(db, booking, body) {
     endJob(job, at);
     job.replaced = true;
   }
-  const goesAhead = Boolean(booking.paymentId) || ["reminder", "warranty"].includes(booking.source);
+  const goesAhead = Boolean(booking.paymentId) || goesStraightToWork(booking);
   if (sameTechnician) {
     // The new time needs the technician's agreement again.
     Object.assign(job, slot, { status: "Chờ nhận", updatedAt: at, history: [...(job.history || []), { status: "Chờ nhận", at }] });

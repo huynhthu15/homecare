@@ -1,6 +1,6 @@
 import { cancelBooking, moveBooking, requestWarranty } from "../booking-changes.js";
 import {
-  MAX_AHEAD_MS, WAITING_PAYMENT, WAITING_TECHNICIAN, bookedTechnicianNames, createId, currentJob, durationOf, ensureJobForBooking, isUnderWay, toIsoOrNull, vnDateKey
+  MAX_AHEAD_MS, WAITING_PAYMENT, WAITING_TECHNICIAN, bookedTechnicianNames, createId, currentJob, durationOf, ensureJobForBooking, goesStraightToWork, isUnderWay, toIsoOrNull, vnDateKey
 } from "../booking-jobs.js";
 import { refuse } from "../refusal.js";
 import { created, get, post, put, text } from "./route.js";
@@ -43,7 +43,8 @@ function checkVoucher(db, code, domain) {
 function addRating(item, rating) {
   if (!item) return;
   const count = item.ratingCount || 0;
-  item.rating = Math.round(((item.rating || 0) * count + rating) / (count + 1) * 100) / 100;
+  // Kept exact: rounding here would swallow the small effect of one review among many.
+  item.rating = ((item.rating || 0) * count + rating) / (count + 1);
   item.ratingCount = count + 1;
 }
 
@@ -58,7 +59,7 @@ export const visitRoutes = [
     const booking = {
       id: createId("BK"), userId: user.id, service: text(body.service), serviceId: service?.id, domain: text(body.domain) || "Appliance",
       time: text(body.time), scheduledAt: toIsoOrNull(body.scheduledAt), durationMinutes: service && durationOf(service),
-      priority: text(body.priority) || undefined, status: source === "reminder" ? WAITING_TECHNICIAN : WAITING_PAYMENT,
+      priority: text(body.priority) || undefined, status: WAITING_PAYMENT,
       technician: text(body.technician), amount: Number(body.amount || 0), address: text(body.address), note: text(body.note),
       voucher: text(body.voucher).toUpperCase(), addOns: Array.isArray(body.addOns) ? body.addOns : [], source,
       reminderId: text(body.reminderId) || undefined, deviceId: text(body.deviceId) || undefined, deviceName: text(body.deviceName) || undefined,
@@ -82,8 +83,10 @@ export const visitRoutes = [
     if (reminder) Object.assign(reminder, { status: "scheduled", bookingId: booking.id, updatedAt: booking.createdAt });
 
     db.bookings.push(booking);
-    // Maintenance visits go straight to the technician; other bookings do so once paid.
-    if (source === "reminder") ensureJobForBooking(db, booking);
+    if (goesStraightToWork(booking)) {
+      booking.status = WAITING_TECHNICIAN;
+      ensureJobForBooking(db, booking);
+    }
     return created(booking);
   }),
 

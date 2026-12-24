@@ -73,6 +73,9 @@ test("only finished visits are reviewed, once", async () => {
   const [latest] = await list("/reviews?technicianId=TECH-088");
   assert.deepEqual([latest.comment, latest.customerName, latest.userId], ["Đến trễ", "Người Chấm", undefined]);
   assert.equal((await jobOf(technician, booking)).review.rating, 1);
+
+  const { rating, ratingCount } = (await list("/technicians")).find((item) => item.id === "TECH-088");
+  assert.ok(Math.abs(rating - (4.9 * 812 + 1) / 813) < 1e-9 && ratingCount === 813);
 });
 
 test("customer and technician write to each other about a visit", async () => {
@@ -90,6 +93,9 @@ test("customer and technician write to each other about a visit", async () => {
   assert.equal(await unread(technician), 0);
   assert.equal((await call(path, { token: other })).status, 404);
 
+  await put("/profile", token, { phone: "0911 000 222" });
+  assert.equal((await jobOf(technician, booking)).phone, "0911 000 222");
+  assert.equal((await call(path, { token: technician })).data.phone, "0911 000 222");
   await move(technician, await jobOf(technician, booking), "Từ chối");
   assert.equal((await post(path, token, { text: "Sao vậy?" })).status, 409);
 });
@@ -101,8 +107,8 @@ test("days off close the calendar unless work is already planned", async () => {
   assert.deepEqual((await off(day(60))).data.daysOff, [day(60)]);
   assert.equal((await send(60)).status, 409);
   await off(day(60), false);
-  const { data: booking } = await send(60);
-  await pay(token, booking);
+  // Not paid yet, but the customer holds the day already.
+  assert.equal((await send(60)).status, 201);
   assert.equal((await off(day(60))).status, 409);
   assert.equal((await off(day(-1))).status, 400);
 });

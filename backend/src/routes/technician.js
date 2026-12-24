@@ -1,5 +1,5 @@
 import { technicianAccount } from "../accounts.js";
-import { applyJobStatus, canMoveTo, canShareLocation, createId, isActiveStatus, vnDateKey } from "../booking-jobs.js";
+import { applyJobStatus, canMoveTo, canShareLocation, contactOf, createId, isActiveStatus, vnDateKey } from "../booking-jobs.js";
 import { refuse } from "../refusal.js";
 import { created, get, post, put, text } from "./route.js";
 
@@ -11,15 +11,16 @@ const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date
 const jobsOf = (db, technician) => db.technicianJobs.filter((job) => job.technicianId === technician.id);
 const jobOf = (db, technician, id) => jobsOf(db, technician).find((job) => job.id === id) || refuse(404, "Không tìm thấy công việc");
 
-/** The review a finished job received travels with it, so the technician sees both together. */
-const withReview = (db, job) => {
-  const review = db.reviews.find((item) => item.bookingId === job.bookingId && item.technicianId === job.technicianId);
-  return review ? { ...job, review: { rating: review.rating, comment: review.comment } } : job;
+/** A job with the customer's current contact details and, once finished, the review it received. */
+const present = (db, job) => {
+  const booking = db.bookings.find((item) => item.id === job.bookingId);
+  const review = job.status === "Hoàn thành" && db.reviews.find((item) => item.bookingId === job.bookingId);
+  return { ...job, ...contactOf(db, booking, job), ...(review && { review: { rating: review.rating, comment: review.comment } }) };
 };
 
 export const technicianRoutes = [
   get("/technician/me", role, ({ technician }) => ({ technician: technicianAccount(technician) })),
-  get("/technician/jobs", role, ({ db, technician }) => jobsOf(db, technician).map((job) => withReview(db, job))),
+  get("/technician/jobs", role, ({ db, technician }) => jobsOf(db, technician).map((job) => present(db, job))),
 
   put("/technician/jobs/:id/status", role, ({ db, technician, params, body }) => {
     const job = jobOf(db, technician, params.id);
@@ -60,8 +61,10 @@ export const technicianRoutes = [
   put("/technician/days-off", role, ({ db, technician, body }) => {
     const date = text(body.date);
     if (!isDay(date) || date < vnDateKey(new Date())) refuse(400, "Chỉ đăng ký nghỉ cho hôm nay hoặc ngày sắp tới");
-    const visits = jobsOf(db, technician).filter((job) => isActiveStatus(job.status) && job.scheduledAt && vnDateKey(new Date(job.scheduledAt)) === date);
-    if (body.off && visits.length > 0) refuse(409, `Ngày này bạn còn ${visits.length} công việc nên chưa đăng ký nghỉ được.`);
+    // Bookings still waiting for payment hold the day as well.
+    const visits = db.bookings.filter((item) =>
+      item.technician === technician.name && isActiveStatus(item.status) && item.scheduledAt && vnDateKey(new Date(item.scheduledAt)) === date);
+    if (body.off && visits.length > 0) refuse(409, `Ngày này bạn còn ${visits.length} lịch hẹn, tính cả lịch khách chưa thanh toán, nên chưa đăng ký nghỉ được.`);
     technician.daysOff = [...new Set((technician.daysOff || []).filter((item) => item !== date).concat(body.off ? date : []))].sort();
     return { daysOff: technician.daysOff };
   })

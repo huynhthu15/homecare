@@ -7,7 +7,7 @@ import type { Tracking } from '@/lib/visit-types'
 
 function stoppedText(booking: Booking) {
   if (booking.status === 'Từ chối') {
-    return isPaid(booking)
+    return isPaid(booking) && !booking.cashDue
       ? 'Kỹ thuật viên không nhận được lịch này. Chọn người khác thì bạn không phải trả lại tiền, hủy thì được hoàn toàn bộ.'
       : 'Kỹ thuật viên không nhận được lịch này. Hãy chọn người khác hoặc hủy lịch.'
   }

@@ -50,8 +50,8 @@ export default function MoveBookingPage() {
                   submit="Lưu lịch mới"
                   loading={move.isPending}
                   onSubmit={(slot) => move.mutate(slot, {
-                    onSuccess: () => {
-                      toast.success('Đã đổi lịch. Kỹ thuật viên sẽ xác nhận lại.')
+                    onSuccess: (saved) => {
+                      toast.success(saved.status === 'Chờ xác nhận thanh toán' ? 'Đã đổi lịch. Thanh toán để kỹ thuật viên nhận việc.' : 'Đã đổi lịch. Kỹ thuật viên sẽ xác nhận lại.')
                       navigate(back, { replace: true })
                     },
                     onError: (error) => toast.error(errorMessage(error)),

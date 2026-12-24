@@ -45,7 +45,7 @@ export async function api<T>(path: string, init: { method?: 'GET' | 'POST' | 'PU
 
   if (!response.ok) {
     // A rejected token means the session has ended; a rejected login has no token to clear.
-    if (response.status === 401 && token && getSession()?.token === token) setSession(null)
+    if (response.status === 401 && token && !path.endsWith('/login') && getSession()?.token === token) setSession(null)
     throw new ApiError(payload?.message ?? 'Có lỗi xảy ra. Vui lòng thử lại.', response.status)
   }
 

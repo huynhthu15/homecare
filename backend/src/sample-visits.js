@@ -85,6 +85,7 @@ export function addVisit(db, spec) {
   if (reached === "Hoàn thành") {
     const completedAt = job.history.at(-1).at;
     Object.assign(job, { completedAt });
+    if (gateway.cash) paid.collectedAt = completedAt;
     Object.assign(booking, { completedAt });
     if (service.domain === "Repair" || addOns.includes("warranty")) {
       booking.warrantyUntil = iso(Date.parse(completedAt) + repairOptions.warrantyDurationDays * DAY);

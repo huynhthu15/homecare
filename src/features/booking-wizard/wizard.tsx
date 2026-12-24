@@ -110,8 +110,8 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
         sessionStorage.removeItem(key)
         const id = encodeURIComponent(booking.id)
         toast.success(`Đã đặt lịch ${booking.service}`)
-        // Visits booked from a reminder go straight to the technician and can be paid for later.
-        navigate(draft.reminderId ? `/bookings/${id}` : `/payments/${id}`, { replace: true })
+        // Free visits and those from a reminder go straight to the technician; the latter are paid for later.
+        navigate(draft.reminderId || booking.amount === 0 ? `/bookings/${id}` : `/payments/${id}`, { replace: true })
       },
       onError: (error) => {
         toast.error(errorMessage(error))

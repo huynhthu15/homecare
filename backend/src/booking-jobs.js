@@ -72,6 +72,12 @@ export function bookedTechnicianNames(db, slot, exceptBookingId) {
     .map((item) => item.name);
 }
 
+/** Name and phone as the customer has them now, not as they were when the job was created. */
+export function contactOf(db, booking, job) {
+  const profile = db.profiles.find((item) => item.id === booking?.userId);
+  return { customer: profile?.name || job.customer, phone: profile?.phone || job.phone };
+}
+
 /** The job a booking is being handled by; jobs handed to someone else are kept as history. */
 export const currentJob = (db, bookingId) =>
   db.technicianJobs.filter((job) => job.bookingId === bookingId && !job.replaced).at(-1) || null;
@@ -111,19 +117,19 @@ export function createJob(db, booking) {
   return job;
 }
 
+/** Maintenance, warranty and free visits go to the technician at once; the others wait for payment. */
+export const goesStraightToWork = (booking) => ["reminder", "warranty"].includes(booking.source) || booking.amount === 0;
+
 /** Creates the technician's job once. */
 export const ensureJobForBooking = (db, booking) => currentJob(db, booking.id) || createJob(db, booking);
 
-/** Cash is collected when the visit ends, and is never owed for a visit that was declined. */
-function settleCash(db, job, booking, status) {
-  if (!booking?.cashDue || !["Hoàn thành", "Từ chối"].includes(status)) return;
+/** Cash is collected when the visit ends. After a refusal the customer still means to pay cash, just not this technician. */
+function settleCash(db, job, booking, status, at) {
+  if (status === "Từ chối") delete job.cashDue;
+  if (!booking?.cashDue || status !== "Hoàn thành") return;
 
   const payment = db.payments.find((item) => item.id === booking.paymentId);
-  if (payment) payment.status = status === "Hoàn thành" ? "Thành công" : CANCELLED_PAYMENT;
-  if (status === "Từ chối") {
-    delete booking.paymentId;
-    delete booking.paidAt;
-  }
+  if (payment) Object.assign(payment, { status: "Thành công", collectedAt: at });
   delete booking.cashDue;
   delete job.cashDue;
 }
@@ -150,7 +156,7 @@ export function applyJobStatus(db, job, status, technician, at = new Date().toIS
     booking.status = status;
     booking.technician = technician.name;
   }
-  settleCash(db, job, booking, status);
+  settleCash(db, job, booking, status, at);
 
   if (status === "Hoàn thành") {
     job.completedAt = at;

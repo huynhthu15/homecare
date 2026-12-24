@@ -11,8 +11,9 @@ interface Dated {
 
 const DONE = 'Thành công'
 
-/** Money that has really changed hands: not cash still owed, cancelled or refunded. */
-export const settled = <T extends { status: string }>(payments: T[]) => payments.filter((item) => item.status === DONE || item.status === 'Đã ghi nhận')
+/** Money that has really changed hands, dated when it did: not cash still owed, cancelled or refunded. */
+export const settled = <T extends { status: string; createdAt: string; collectedAt?: string }>(payments: T[]) =>
+  payments.filter((item) => item.status === DONE || item.status === 'Đã ghi nhận').map((item) => ({ ...item, createdAt: item.collectedAt ?? item.createdAt }))
 
 /** Totals for the last `count` calendar months in Vietnam, including empty ones. */
 export function monthlyTotals(items: Dated[], count = 6, now = new Date()): Column[] {
