@@ -9,6 +9,8 @@ export interface Draft {
   origin: string
   serviceId: string
   address: string
+  /** Set once the customer chose the address, so a later change of the default does not replace it. */
+  ownAddress?: boolean
   note: string
   room: string
   urgencyId: string
@@ -69,11 +71,23 @@ export function startDraft({ params, catalogue, address, devices, reminders }: S
   }
 }
 
-export function readDraft(key: string, params: URLSearchParams): Draft | null {
+/** A link opened anew must show what it names, even if the draft it once started went elsewhere. */
+function stillFits(draft: Draft, params: URLSearchParams) {
+  if (params.has('step')) return true
+  const current: Record<string, string | undefined> = {
+    service: draft.serviceId, technician: draft.technicianId, voucher: draft.voucher, reminder: draft.reminderId, device: draft.deviceId,
+  }
+  return Object.entries(current).every(([key, value]) => !params.get(key) || params.get(key) === value)
+}
+
+export function readDraft(key: string, params: URLSearchParams, now: { address: string; reminders: Reminder[] }): Draft | null {
   try {
     const draft = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Draft | null
     const origin = originOf(params)
-    return draft && (origin === NO_ORIGIN || origin === draft.origin) ? draft : null
+    if (!draft || (origin !== NO_ORIGIN && (origin !== draft.origin || !stillFits(draft, params)))) return null
+    // The address book and the reminder may have changed since.
+    const open = now.reminders.some((item) => item.id === draft.reminderId && item.status === 'pending')
+    return { ...draft, address: draft.ownAddress ? draft.address : now.address, reminderId: open ? draft.reminderId : undefined }
   } catch {
     return null
   }
@@ -117,7 +131,7 @@ export function validateStep(step: number, draft: Draft, catalogue: Catalogue, b
   if (step === 2) {
     const technician = catalogue.technicians.find((item) => item.id === draft.technicianId)
     if (urgencyOf(draft, service, catalogue)?.minutes) {
-      if (!slotOf(draft, service, catalogue)) errors.time = 'Đã hết giờ nhận việc gấp hôm nay. Hãy chuyển sang mức Tiêu chuẩn.'
+      if (!slotOf(draft, service, catalogue)) errors.time = 'Lúc này không kịp đến trong giờ làm việc. Hãy chọn ngày giờ khác.'
     } else {
       const problem = timeError(draft.date, draft.time, slotsFor(service?.domain, catalogue))
       if (problem) errors.time = problem

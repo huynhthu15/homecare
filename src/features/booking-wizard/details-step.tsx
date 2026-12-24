@@ -19,7 +19,7 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
         <p className="rounded-control bg-primary-soft p-3 text-sm">Đặt lịch cho thiết bị <strong>{draft.deviceName}</strong>.</p>
       )}
 
-      <AddressChoice address={draft.address} error={errors.address} onChange={(address) => update({ address })} />
+      <AddressChoice address={draft.address} error={errors.address} onChange={(address) => update({ address, ownAddress: true })} />
 
       {repair && (
         <>

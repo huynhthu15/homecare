@@ -1,4 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { Field } from '@/components/ui/field'
 import { RatingValue } from '@/components/ui/rating'
@@ -32,9 +33,7 @@ export function DayAndTime({ date, time, slots, error, onChange }: DayProps) {
             </Choice>
           ))}
         </ChoiceGroup>
-        <Field label="Hoặc chọn ngày khác" className="sm:max-w-60">
-          {(control) => <input {...control} type="date" min={today} max={addDays(today, 365)} value={date} onChange={(event) => onChange({ date: isDateKey(event.target.value) ? event.target.value : today })} />}
-        </Field>
+        <OtherDay date={date} onChange={(next) => onChange({ date: next })} />
       </div>
 
       <ChoiceGroup legend="Khung giờ" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -51,6 +50,31 @@ export function DayAndTime({ date, time, slots, error, onChange }: DayProps) {
       {full && <p className="!mt-2 text-sm text-muted">Ngày này đã hết khung giờ. Hãy chọn ngày khác.</p>}
       {error && <p role="alert" className="!mt-2 text-sm text-danger">{error}</p>}
     </>
+  )
+}
+
+/** Browsers report an empty or tiny year while a date is being typed, so only a whole date is passed on. */
+function OtherDay({ date, onChange }: { date: string; onChange: (date: string) => void }) {
+  const today = dateKey()
+  const [typed, setTyped] = useState(date)
+  const [shown, setShown] = useState(date)
+  if (shown !== date) {
+    // Follows a day picked elsewhere; the field itself stays in place, so typing is not interrupted.
+    setShown(date)
+    setTyped(date)
+  }
+  const complete = isDateKey(typed) && typed >= '1000'
+  const commit = () => (complete ? typed !== date && onChange(typed) : setTyped(date))
+  return (
+    <Field label="Hoặc chọn ngày khác" className="sm:max-w-60">
+      {(control) => (
+        <input {...control} type="date" min={today} max={addDays(today, 365)} value={typed} onBlur={commit} onChange={(event) => {
+          const next = event.target.value
+          setTyped(next)
+          if (isDateKey(next) && next >= '1000') onChange(next)
+        }} />
+      )}
+    </Field>
   )
 }
 

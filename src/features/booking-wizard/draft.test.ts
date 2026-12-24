@@ -99,9 +99,22 @@ describe('booking draft', () => {
   })
 
   it('resumes a draft unless the link asks for something else', () => {
-    sessionStorage.setItem('k', JSON.stringify(start('service=clean')))
-    expect(readDraft('k', new URLSearchParams())?.serviceId).toBe('clean')
-    expect(readDraft('k', new URLSearchParams('service=clean&step=2'))?.serviceId).toBe('clean')
-    expect(readDraft('k', new URLSearchParams('service=fridge'))).toBeNull()
+    const now = { address: 'Địa chỉ mới', reminders: [reminder] }
+    const read = (query = '') => readDraft('k', new URLSearchParams(query), now)
+    const save = (draft: object) => sessionStorage.setItem('k', JSON.stringify(draft))
+    save(start('service=clean'))
+    expect(read()).toMatchObject({ serviceId: 'clean', address: 'Địa chỉ mới' })
+    expect(read('service=clean&step=2')?.serviceId).toBe('clean')
+    expect(read('service=fridge')).toBeNull()
+
+    // Changed to another service: the same link opened anew means the first one again.
+    save({ ...start('service=clean'), serviceId: 'electric', address: 'Nhà ba mẹ', ownAddress: true })
+    expect(read('service=clean&step=2')).toMatchObject({ serviceId: 'electric', address: 'Nhà ba mẹ' })
+    expect(read('service=clean')).toBeNull()
+
+    save(start('reminder=R1'))
+    expect(read()?.reminderId).toBe('R1')
+    now.reminders = [{ ...reminder, status: 'done' }]
+    expect(read()?.reminderId).toBeUndefined()
   })
 })

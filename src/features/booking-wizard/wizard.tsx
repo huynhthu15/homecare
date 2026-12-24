@@ -34,7 +34,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   const [params, setParams] = useSearchParams()
   const key = `homecare_draft_${useSession()?.id ?? ''}`
   const [draft, setDraft] = useState<Draft>(
-    () => readDraft(key, params) ?? startDraft({ params, catalogue, address, devices, reminders }),
+    () => readDraft(key, params, { address, reminders }) ?? startDraft({ params, catalogue, address, devices, reminders }),
   )
   const [attempted, setAttempted] = useState(false)
   const createBooking = useCreateBooking()
@@ -76,7 +76,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   /** A visit booked for one device or reminder is no longer about it once an unrelated service is chosen. */
   const chooseService = (serviceId: string) => {
     const next = catalogue.services.find((item) => item.id === serviceId)
-    const about = [draft.deviceName, reminders.find((item) => item.id === draft.reminderId)?.title].filter(Boolean).join(' ')
+    const about = [draft.deviceName, devices.find((item) => item.id === draft.deviceId)?.type, reminders.find((item) => item.id === draft.reminderId)?.title].filter(Boolean).join(' ')
     if (!about || !next || suitsDevice(next, about)) return update({ serviceId })
     toast.info(`Đã bỏ liên kết với ${draft.deviceName || 'nhắc việc'}, vì dịch vụ này làm việc khác.`)
     update({ serviceId, reminderId: undefined, deviceId: undefined, deviceName: undefined, note: '' })

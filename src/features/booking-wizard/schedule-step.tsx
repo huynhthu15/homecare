@@ -40,8 +40,8 @@ function RushArrival({ urgency, time, onStandard }: { urgency: Urgency; time?: s
         </>
       ) : (
         <>
-          <p role="alert" className="font-semibold">Đã hết giờ nhận việc gấp hôm nay</p>
-          <p className="mt-1 text-sm">Mức {urgency.label.toLowerCase()} nhận từ {rushHours}.</p>
+          <p role="alert" className="font-semibold">Lúc này không kịp đến trong giờ làm việc</p>
+          <p className="mt-1 text-sm">Việc gấp chỉ nhận khi kỹ thuật viên tới được trong khoảng {rushHours} cùng ngày.</p>
         </>
       )}
       <Button variant="secondary" className="mt-3" onClick={onStandard}>Chọn ngày giờ khác, không phụ phí</Button>
