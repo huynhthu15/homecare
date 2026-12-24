@@ -16,7 +16,7 @@ export const helpTopics: Topic[] = [
     title: 'Đặt lịch',
     questions: [
       { q: 'Đặt lịch gồm những bước nào?', a: 'Chọn dịch vụ, mô tả việc cần làm, chọn giờ và kỹ thuật viên, rồi xác nhận. Giá hiện trong suốt quá trình và bạn chỉ quyết định ở bước cuối.' },
-      { q: 'Tôi cần người đến ngay thì làm sao?', a: 'Khi đặt lịch sửa chữa, chọn mức Ưu tiên (có mặt trong 2 giờ, thêm 65.000 đ) hoặc Khẩn cấp (trong 60 phút, thêm 140.000 đ). Hai mức này nhận từ 08:00 đến 20:00.' },
+      { q: 'Tôi cần người đến ngay thì làm sao?', a: 'Khi đặt lịch sửa chữa, chọn mức Ưu tiên (có mặt trong 2 giờ, thêm 65.000 đ) hoặc Khẩn cấp (trong 60 phút, thêm 140.000 đ). Kỹ thuật viên tới trong khoảng 08:00 đến 20:00, nên ngoài giờ đó bạn hãy chọn ngày giờ khác.' },
       { q: 'Tôi chọn kỹ thuật viên được không?', a: 'Được. Trang Kỹ thuật viên có kinh nghiệm, chứng chỉ và đánh giá của từng người. Khi đặt lịch, người đang bận vào giờ bạn chọn sẽ không chọn được.' },
       { q: 'Tôi đặt cho nhà ba mẹ được không?', a: 'Được. Lưu nhiều nơi trong Sổ địa chỉ, rồi chọn nơi cần làm ở bước Chi tiết.' },
     ],
