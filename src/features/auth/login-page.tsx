@@ -20,7 +20,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout title="Đăng nhập" description="Dùng email khách hàng hoặc mã kỹ thuật viên.">
-      {isDemo && <DemoEntry />}
+      {isDemo && <div className="mt-8"><DemoEntry /></div>}
       <form
         className="mt-8 space-y-5"
         onSubmit={(event) => {

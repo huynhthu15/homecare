@@ -1,4 +1,4 @@
-import { declinedBookings, needsPayment, statusInfo, upcomingBookings } from '@/lib/booking-status'
+import { declinedBookings, needsPayment, statusInfo, unpaidFinished, upcomingBookings } from '@/lib/booking-status'
 import { daysBetween, dateKey, describeDue, formatAppointment, midSentence } from '@/lib/schedule'
 import type { Booking, Reminder } from '@/lib/types'
 
@@ -33,12 +33,12 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
     return {
       title: `${declined.service} cần đổi kỹ thuật viên`,
       detail: `Kỹ thuật viên không nhận lịch ${midSentence(formatAppointment(declined, now))}.`,
-      cta: 'Xem lịch hẹn',
-      to: `/bookings/${encodeURIComponent(declined.id)}`,
+      cta: 'Chọn người khác',
+      to: `/bookings/${encodeURIComponent(declined.id)}/move`,
     }
   }
 
-  const unpaid = active.find(needsPayment)
+  const unpaid = active.find((item) => needsPayment(item, now))
   if (unpaid) {
     return {
       bookingId: unpaid.id,
@@ -49,13 +49,23 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
     }
   }
 
+  const owed = unpaidFinished(bookings)[0]
+  if (owed) {
+    return {
+      title: `Thanh toán lần ${owed.service.toLowerCase()}`,
+      detail: `Kỹ thuật viên đã làm xong ${midSentence(formatAppointment(owed, now))}.`,
+      cta: 'Thanh toán',
+      to: `/payments/${encodeURIComponent(owed.id)}`,
+    }
+  }
+
   const due = reminders
     .filter((item) => item.status === 'pending' && daysBetween(dateKey(now), item.dueDate) <= 7)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0]
   if (due) {
     return {
       title: due.title,
-      detail: `${due.deviceName}: ${describeDue(due.dueDate, now).label.toLowerCase()}.`,
+      detail: due.deviceName ? `${due.deviceName}: ${describeDue(due.dueDate, now).label.toLowerCase()}.` : `${describeDue(due.dueDate, now).label}.`,
       cta: 'Đặt lịch bảo trì',
       to: `/book?reminder=${encodeURIComponent(due.id)}`,
     }

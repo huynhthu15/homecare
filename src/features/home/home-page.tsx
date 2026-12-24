@@ -4,17 +4,18 @@ import { buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { NowPanel } from '@/components/ui/now-panel'
 import { PageHeader } from '@/components/ui/page-header'
+import { ColumnChart } from '@/components/ui/column-chart'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { BookingRow } from '@/features/bookings/booking-row'
 import { upcomingBookings } from '@/lib/booking-status'
 import { useBookings, useDevices, usePayments, useReminders } from '@/lib/queries'
+import { formatCurrency } from '@/lib/format'
 import { describeDue } from '@/lib/schedule'
+import { monthlyTotals, settled } from '@/lib/spending'
 import type { Booking, Device, Payment, Reminder } from '@/lib/types'
 import { DeviceSummary } from './device-summary'
 import { nextAction } from './next-action'
 import { QuickBooking } from './quick-booking'
-import { monthlySpending } from './spending'
-import { SpendingChart } from './spending-chart'
 
 export default function HomePage() {
   return (
@@ -45,7 +46,7 @@ function Overview({ bookings, devices, reminders, payments }: OverviewProps) {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
           <UpcomingBookings bookings={upcomingBookings(bookings)} shownId={bookingId} />
-          <Card title="Nhắc bảo trì">
+          <Card title="Nhắc bảo trì" action={<Link to="/maintenance" className={buttonClass('ghost', '-my-2')}>Xem kế hoạch</Link>}>
             {pending.length === 0 && <p className="text-sm text-muted">Không có việc nào đang chờ.</p>}
             <ul className="divide-y divide-line">
               {pending.map((item) => <ReminderLine key={item.id} reminder={item} />)}
@@ -54,7 +55,9 @@ function Overview({ bookings, devices, reminders, payments }: OverviewProps) {
         </div>
         <div className="min-w-0 space-y-4">
           <DeviceSummary devices={devices} />
-          <Card title="Chi tiêu sáu tháng"><SpendingChart months={monthlySpending(payments)} /></Card>
+          <Card title="Chi tiêu sáu tháng" action={<Link to="/spending" className={buttonClass('ghost', '-my-2')}>Chi tiết</Link>}>
+            <ColumnChart columns={monthlyTotals(settled(payments))} format={formatCurrency} />
+          </Card>
         </div>
       </div>
     </div>

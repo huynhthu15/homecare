@@ -1,13 +1,13 @@
-import clsx from 'clsx'
 import { Bell, BellOff } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, iconButtonClass } from '@/components/ui/button'
+import { Button, buttonClass, iconButtonClass } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/states'
+import { NotificationRow } from './notification-row'
 import { useNotifications } from './use-notifications'
 
-const dots = { info: 'bg-primary', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger', neutral: 'bg-muted' }
+const SHOWN = 6
 
 export function NotificationCenter() {
   const [open, setOpen] = useState(false)
@@ -35,35 +35,19 @@ export function NotificationCenter() {
         ) : (
           <>
             <ul className="divide-y divide-line">
-              {items.map((item) => (
+              {items.slice(0, SHOWN).map((item) => (
                 <li key={item.id}>
-                  <Link
-                    to={item.to}
-                    onClick={() => {
-                      markRead([item.id])
-                      setOpen(false)
-                    }}
-                    className="flex gap-3 px-4 py-3 transition-colors hover:bg-subtle"
-                  >
-                    <span className={clsx('mt-2 size-2 shrink-0 rounded-full', isRead(item.id) ? 'bg-transparent' : dots[item.tone])} />
-                    <span className="min-w-0">
-                      <span className={clsx('block text-sm', isRead(item.id) ? 'text-muted' : 'font-semibold')}>
-                        {item.title}
-                        {!isRead(item.id) && <span className="sr-only"> (chưa đọc)</span>}
-                      </span>
-                      <span className="mt-0.5 block text-sm text-muted">{item.detail}</span>
-                    </span>
-                  </Link>
+                  <NotificationRow item={item} read={isRead(item.id)} onOpen={() => {
+                    markRead([item.id])
+                    setOpen(false)
+                  }} />
                 </li>
               ))}
             </ul>
-            {unread > 0 && (
-              <div className="border-t border-line p-3">
-                <Button variant="ghost" className="w-full" onClick={() => markRead(items.map((item) => item.id))}>
-                  Đánh dấu tất cả đã đọc
-                </Button>
-              </div>
-            )}
+            <div className="flex flex-wrap justify-center gap-2 border-t border-line p-3">
+              <Link to="/notifications" onClick={() => setOpen(false)} className={buttonClass('secondary')}>Xem tất cả</Link>
+              {unread > 0 && <Button variant="ghost" onClick={() => markRead(items.map((item) => item.id))}>Đánh dấu tất cả đã đọc</Button>}
+            </div>
           </>
         )}
       </Dialog>

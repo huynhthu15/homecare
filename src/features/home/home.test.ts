@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Booking, Payment, Reminder } from '@/lib/types'
+import type { Booking, Reminder } from '@/lib/types'
 import { nextAction } from './next-action'
-import { monthlySpending } from './spending'
 
 const now = new Date('2026-12-22T03:00:00Z')
 const booking = (extra: Partial<Booking>): Booking => ({
@@ -27,22 +26,19 @@ describe('home', () => {
     expect(nextAction([{ ...visit, status: 'Đang thực hiện' }], [], now)).toMatchObject({ title: 'Việt đang làm tại nhà bạn', step: 3 })
   })
 
-  it('asks to replace a declined visit until it is booked again', () => {
+  it('asks to replace a declined visit until its day has passed', () => {
     const declined = booking({ id: 'C', status: 'Từ chối', scheduledAt: '2026-12-25T03:00:00Z', createdAt: '2026-12-21' })
-    expect(nextAction([declined], [reminder], now).to).toBe('/bookings/C')
-    expect(nextAction([declined, booking({ id: 'D', status: 'Đã nhận', createdAt: '2026-12-22' })], [], now).to).not.toBe('/bookings/C')
+    expect(nextAction([declined], [reminder], now).to).toBe('/bookings/C/move')
     expect(nextAction([{ ...declined, scheduledAt: '2026-12-01T03:00:00Z' }], [], now).to).toBe('/book')
   })
 
-  it('groups spending by Vietnamese month across a year boundary', () => {
-    const payment = (createdAt: string, amount: number) => ({ createdAt, amount }) as Payment
-    const months = monthlySpending(
-      [payment('2026-11-30T18:00:00Z', 5), payment('2026-12-05T00:00:00Z', 7), payment('2025-12-05T00:00:00Z', 9)], 6, now,
-    )
-    expect(months.map((item) => item.label)).toEqual(['T7', 'T8', 'T9', 'T10', 'T11', 'T12'])
-    expect(months.at(-1)?.total).toBe(12)
-    const cash = { ...payment('2026-12-05T00:00:00Z', 7), status: 'Chờ thu tiền mặt' }
-    expect(monthlySpending([cash, { ...cash, status: 'Đã hủy' }, { ...cash, status: 'Thành công' }], 1, now)[0]?.total).toBe(7)
-    expect(monthlySpending([], 3, new Date('2027-01-15T00:00:00Z')).map((item) => item.key)).toEqual(['2026-11', '2026-12', '2027-01'])
+  it('asks for payment after a visit that was done first', () => {
+    const done = booking({ id: 'F', status: 'Hoàn thành', scheduledAt: '2026-12-20T03:00:00Z' })
+    expect(nextAction([done], [reminder], now).to).toBe('/payments/F')
+    expect(nextAction([{ ...done, paymentId: 'T' }], [reminder], now).to).toBe('/book?reminder=RM')
+  })
+
+  it('leaves out a missing device name', () => {
+    expect(nextAction([], [{ ...reminder, deviceName: '' }], now).detail).toBe('Quá hạn 2 ngày.')
   })
 })

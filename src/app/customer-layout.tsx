@@ -1,31 +1,32 @@
 import clsx from 'clsx'
-import { CalendarPlus, Search } from 'lucide-react'
-import { useState } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom'
+import { CalendarPlus, Menu, Search } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, ScrollRestoration } from 'react-router-dom'
 import { Logo } from '@/components/logo'
 import { Avatar } from '@/components/ui/avatar'
 import { buttonClass, iconButtonClass } from '@/components/ui/button'
 import { useSession } from '@/lib/session'
 import { CommandMenu } from './command-menu'
-import { bookingsItem, customerNav, devicesItem, homeItem, profileItem, type NavItem } from './navigation'
+import { SidebarLink, TabLink } from './nav-links'
+import { bookingsItem, customerNav, devicesItem, homeItem } from './navigation'
 import { NotificationCenter } from './notification-center'
 import { SkipLink } from './skip-link'
 import { ThemeToggle } from './theme-toggle'
 
-export function CustomerLayout() {
+export function CustomerLayout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const session = useSession()
 
   return (
     <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <SkipLink />
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-surface p-4 lg:flex">
         <Link to="/" className="rounded-control p-2"><Logo /></Link>
-        <Link to="/book" className={buttonClass('cta', 'mt-6')}>
+        <Link to="/book" className={buttonClass('cta', 'mt-5 shrink-0')}>
           <CalendarPlus size={18} aria-hidden />
           Đặt lịch mới
         </Link>
-        <nav aria-label="Điều hướng chính" className="mt-6 space-y-1">
+        <nav aria-label="Điều hướng chính" className="mt-5 space-y-1">
           {customerNav.map((item) => <SidebarLink key={item.to} {...item} />)}
         </nav>
       </aside>
@@ -56,7 +57,7 @@ export function CustomerLayout() {
 
         {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
         <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:pb-12">
-          <Outlet />
+          {children}
         </main>
       </div>
 
@@ -69,7 +70,7 @@ export function CustomerLayout() {
             Đặt lịch
           </Link>
           <TabLink {...devicesItem} />
-          <TabLink {...profileItem} />
+          <TabLink to="/menu" label="Thêm" icon={Menu} unread />
         </div>
       </nav>
 
@@ -78,32 +79,3 @@ export function CustomerLayout() {
     </div>
   )
 }
-
-const SidebarLink = ({ to, label, icon: Icon }: NavItem) => (
-  <NavLink
-    to={to}
-    end={to === '/'}
-    className={({ isActive }) =>
-      clsx(
-        'flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-semibold transition-colors',
-        isActive ? 'bg-primary-soft text-primary' : 'text-muted hover:bg-subtle hover:text-ink',
-      )
-    }
-  >
-    <Icon size={20} aria-hidden />
-    {label}
-  </NavLink>
-)
-
-export const TabLink = ({ to, label, icon: Icon }: NavItem) => (
-  <NavLink
-    to={to}
-    end={to === '/' || to === '/tech'}
-    className={({ isActive }) =>
-      clsx('flex flex-col items-center justify-center gap-1 text-xs font-semibold', isActive ? 'text-primary' : 'text-muted')
-    }
-  >
-    <Icon size={22} aria-hidden />
-    {label}
-  </NavLink>
-)

@@ -8,7 +8,7 @@ import { useBookings, useDevices, useServices } from '@/lib/queries'
 import type { Service } from '@/lib/types'
 import { useStartingPrice } from '@/lib/use-starting-price'
 import { formatAppointment } from '@/lib/schedule'
-import { customerNav } from './navigation'
+import { customerPages, homeItem } from './navigation'
 
 interface Props {
   open: boolean
@@ -60,12 +60,12 @@ function CommandContent({ onDone }: { onDone: () => void }) {
         <Command.Empty className="p-8 text-center text-sm text-muted">Không có kết quả phù hợp.</Command.Empty>
         <Group heading="Đi tới">
           <Item id="book" icon={CalendarPlus} label="Đặt lịch mới" onSelect={() => go('/book')} />
-          {customerNav.map((item) => (
+          {[homeItem, ...customerPages].map((item) => (
             <Item key={item.to} id={item.to} icon={item.icon} label={item.label} onSelect={() => go(item.to)} />
           ))}
         </Group>
         <Group heading="Đặt dịch vụ">
-          {services.filter((item) => item.domain !== 'Tracking').map((item) => (
+          {services.map((item) => (
             <Item
               key={item.id}
               id={item.id}

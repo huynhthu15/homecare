@@ -1,9 +1,12 @@
-import { declinedBookings, needsPayment, statusInfo, upcomingBookings, type Tone } from '@/lib/booking-status'
+import { declinedBookings, needsPayment, statusInfo, unpaidFinished, upcomingBookings, type Tone } from '@/lib/booking-status'
+import { useConversations } from '@/lib/conversations'
+import { useNotificationPreferences, type NotificationTopic } from '@/lib/notification-preferences'
 import { useAlerts, useBookings, useReminders } from '@/lib/queries'
 import { describeDue, formatAppointment } from '@/lib/schedule'
-import { useNotificationPreferences, type NotificationTopic } from '@/lib/notification-preferences'
 import { useSession } from '@/lib/session'
 import { useStoredList } from '@/lib/stored-value'
+import type { Alert, Booking, Reminder } from '@/lib/types'
+import type { Conversation } from '@/lib/visit-types'
 
 export interface Notification {
   id: string
@@ -14,63 +17,61 @@ export interface Notification {
   to: string
 }
 
+const REVIEW_DAYS = 14
+const bookingLink = (item: { id: string }) => `/bookings/${encodeURIComponent(item.id)}`
+
+/** Built from what the app already knows, most urgent first. */
+export function buildNotifications(all: Booking[], reminders: Reminder[], alerts: Alert[], conversations: Conversation[], now = new Date()): Notification[] {
+  const upcoming = upcomingBookings(all, now)
+  const reviewable = all.filter((item) =>
+    item.completedAt && !item.reviewId && item.source !== 'warranty' && now.getTime() - Date.parse(item.completedAt) < REVIEW_DAYS * 86_400_000)
+
+  return [
+    ...declinedBookings(all, now).map((item) => ({
+      id: `booking-${item.id}-${item.status}-${item.scheduledAt}`, topic: 'progress' as const, tone: 'danger' as const,
+      title: `${item.service}: cần đổi kỹ thuật viên`, detail: formatAppointment(item, now), to: bookingLink(item),
+    })),
+    ...conversations.filter((item) => item.unread > 0 && item.last).map((item) => ({
+      id: `message-${item.bookingId}-${item.last!.createdAt}`, topic: 'message' as const, tone: 'info' as const,
+      title: `Tin nhắn từ ${item.with}`, detail: item.last!.text, to: `/messages/${encodeURIComponent(item.bookingId)}`,
+    })),
+    ...[...upcoming.filter((item) => needsPayment(item, now)), ...unpaidFinished(all)].map((item) => ({
+      id: `pay-${item.id}`, topic: 'payment' as const, tone: 'warning' as const,
+      title: `Thanh toán ${item.service}`, detail: formatAppointment(item, now), to: `/payments/${encodeURIComponent(item.id)}`,
+    })),
+    // The status is part of the id, so each step of progress is a new, unread notification.
+    ...upcoming.filter((item) => !needsPayment(item, now)).map((item) => ({
+      id: `booking-${item.id}-${item.status}`, topic: 'progress' as const, tone: 'info' as const,
+      title: `${item.service}: ${statusInfo(item.status).label.toLowerCase()}`, detail: formatAppointment(item, now), to: bookingLink(item),
+    })),
+    ...reviewable.map((item) => ({
+      id: `review-${item.id}`, topic: 'review' as const, tone: 'success' as const,
+      title: `Đánh giá lần ${item.service.toLowerCase()}`, detail: `${item.technician} làm ${formatAppointment(item, now).replace(/^(Hôm|Ngày)/, (word) => word.toLowerCase())}`, to: bookingLink(item),
+    })),
+    ...reminders.filter((item) => item.status === 'pending' && describeDue(item.dueDate, now).soon).map((item) => ({
+      id: `reminder-${item.id}-${item.dueDate}`, topic: 'maintenance' as const, tone: 'warning' as const, title: item.title,
+      detail: [item.deviceName, describeDue(item.dueDate, now).label.toLowerCase()].filter(Boolean).join(', '), to: `/book?reminder=${encodeURIComponent(item.id)}`,
+    })),
+    ...alerts.map((item) => ({
+      id: item.id, topic: 'maintenance' as const, tone: 'danger' as const, title: item.title, detail: item.desc,
+      to: item.deviceId ? `/devices?device=${encodeURIComponent(item.deviceId)}` : '/devices',
+    })),
+  ]
+}
+
 export function useNotifications() {
   const [readList, setReadList] = useStoredList(`homecare_read_${useSession()?.id ?? ''}`)
   const { isEnabled } = useNotificationPreferences()
-  const allBookings = useBookings().data ?? []
-  const bookings = upcomingBookings(allBookings)
-  const reminders = useReminders().data ?? []
-  const alerts = useAlerts().data ?? []
-
-  const all: Notification[] = [
-    ...declinedBookings(allBookings).map((item) => ({
-      id: `booking-${item.id}-${item.status}`,
-      topic: 'progress' as const,
-      title: `${item.service}: cần đổi kỹ thuật viên`,
-      detail: formatAppointment(item),
-      tone: 'danger' as const,
-      to: `/bookings/${encodeURIComponent(item.id)}`,
-    })),
-    ...bookings.filter(needsPayment).map((item) => ({
-      id: `pay-${item.id}`,
-      topic: 'payment' as const,
-      title: `Thanh toán ${item.service}`,
-      detail: formatAppointment(item),
-      tone: 'warning' as const,
-      to: `/payments/${encodeURIComponent(item.id)}`,
-    })),
-    // The status is part of the id, so each step of progress is a new, unread notification.
-    ...bookings.filter((item) => !needsPayment(item)).map((item) => ({
-      id: `booking-${item.id}-${item.status}`,
-      topic: 'progress' as const,
-      title: `${item.service}: ${statusInfo(item.status).label.toLowerCase()}`,
-      detail: formatAppointment(item),
-      tone: 'info' as const,
-      to: `/bookings/${encodeURIComponent(item.id)}`,
-    })),
-    ...reminders.filter((item) => item.status === 'pending' && describeDue(item.dueDate).soon).map((item) => ({
-      id: `reminder-${item.id}`,
-      topic: 'maintenance' as const,
-      title: item.title,
-      detail: `${item.deviceName}, ${describeDue(item.dueDate).label.toLowerCase()}`,
-      tone: 'warning' as const,
-      to: `/book?reminder=${encodeURIComponent(item.id)}`,
-    })),
-    ...alerts.map((item) => ({
-      id: item.id,
-      topic: 'maintenance' as const,
-      title: item.title,
-      detail: item.desc,
-      tone: 'danger' as const,
-      to: '/devices',
-    })),
-  ]
+  const queries = { bookings: useBookings(), reminders: useReminders(), alerts: useAlerts(), conversations: useConversations() }
+  const loaded = Object.values(queries).every((item) => item.data)
+  const all = buildNotifications(queries.bookings.data ?? [], queries.reminders.data ?? [], queries.alerts.data ?? [], queries.conversations.data ?? [])
   const items = all.filter((item) => isEnabled(item.topic))
 
   const isRead = (id: string) => readList.includes(id)
   const markRead = (ids: string[]) => {
     const current = new Set(all.map((item) => item.id))
-    setReadList([...new Set([...readList, ...ids])].filter((id) => current.has(id)))
+    // Old entries are forgotten, but only once everything has loaded and is known to be gone.
+    setReadList([...new Set([...readList, ...ids])].filter((id) => !loaded || current.has(id)))
   }
 
   return { items, isRead, markRead, unread: items.filter((item) => !isRead(item.id)).length }
