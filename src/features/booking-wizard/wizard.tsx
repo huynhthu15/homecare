@@ -41,8 +41,10 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const finished = useRef(false)
 
+  // A link that already names the service opens on the details; picking one later must not skip ahead.
+  const [opening] = useState(() => (draft.origin !== NO_ORIGIN && draft.serviceId ? 1 : 0))
   // The step lives in the address so the browser's Back button moves between steps.
-  const asked = params.has('step') ? Number(params.get('step')) - 1 : draft.origin !== NO_ORIGIN && draft.serviceId ? 1 : 0
+  const asked = params.has('step') ? Number(params.get('step')) - 1 : opening
   const step = Math.min(Math.max(Number.isInteger(asked) ? asked : 0, 0), firstInvalidStep(draft, catalogue))
 
   useEffect(() => {
