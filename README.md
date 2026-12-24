@@ -1,116 +1,111 @@
-# HomeCare Super App
+# HomeCare
 
-A frontend showcase: one React app where customers book home services and follow the technician, and technicians work through their jobs from a phone.
+Ứng dụng web đặt dịch vụ chăm sóc nhà cửa: khách đặt lịch vệ sinh, sửa chữa, bảo trì và theo dõi kỹ thuật viên; kỹ thuật viên làm việc trên điện thoại; quản trị viên điều phối. Đồ án môn SE347, Công nghệ Web và ứng dụng.
 
-![A customer follows the visit while the technician works through it](docs/images/visit.gif)
+![Khách theo dõi lịch hẹn trong khi kỹ thuật viên làm việc](docs/images/visit.gif)
 
-[Watch the full demo (2 min)](docs/homecare-demo.mp4)
+[Xem video demo](docs/homecare-demo.mp4)
 
-| Home | Home, dark theme |
+| Trang chủ | Giao diện tối |
 | --- | --- |
-| ![Home page with the next thing to do, device health and spending](docs/images/home.png) | ![The same page in the dark theme](docs/images/home-dark.png) |
+| ![Trang chủ với việc đang diễn ra, thiết bị và chi tiêu](docs/images/home.png) | ![Trang chủ ở giao diện tối](docs/images/home-dark.png) |
 
-![Following a visit, with the technician on a map](docs/images/tracking.png)
+![Theo dõi lịch hẹn, có kỹ thuật viên trên bản đồ](docs/images/tracking.png)
 
-![Four phone screens: home, booking wizard, photo report and technician job](docs/images/phones.png)
+![Bốn màn hình điện thoại](docs/images/phones.png)
 
-## Try it
+## Chạy thử nhanh, không cần server
 
 ```bash
 npm install
 npm run demo      # http://127.0.0.1:3020
 ```
 
-No server and no account needed: pick a role on the login page, and switch roles from the bar at the top to see both sides of the same visit. The demo runs the API code inside the browser and keeps its sample data there. The data starts fresh after a day, or when you press "Làm mới dữ liệu".
+Chọn vai ở trang đăng nhập và đổi vai bằng thanh trên cùng để xem cùng một lịch hẹn từ nhiều phía. Code API chạy ngay trong trình duyệt và giữ dữ liệu ở đó; bấm "Làm mới dữ liệu" để về ban đầu.
 
-### Put the demo online
+## Chạy đầy đủ với API
 
-`npm run build:demo` writes a static site to `dist/`. `vercel.json` holds the settings for Vercel, so `npx vercel` from this folder is enough. On any other static host, send unknown paths to `index.html`. Serve it over HTTPS, which the browser features behind the demo require.
-
-## Features
-
-**Customers**
-
-- Dashboard with the next thing to do, spending by month and maintenance reminders.
-- Four-step booking wizard with a running price and a draft that survives a reload.
-- Booking page with a progress timeline and the technician's last shared location, refreshed every 10 seconds.
-- Devices with health, room filter and reminders.
-- Checkout, payment history and printable receipts.
-- Quick search with Ctrl+K, which also matches Vietnamese typed without accents.
-- Light and dark themes, on phone and desktop layouts.
-
-**Technicians**
-
-- Today's jobs, with one button for the next step.
-- Directions, calls to the customer and location sharing.
-- Checklist and photo report to complete a job.
-
-## Requirements
-
-- Node.js 20.19+ or 22.12+
-- npm
-
-## Run with the API
+Cần Node.js 20.19 trở lên hoặc 22.12 trở lên.
 
 ```bash
 npm install
-npm run dev:api   # API on http://localhost:4000
-npm run dev       # in a second terminal: app on http://127.0.0.1:3020
+npm run dev:api   # API tại http://localhost:4000
+npm run dev       # cửa sổ thứ hai: ứng dụng tại http://127.0.0.1:3020
 ```
 
-The backend has no dependencies of its own to install.
+Lần chạy đầu, API tự tạo dữ liệu mẫu quanh ngày hôm nay trong `backend/data/homecare.json`. Muốn tạo lại: dừng API, chạy `npm run reset-data` rồi mở lại.
 
-| Variable | Used by | Default |
+| Biến môi trường | Dùng cho | Mặc định |
 | --- | --- | --- |
 | `VITE_API_URL` | Frontend | `http://localhost:4000` |
-| `PORT` | Backend | `4000` |
-| `DB_PATH` | Backend | `backend/data/db.json` |
+| `PORT` | API | `4000` |
+| `DB_PATH` | API | `backend/data/homecare.json` |
 
-The API writes to `backend/data/db.json`, which is tracked in git. Point `DB_PATH` at another file to keep your working tree clean.
+## Tài khoản mẫu
 
-## Sample accounts
+Mật khẩu chung: `123456`.
 
-| Role | Account | Password |
+| Vai trò | Tài khoản | Có sẵn |
 | --- | --- | --- |
-| Customer | `khang.nguyen@example.com` | `123456` |
-| Customer | `linh.tran@example.com` | `123456` |
-| Technician | `TECH-088` | `123456` |
+| Khách hàng | `khang.nguyen@example.com` | Kỹ thuật viên đang trên đường tới, một lịch chờ thanh toán |
+| Khách hàng | `linh.tran@example.com` | Một lịch bị kỹ thuật viên từ chối |
+| Kỹ thuật viên | `TECH-088` | Đang trên đường tới nhà khách |
+| Kỹ thuật viên | `TEC-018`, `TEC-027`, `TEC-041` | Việc đã nhận và lịch sử |
+| Quản trị | `admin@homecare.test` | Lịch hẹn cần xử lý, doanh thu |
 
-`TECH-088` is the only technician who can sign in, so only bookings assigned to them move through every step.
+## Tính năng
 
-## Structure
+**Ai cũng xem được:** trang giới thiệu, danh mục dịch vụ có tìm và lọc, chi tiết giá, hồ sơ và đánh giá kỹ thuật viên, trợ giúp.
+
+**Khách hàng**
+
+- Đặt lịch bốn bước, giá hiện suốt quá trình, giữ bản nháp khi tải lại, mức khẩn cấp, mã ưu đãi, nhiều địa chỉ.
+- Theo dõi tiến độ và vị trí kỹ thuật viên, nhắn tin, xem ảnh trước và sau.
+- Đổi lịch, đổi kỹ thuật viên, hủy và hoàn tiền, đánh giá, yêu cầu bảo hành.
+- Thiết bị, kế hoạch bảo trì lặp lại, lịch tháng.
+- Thanh toán, biên nhận in được, thống kê chi tiêu, xuất CSV.
+- Thông báo, tìm nhanh bằng Ctrl+K không cần gõ dấu, giao diện sáng và tối.
+
+**Kỹ thuật viên:** việc hôm nay với một nút cho bước tiếp theo, chỉ đường, gọi và nhắn khách, chia sẻ vị trí, checklist, báo cáo ảnh, lịch và ngày nghỉ, thu nhập.
+
+**Quản trị:** tổng quan, việc cần xử lý, giao việc cho người khác, khách hàng, kỹ thuật viên, dịch vụ, mã ưu đãi.
+
+## Cấu trúc
 
 ```text
 src/
-  app/          Router, role guards, layouts, quick search, notifications
-  lib/          API client, session, scheduling, status and pricing rules
-  components/   Shared interface components
-  demo/         In-browser API and sample data for the demo build
-  features/     auth, home, booking-wizard, bookings, devices, payments, profile, technician
+  app/          Định tuyến, phân quyền, khung giao diện, thông báo, tìm nhanh
+  lib/          Gọi API, phiên đăng nhập, quy tắc giá, trạng thái, lịch
+  components/   Thành phần giao diện dùng chung
+  features/     public, auth, home, booking-wizard, bookings, messages, notifications,
+                devices, payments, profile, technician, admin
+  demo/         API chạy trong trình duyệt cho bản demo
 backend/
-  src/          Endpoints (api.js), HTTP server, JSON store, booking and job rules
-  test/         API tests
-e2e/            Playwright tests
+  src/          routes/ (endpoint theo nhóm), quy tắc lịch hẹn, dữ liệu mẫu, server HTTP
+  test/         Kiểm thử API
+e2e/            Kiểm thử trên trình duyệt bằng Playwright
 ```
 
-## Checks
+## Kiểm tra
 
 ```bash
 npm run typecheck
 npm run lint
-npm test            # unit tests
-npm run test:api    # API tests
-npm run test:e2e    # browser tests; run `npx playwright install chromium` once first
+npm test            # kiểm thử đơn vị
+npm run test:api    # kiểm thử API
+npm run test:e2e    # trên trình duyệt; lần đầu chạy `npx playwright install chromium`
 npm run build
 ```
 
-API and browser tests use a temporary database.
+Kiểm thử API và trình duyệt dùng dữ liệu tạm, không đụng dữ liệu của bạn.
 
-## Known limits
+## Đưa bản demo lên mạng
 
-This is a demo:
+`npm run build:demo` tạo trang tĩnh trong `dist/`. `vercel.json` có sẵn cấu hình, nên chỉ cần `npx vercel` tại thư mục này. Với dịch vụ khác, trả về `index.html` cho mọi đường dẫn và dùng HTTPS.
 
-- Session tokens are not signed, so they can be forged.
-- Technician passwords are stored in plain text.
-- Payment is simulated; no money moves.
-- There is no arrival estimate, because customer addresses have no coordinates.
+## Giới hạn đã biết
+
+- Thanh toán và hoàn tiền được mô phỏng, không có tiền thật.
+- Mã phiên đăng nhập chưa được ký và mật khẩu kỹ thuật viên lưu dạng thô, nên chưa dùng được cho hệ thống thật.
+- Chưa tính giờ đến dự kiến, vì địa chỉ khách không có tọa độ.
+- Dữ liệu nằm trong một file JSON, chỉ hợp với quy mô demo.
