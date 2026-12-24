@@ -12,7 +12,7 @@ const strokes = { success: 'stroke-success', warning: 'stroke-warning', danger: 
 export function HealthRing({ health, className }: { health: number; className?: string }) {
   const value = Math.round(Math.min(Math.max(health, 0), 100))
   return (
-    <svg viewBox="0 0 48 48" role="img" aria-label={`Sức khỏe ${value}%`} className={clsx('shrink-0', className ?? 'size-14')}>
+    <svg viewBox="0 0 48 48" role="img" aria-label={`Tình trạng ${value}%`} className={clsx('shrink-0', className ?? 'size-14')}>
       <circle cx="24" cy="24" r={RADIUS} fill="none" strokeWidth="4" className="stroke-line" />
       <circle
         cx="24"
