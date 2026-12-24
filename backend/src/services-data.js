@@ -1,0 +1,45 @@
+const service = (id, domain, title, price, minutes, rating, ratingCount, description, includes) => ({
+  id, domain, title, price, duration: `${minutes} phút`, rating, ratingCount, description, includes
+});
+
+/** The service catalogue a new database starts with. */
+export const services = [
+  service("cleaning-aircon", "Cleaning", "Vệ sinh máy lạnh", 180000, 60, 4.9, 412, "Làm sạch dàn lạnh, lưới lọc và kiểm tra hoạt động.",
+    ["Tháo và rửa lưới lọc", "Xịt rửa dàn lạnh, máng nước", "Vệ sinh dàn nóng", "Đo nhiệt độ gió và lượng gas"]),
+  service("cleaning-kitchen", "Cleaning", "Vệ sinh bếp", 260000, 90, 4.8, 236, "Bếp gas/từ, máy hút mùi, mặt đá.",
+    ["Tẩy dầu mỡ mặt bếp", "Tháo rửa lưới máy hút mùi", "Lau tủ bếp và mặt đá", "Khử mùi khu vực nấu"]),
+  service("cleaning-bathroom", "Cleaning", "Vệ sinh nhà tắm", 220000, 75, 4.7, 198, "Khử khuẩn, kính, sàn, lavabo.",
+    ["Tẩy cặn kính và vòi sen", "Khử khuẩn bồn cầu, lavabo", "Chà ron gạch và sàn", "Thông thoát sàn"]),
+  service("cleaning-sofa", "Cleaning", "Giặt sofa - nệm", 320000, 120, 4.9, 154, "Hút bụi sâu, giặt hơi nước.",
+    ["Hút bụi và mạt nhà", "Xử lý vết bẩn riêng", "Giặt hơi nước nóng", "Hút khô, dùng lại trong ngày"]),
+  service("cleaning-deep-home", "Cleaning", "Tổng vệ sinh căn hộ", 520000, 180, 4.8, 121, "Phòng khách, phòng ngủ, bếp, nhà tắm.",
+    ["Lau bụi trần, đèn, quạt", "Vệ sinh bếp và nhà tắm", "Hút bụi, lau sàn các phòng", "Lau cửa kính trong nhà"]),
+  service("cleaning-move-in", "Cleaning", "Vệ sinh nhà mới", 680000, 240, 4.9, 87, "Bụi xây dựng, sàn, kính, tủ kệ.",
+    ["Hút bụi mịn sau xây dựng", "Cạo sơn, keo dính trên sàn", "Lau kính và khung cửa", "Lau trong ngoài tủ kệ"]),
+  service("cleaning-curtain-carpet", "Cleaning", "Giặt rèm - thảm", 360000, 150, 4.7, 76, "Hút bụi, khử mùi, giặt hơi nước.",
+    ["Tháo và lắp lại rèm", "Hút bụi hai mặt", "Giặt hơi nước, khử mùi", "Sấy khô tại chỗ"]),
+  service("cleaning-balcony-glass", "Cleaning", "Vệ sinh kính - ban công", 240000, 90, 4.8, 93, "Kính cửa, lan can, sàn ban công.",
+    ["Lau kính trong và ngoài", "Làm sạch ray cửa", "Chà sàn, lan can", "Thông ống thoát nước"]),
+  service("repair-electric", "Repair", "Sửa chữa điện", 220000, 90, 4.9, 305, "Ổ cắm, aptomat, đèn, chập điện.",
+    ["Tìm điểm chập, quá tải", "Thay ổ cắm, công tắc, aptomat", "Đo cách điện sau khi sửa", "Hướng dẫn dùng an toàn"]),
+  service("repair-water", "Repair", "Sửa chữa nước", 240000, 90, 4.8, 268, "Rò rỉ, nghẹt lavabo, bơm nước.",
+    ["Dò vị trí rò rỉ", "Thay vòi, ron, ống nối", "Thông nghẹt lavabo, thoát sàn", "Chạy thử và kiểm tra áp lực"]),
+  service("repair-electronics", "Repair", "Điện tử gia dụng", 280000, 90, 4.7, 142, "TV, loa, lò vi sóng, bếp điện.",
+    ["Kiểm tra nguồn và bo mạch", "Báo giá linh kiện trước khi thay", "Sửa tại nhà khi có thể", "Chạy thử trước khi bàn giao"]),
+  service("repair-general", "Repair", "Bảo trì tổng hợp", 190000, 75, 4.8, 117, "Bản lề, khóa cửa, kệ, thiết bị nhỏ.",
+    ["Chỉnh bản lề, ray trượt", "Lắp kệ, treo tranh", "Siết lại tay nắm, chốt cửa", "Bôi trơn các khớp"]),
+  service("repair-aircon", "Repair", "Sửa máy lạnh", 260000, 120, 4.8, 221, "Không lạnh, rò nước, lỗi remote, máy kêu to.",
+    ["Đọc mã lỗi, đo gas", "Xử lý rò nước, thiếu gas", "Thay tụ, quạt khi cần", "Theo dõi nhiệt độ sau sửa"]),
+  service("repair-washer", "Repair", "Sửa máy giặt", 250000, 120, 4.7, 189, "Không vắt, không xả nước, rung lắc, báo lỗi.",
+    ["Đọc mã lỗi, kiểm tra bơm xả", "Cân bằng lồng giặt", "Thay dây curoa, van cấp nước", "Chạy thử một chu trình ngắn"]),
+  service("repair-fridge", "Repair", "Sửa tủ lạnh", 270000, 90, 4.8, 134, "Không lạnh, lỗi cảm biến, đóng tuyết, kêu to.",
+    ["Đo nhiệt độ từng ngăn", "Kiểm tra cảm biến, quạt gió", "Xử lý đóng tuyết, hở ron", "Kiểm tra block và lượng gas"]),
+  service("repair-lock-door", "Repair", "Sửa khóa cửa", 210000, 75, 4.8, 96, "Khóa kẹt, bản lề xệ, tay nắm, khóa thông minh.",
+    ["Mở khóa kẹt không phá cửa", "Thay ruột khóa, tay nắm", "Chỉnh bản lề xệ", "Cài lại khóa thông minh"]),
+  service("repair-internet-camera", "Repair", "Internet & camera", 230000, 90, 4.8, 104, "Mất mạng, camera offline, đầu ghi, dây tín hiệu.",
+    ["Kiểm tra modem, bộ phát wifi", "Đi lại dây tín hiệu", "Cấu hình camera và đầu ghi", "Đổi mật khẩu mặc định"]),
+  service("appliance-fridge", "Appliance", "Bảo trì tủ lạnh", 220000, 75, 4.7, 128, "Vệ sinh ron cửa, đo nhiệt độ và kiểm tra block.",
+    ["Vệ sinh ron cửa, khay nước", "Đo nhiệt độ từng ngăn", "Kiểm tra tiếng ồn block", "Khuyến nghị mức chỉnh nhiệt"]),
+  service("appliance-maintenance", "Appliance", "Bảo trì thiết bị", 220000, 75, 4.8, 173, "Kiểm tra, vệ sinh nhẹ và đánh giá tình trạng thiết bị gia dụng.",
+    ["Kiểm tra dây điện, phích cắm", "Vệ sinh bên ngoài và lưới lọc", "Đo công suất tiêu thụ", "Ghi lại tình trạng thiết bị"])
+];
