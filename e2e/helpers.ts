@@ -74,6 +74,12 @@ export const payOnline = ({ token }: Customer, booking: { id: string }) =>
 
 export const jobIdOf = (booking: { id: string }) => booking.id.replace(/^BK-/, 'HC-')
 
+/** Setting off for a visit on a later day is confirmed first. */
+export async function setOff(worker: Page) {
+  await worker.getByRole('button', { name: 'Bắt đầu di chuyển' }).click()
+  await worker.getByRole('button', { name: 'Đi ngay' }).click()
+}
+
 export async function chooseSlot(page: Page, day: number, time: string) {
   await page.getByLabel('Hoặc chọn ngày khác').fill(dayFromNow(day))
   await page.getByRole('radio', { name: time }).check()

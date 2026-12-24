@@ -20,7 +20,7 @@ test('devices are added, filtered by room and edited', async ({ page }) => {
   await page.getByRole('radio', { name: 'Tất cả' }).check()
 
   await page.getByRole('button', { name: 'Chi tiết Máy giặt LG' }).click()
-  await page.getByRole('button', { name: 'Sửa' }).click()
+  await page.getByRole('button', { name: 'Đổi thông tin' }).click()
   await page.getByRole('radio', { name: 'Hoạt động tốt' }).check()
   await page.getByRole('button', { name: 'Lưu thiết bị' }).click()
   await expect(page.getByRole('dialog').getByRole('img', { name: 'Tình trạng 90%' })).toBeVisible()

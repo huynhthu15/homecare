@@ -31,6 +31,7 @@ test('a wish made after signing out survives the next sign-in', async ({ page })
   await expect(page).toHaveURL(/login/)
   await page.getByRole('link', { name: 'HomeCare' }).or(page.locator('a[href="/"]')).first().click()
   await page.getByRole('link', { name: 'Kẹt khóa cửa' }).click()
+  await expect(page).toHaveURL(/services\/repair-lock-door/)
   await page.getByRole('link', { name: 'Đặt lịch' }).click()
   await page.getByLabel('Email hoặc mã kỹ thuật viên').fill(customers.linh)
   await page.getByLabel('Mật khẩu', { exact: true }).fill('123456')
@@ -60,7 +61,7 @@ test('quick search opens with the keyboard and ignores accents', async ({ page }
   await expect(page).not.toHaveURL(/repair-washer/)
   await expect(page.getByLabel('Khu vực')).toHaveCount(0)
   await page.getByRole('button', { name: 'Làm lại' }).click()
-  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  await expect(page.locator('input[name=service]:checked')).toHaveCount(0)
 })
 
 test('a reminder leads to a maintenance booking without paying first', async ({ page }) => {

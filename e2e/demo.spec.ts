@@ -75,3 +75,12 @@ for (const theme of ['light', 'dark']) {
     await check()
   })
 }
+
+test('switching roles from an open page leads to that role', async ({ page }) => {
+  await enter(page, 'Khách hàng')
+  await page.goto('/services')
+  await role(page, 'Quản trị').click()
+  await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible()
+  await role(page, 'Kỹ thuật viên').click()
+  await expect(page.getByRole('heading', { name: 'Công việc', level: 1 })).toBeVisible()
+})

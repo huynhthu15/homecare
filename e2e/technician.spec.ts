@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { api, createBooking, createCustomer, jobIdOf, newCustomerPage, payOnline, technicianPage } from './helpers'
+import { api, createBooking, createCustomer, jobIdOf, newCustomerPage, payOnline, setOff, technicianPage } from './helpers'
 
 test('a declined visit reaches the customer, who picks someone else without paying again', async ({ page, browser }) => {
   const customer = await newCustomerPage(page)
@@ -36,7 +36,7 @@ test('refusing location access is explained and leaves sharing off', async ({ br
   const worker = await technicianPage(browser)
   await worker.goto(`/tech/jobs/${jobIdOf(booking)}`)
   await worker.getByRole('button', { name: 'Nhận việc' }).click()
-  await worker.getByRole('button', { name: 'Bắt đầu di chuyển' }).click()
+  await setOff(worker)
   await worker.getByRole('button', { name: 'Bật chia sẻ vị trí' }).click()
   await expect(worker.getByText(/chưa cho phép truy cập vị trí/)).toBeVisible()
   await expect(worker.getByRole('button', { name: 'Bật chia sẻ vị trí' })).toBeVisible()
@@ -49,7 +49,7 @@ test('sharing survives a lost signal and keeps the customer up to date', async (
   const worker = await technicianPage(browser, { permissions: ['geolocation'], geolocation: { latitude: 10.77, longitude: 106.69 } })
   await worker.goto(`/tech/jobs/${jobIdOf(booking)}`)
   await worker.getByRole('button', { name: 'Nhận việc' }).click()
-  await worker.getByRole('button', { name: 'Bắt đầu di chuyển' }).click()
+  await setOff(worker)
   await worker.getByRole('button', { name: 'Bật chia sẻ vị trí' }).click()
   await expect(worker.getByText(/Đã gửi lúc/)).toBeVisible()
 
@@ -101,4 +101,27 @@ test('a job offers directions and a call, and the profile shows credentials', as
   await expect(worker.getByText('An toàn điện dân dụng')).toBeVisible()
   await worker.getByRole('button', { name: 'Đăng xuất' }).click()
   await expect(worker).toHaveURL(/login/)
+})
+
+test('a hurried double tap moves a job one step, and the report survives leaving the page', async ({ browser }) => {
+  const customer = await createCustomer()
+  const booking = await createBooking(customer, 72, '08:00')
+  await payOnline(customer, booking)
+  const worker = await technicianPage(browser)
+  await worker.goto(`/tech/jobs/${jobIdOf(booking)}`)
+  await worker.getByRole('button', { name: 'Nhận việc' }).dblclick()
+  await expect(worker.getByRole('button', { name: 'Bắt đầu di chuyển' })).toBeVisible()
+  await expect(worker.getByRole('dialog')).toHaveCount(0)
+  await setOff(worker)
+  await worker.getByRole('button', { name: 'Đã đến nơi, bắt đầu làm' }).click()
+
+  const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  await worker.locator('input[type=file]').first().setInputFiles({ name: 'truoc.png', mimeType: 'image/png', buffer: pixel })
+  await expect(worker.getByText('Ảnh trước (chạm để đổi)')).toBeVisible()
+  await worker.getByLabel('Ghi chú cho khách').fill('Lọc rất bẩn')
+  await worker.getByRole('link', { name: 'Nhắn tin cho khách' }).click()
+  await expect(worker.getByLabel('Nội dung tin nhắn')).toBeVisible()
+  await worker.goBack()
+  await expect(worker.getByText('Ảnh trước (chạm để đổi)')).toBeVisible()
+  await expect(worker.getByLabel('Ghi chú cho khách')).toHaveValue('Lọc rất bẩn')
 })

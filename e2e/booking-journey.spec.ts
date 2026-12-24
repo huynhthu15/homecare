@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { customers, signIn, technician } from './helpers'
+import { customers, setOff, signIn, technician } from './helpers'
 
 const pixel = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64',
@@ -46,7 +46,7 @@ test('a booking goes from request to completed visit', async ({ browser }) => {
   await signIn(worker, technician)
   await worker.getByRole('link', { name: /Vệ sinh bếp.*Ngày mai, 13:30/ }).click()
   await worker.getByRole('button', { name: 'Nhận việc' }).click()
-  await worker.getByRole('button', { name: 'Bắt đầu di chuyển' }).click()
+  await setOff(worker)
   await worker.getByRole('button', { name: 'Bật chia sẻ vị trí' }).click()
   await expect(worker.getByText(/Đã gửi lúc/)).toBeVisible()
 

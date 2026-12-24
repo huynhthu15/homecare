@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { api, createBooking, jobIdOf, newCustomerPage, payOnline, technicianPage } from './helpers'
+import { api, createBooking, jobIdOf, newCustomerPage, payOnline, setOff, technicianPage } from './helpers'
 
 const photo = {
   name: 'anh.png', mimeType: 'image/png',
@@ -23,7 +23,9 @@ test('cash is owed until the technician collects it at the end of the visit', as
   const worker = await technicianPage(browser)
   await worker.goto(`/tech/jobs/${jobIdOf(booking)}`)
   await expect(worker.getByText(/Thu 203\.000.* tiền mặt của khách/)).toBeVisible()
-  for (const step of ['Nhận việc', 'Bắt đầu di chuyển', 'Đã đến nơi, bắt đầu làm']) await worker.getByRole('button', { name: step }).click()
+  await worker.getByRole('button', { name: 'Nhận việc' }).click()
+  await setOff(worker)
+  await worker.getByRole('button', { name: 'Đã đến nơi, bắt đầu làm' }).click()
   await worker.locator('input[type=file]').nth(0).setInputFiles(photo)
   await worker.locator('input[type=file]').nth(1).setInputFiles(photo)
   await worker.getByRole('button', { name: 'Hoàn thành công việc' }).click()

@@ -10,7 +10,7 @@ test('a visitor finds a service, then signs up to book it', async ({ page }) => 
   await expect(page.getByText(/340\.200/)).toBeVisible()
   await page.getByRole('link', { name: 'Đặt lịch' }).click()
   await expect(page).toHaveURL(/login/)
-  await page.getByRole('link', { name: 'Đăng ký' }).click()
+  await page.getByRole('link', { name: 'Tạo tài khoản mới' }).click()
   await page.getByLabel('Họ và tên').fill('Khách Mới')
   await page.getByLabel('Email').fill(`${crypto.randomUUID()}@example.com`)
   await page.getByLabel('Mật khẩu', { exact: true }).fill('123456')
@@ -67,7 +67,7 @@ test('the office hands a declined visit to someone else', async ({ page, browser
   await page.getByRole('radio', { name: /Đặng Hoài Nam/ }).check()
   await page.getByRole('button', { name: 'Lưu điều phối' }).click()
   await expect(page.getByText('Đã giao cho Đặng Hoài Nam')).toBeVisible()
-  await expect(page.getByText('Kỹ thuật viên Đặng Hoài Nam')).toBeVisible()
+  await expect(page.getByText('Đặng Hoài Nam, 0900 000 018')).toBeVisible()
 })
 
 test('the office adds a service and a voucher that visitors can see', async ({ page, browser }) => {
