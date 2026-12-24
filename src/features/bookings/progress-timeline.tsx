@@ -1,22 +1,26 @@
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
 import { isPaid, progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
-import { formatDateTime } from '@/lib/format'
-import type { Tracking } from '@/lib/types'
+import { formatCurrency, formatDateTime } from '@/lib/format'
+import type { Booking } from '@/lib/types'
+import type { Tracking } from '@/lib/visit-types'
+
+function stoppedText(booking: Booking) {
+  if (booking.status === 'Từ chối') {
+    return isPaid(booking)
+      ? 'Kỹ thuật viên không nhận được lịch này. Chọn người khác thì bạn không phải trả lại tiền, hủy thì được hoàn toàn bộ.'
+      : 'Kỹ thuật viên không nhận được lịch này. Hãy chọn người khác hoặc hủy lịch.'
+  }
+  const who = booking.cancelledBy === 'admin' ? 'HomeCare đã hủy lịch hẹn này.' : 'Bạn đã hủy lịch hẹn này.'
+  return booking.refundedAmount ? `${who} Đã hoàn ${formatCurrency(booking.refundedAmount)}.` : who
+}
 
 export function ProgressTimeline({ booking, job }: Pick<Tracking, 'booking' | 'job'>) {
-  const { step: current, label } = statusInfo(booking.status)
+  const { step: current } = statusInfo(booking.status)
   const times = stepTimes(booking.createdAt, job?.history)
 
   if (current === -1) {
-    return (
-      <p className="rounded-control bg-danger-soft p-4 text-sm font-medium text-danger">
-        {booking.status === 'Từ chối'
-          ? 'Kỹ thuật viên không thể nhận lịch này. Bạn hãy đặt lại với kỹ thuật viên khác.'
-          : `${label}.`}
-        {isPaid(booking) && ' Bạn đã thanh toán lịch này. Hãy liên hệ bộ phận hỗ trợ để được hoàn tiền hoặc chuyển sang lịch mới, vì lịch đặt lại sẽ tính tiền riêng.'}
-      </p>
-    )
+    return <p className="rounded-control bg-danger-soft p-4 text-sm font-medium text-danger">{stoppedText(booking)}</p>
   }
 
   return (

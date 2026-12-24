@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/states'
 import { statusInfo } from '@/lib/booking-status'
 import { formatClock } from '@/lib/format'
-import type { Tracking } from '@/lib/types'
+import type { Tracking } from '@/lib/visit-types'
 
 const LocationMap = lazy(() => import('./location-map'))
 

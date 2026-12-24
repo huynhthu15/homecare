@@ -1,6 +1,7 @@
-import { CalendarSearch, Search } from 'lucide-react'
+import { CalendarDays, CalendarSearch, Search } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
@@ -19,7 +20,7 @@ const views = [
 export default function BookingsPage() {
   return (
     <>
-      <PageHeader title="Lịch hẹn" />
+      <PageHeader title="Lịch hẹn" action={<Link to="/calendar" className={buttonClass('secondary')}><CalendarDays size={18} aria-hidden />Xem lịch tháng</Link>} />
       <Loaded queries={[useBookings()]}>{(bookings) => <BookingList bookings={bookings} />}</Loaded>
     </>
   )
@@ -41,7 +42,7 @@ function BookingList({ bookings }: { bookings: Booking[] }) {
 
   const source = view === 'active'
     ? activeBookings(bookings)
-    : bookings.filter((item) => isFinished(item.status)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    : bookings.filter((item) => isFinished(item.status)).sort((a, b) => (b.scheduledAt ?? b.createdAt).localeCompare(a.scheduledAt ?? a.createdAt))
   const visible = source.filter((item) => matchesText(`${item.id} ${item.service} ${item.technician ?? ''}`, keyword))
 
   return (
