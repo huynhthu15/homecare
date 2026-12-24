@@ -99,6 +99,7 @@ export function createJob(db, booking) {
     cashDue: booking.cashDue,
     priority: booking.priority || "Tiêu chuẩn",
     note: booking.note,
+    deviceName: booking.deviceName,
     warranty: booking.source === "warranty" || undefined,
     extras: catalogue.bookingOptions.addOns.filter((item) => (booking.addOns || []).includes(item.id)).map((item) => item.label),
     checklist: createChecklist(booking.domain),

@@ -61,7 +61,7 @@ export const technicianRoutes = [
     const date = text(body.date);
     if (!isDay(date) || date < vnDateKey(new Date())) refuse(400, "Chỉ đăng ký nghỉ cho hôm nay hoặc ngày sắp tới");
     const visits = jobsOf(db, technician).filter((job) => isActiveStatus(job.status) && job.scheduledAt && vnDateKey(new Date(job.scheduledAt)) === date);
-    if (body.off && visits.length > 0) refuse(409, `Ngày này bạn còn ${visits.length} công việc. Hãy hoàn thành hoặc từ chối trước khi đăng ký nghỉ.`);
+    if (body.off && visits.length > 0) refuse(409, `Ngày này bạn còn ${visits.length} công việc nên chưa đăng ký nghỉ được.`);
     technician.daysOff = [...new Set((technician.daysOff || []).filter((item) => item !== date).concat(body.off ? date : []))].sort();
     return { daysOff: technician.daysOff };
   })
