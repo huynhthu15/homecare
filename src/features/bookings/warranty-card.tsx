@@ -2,14 +2,14 @@ import { ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { isFinished } from '@/lib/booking-status'
+import { isOver } from '@/lib/booking-status'
 import { formatDay } from '@/lib/format'
 import { useBookings } from '@/lib/queries'
 import type { Booking } from '@/lib/types'
 
 /** Shown on finished visits that came with a warranty, until it runs out. */
 export function WarrantyCard({ booking }: { booking: Booking }) {
-  const open = (useBookings().data ?? []).find((item) => item.parentId === booking.id && !isFinished(item.status))
+  const open = (useBookings().data ?? []).find((item) => item.parentId === booking.id && !isOver(item.status))
   if (!booking.warrantyUntil) return null
   const valid = Date.parse(booking.warrantyUntil) > Date.now()
 

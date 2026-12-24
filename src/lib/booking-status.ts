@@ -77,12 +77,12 @@ export const canChange = (booking: Booking) => {
 }
 
 /** Soonest first, with missed appointments after everything still to come. */
-export const activeBookings = (bookings: Booking[], now = new Date()) =>
+export const activeBookings = <T extends Booking>(bookings: T[], now = new Date()) =>
   bookings
     .filter((item) => !isFinished(item.status))
     .sort((a, b) => Number(isMissed(a, now)) - Number(isMissed(b, now)) || time(a) - time(b))
 
-export const upcomingBookings = (bookings: Booking[], now = new Date()) =>
+export const upcomingBookings = <T extends Booking>(bookings: T[], now = new Date()) =>
   activeBookings(bookings, now).filter((item) => !isMissed(item, now))
 
 /** Visits that need another technician, or cancelling to get the money back. */

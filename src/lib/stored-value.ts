@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
-const CHANGED = 'homecare-stored-value'
+export const CHANGED = 'homecare-stored-value'
 
 const subscribe = (listener: () => void) => {
   window.addEventListener('storage', listener)

@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
-import { canChange, isMissed, isPaid, progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
+import { awaitsPayment, canChange, isMissed, isPaid, progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import type { Booking } from '@/lib/types'
 import type { Tracking } from '@/lib/visit-types'
@@ -13,6 +13,13 @@ function stoppedText(booking: Booking) {
   }
   const who = booking.cancelledBy === 'admin' ? 'HomeCare đã hủy lịch hẹn này.' : 'Bạn đã hủy lịch hẹn này.'
   return booking.refundedAmount ? `${who} Đã hoàn ${formatCurrency(booking.refundedAmount)}.` : who
+}
+
+/** What has to happen before the visit moves on. */
+function waitingText(booking: Booking) {
+  if (awaitsPayment(booking)) return 'Thanh toán xong, yêu cầu mới được gửi tới kỹ thuật viên.'
+  const refund = isPaid(booking) && !booking.cashDue ? ' hoặc hủy và được hoàn tiền' : ''
+  return `Đang chờ ${booking.technician || 'kỹ thuật viên'} nhận việc. Nếu họ không nhận, bạn có thể chọn người khác${refund}.`
 }
 
 export function ProgressTimeline({ booking, job }: Pick<Tracking, 'booking' | 'job'>) {
@@ -52,7 +59,7 @@ export function ProgressTimeline({ booking, job }: Pick<Tracking, 'booking' | 'j
                 {item.label}
                 {done && <span className="sr-only"> (xong)</span>}
               </p>
-              {active && <p className="mt-0.5 text-sm text-muted">{item.hint}</p>}
+              {active && <p className="mt-0.5 text-sm text-muted">{index === 0 && !isMissed(booking) ? waitingText(booking) : item.hint}</p>}
               {times[index] && <p className="mt-0.5 text-sm text-muted">{formatDateTime(times[index])}</p>}
             </div>
           </li>

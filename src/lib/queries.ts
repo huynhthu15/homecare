@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import { isFinished } from './booking-status'
+import { isOver } from './booking-status'
 import type {
   Address, Alert, Booking, BookingOptions, Device, Gateway, NewBooking, Payment, PaymentMethod, Profile, Reminder,
   RepairOptions, Service, TechnicianOption, VisitSlot,
@@ -56,7 +56,7 @@ export const useTracking = (id: string) =>
     queryKey: ['/bookings', id, 'tracking'],
     queryFn: () => api<Tracking>(`/bookings/${encodeURIComponent(id)}/tracking`),
     refetchInterval: ({ state }) =>
-      state.data && isFinished(state.data.booking.status) ? false : TRACKING_INTERVAL_MS,
+      state.data && isOver(state.data.booking.status) ? false : TRACKING_INTERVAL_MS,
   })
 
 /**

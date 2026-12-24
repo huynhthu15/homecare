@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { slotText, slotsFor, timeError } from '@/features/booking-wizard/draft'
 import { DayAndTime, TechnicianChoice } from '@/features/booking-wizard/schedule-picker'
 import { useAvailability } from '@/lib/queries'
+import { showFirstError } from '@/lib/show-first-error'
 import { dateKey, scheduledDay, toScheduledAt } from '@/lib/schedule'
 import type { Booking, BookingOptions, RepairOptions, TechnicianOption, VisitSlot } from '@/lib/types'
 
@@ -55,6 +56,7 @@ export function VisitScheduler({ booking, technicians, options, repair, submit, 
         event.preventDefault()
         setAttempted(true)
         if (!errors.time && !errors.technician && technician && scheduledAt) onSubmit({ scheduledAt, time: slotText(date, time), technician: technician.name })
+        else showFirstError()
       }}
     >
       {children}
@@ -77,7 +79,7 @@ export function VisitScheduler({ booking, technicians, options, repair, submit, 
         error={attempted ? errors.technician : undefined}
         onSelect={setTechnicianId}
       />
-      <Button type="submit" variant="cta" loading={loading} className="h-12 w-full text-base sm:w-auto sm:min-w-56">{submit}</Button>
+      <Button type="submit" variant="cta" loading={loading} className="h-12 w-full !text-base sm:w-auto sm:min-w-56">{submit}</Button>
     </form>
   )
 }

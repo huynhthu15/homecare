@@ -8,9 +8,9 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Loaded } from '@/components/ui/states'
 import { isPaid, statusInfo } from '@/lib/booking-status'
 import { formatCurrency, formatRating } from '@/lib/format'
-import { useBookingOptions, useTracking } from '@/lib/queries'
+import { useBookingOptions, usePayments, useTracking } from '@/lib/queries'
 import { formatAppointment } from '@/lib/schedule'
-import type { Booking, BookingOptions } from '@/lib/types'
+import type { Booking, BookingOptions, Payment } from '@/lib/types'
 import type { Tracking } from '@/lib/visit-types'
 import { BookingActions } from './booking-actions'
 import { LiveLocation } from './live-location'
@@ -24,7 +24,7 @@ export default function BookingDetailPage() {
   return (
     <>
       <Link to="/bookings" className={buttonClass('ghost', '-ml-3 mb-2')}><ArrowLeft size={18} aria-hidden />Lịch hẹn</Link>
-      <Loaded queries={[useTracking(id), useBookingOptions()]}>{(tracking, options) => <Detail tracking={tracking} options={options} />}</Loaded>
+      <Loaded queries={[useTracking(id), useBookingOptions(), usePayments()]}>{(tracking, options, payments) => <Detail tracking={tracking} options={options} payments={payments} />}</Loaded>
     </>
   )
 }
@@ -36,37 +36,47 @@ function costText(booking: Booking) {
   return formatCurrency(booking.amount) + paid
 }
 
-function Detail({ tracking, options }: { tracking: Tracking; options: BookingOptions }) {
+const column = 'contents lg:block lg:min-w-0 lg:space-y-4'
+
+function Detail({ tracking, options, payments }: { tracking: Tracking; options: BookingOptions; payments: Payment[] }) {
   const { booking, job, location, report, review } = tracking
-  const finished = statusInfo(booking.status).step === 4
+  const { step } = statusInfo(booking.status)
+  const finished = step === 4
+  const paid = payments.find((item) => item.id === booking.paymentId)
   const rows = [
     ['Thời gian', formatAppointment(booking)],
     ['Địa chỉ', booking.address || 'Chưa có'],
     ['Thiết bị', booking.deviceName],
     ['Mức độ', booking.priority !== 'Tiêu chuẩn' && booking.priority],
     ['Dịch vụ thêm', options.addOns.filter((item) => booking.addOns?.includes(item.id)).map((item) => item.label).join(', ')],
-    ['Chi phí', costText(booking)],
+    ['Tiền dịch vụ', costText(booking)],
+    ['Đã trả, gồm phí thanh toán', paid && !booking.cashDue && paid.amount !== booking.amount && formatCurrency(paid.amount)],
     ['Trả tiền mặt cho kỹ thuật viên', booking.status !== 'Từ chối' && booking.cashDue && formatCurrency(booking.cashDue)],
     ['Ghi chú', booking.note],
     ['Lý do hủy', booking.cancelReason],
   ].filter(([, value]) => value)
 
+  // While the technician is coming the map comes first, after the visit its result; the history can wait.
+  const later = finished || (step === 2 && Boolean(location))
+  const progress = <Card title="Tiến độ" className={later ? 'order-1 lg:order-none' : undefined}><ProgressTimeline booking={booking} job={job} /></Card>
+
   return (
     <>
       <PageHeader title={booking.service} description={`Mã lịch hẹn ${booking.id}`} action={<BookingActions booking={booking} />} />
+      <p aria-live="polite" className="-mt-3 mb-5"><StatusBadge status={booking.status} /></p>
+      {/* On phones both columns become one list, so the order can follow what matters now. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-4">
-          <Card title="Tiến độ" action={<span aria-live="polite"><StatusBadge status={booking.status} /></span>}>
-            <ProgressTimeline booking={booking} job={job} />
-          </Card>
+        <div className={column}>
+          {!later && progress}
           <LiveLocation location={location} booking={booking} />
           {report && <ReportCard report={report} />}
           {finished && booking.source !== 'warranty' && <ReviewCard booking={booking} review={review} />}
           <WarrantyCard booking={booking} />
+          {later && progress}
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className={column}>
           <TechnicianCard {...tracking} />
-          <Card title="Thông tin lịch hẹn">
+          <Card title="Thông tin lịch hẹn" className={later ? 'order-2 lg:order-none' : undefined}>
             <dl className="space-y-3 text-sm">
               {rows.map(([label, value]) => (
                 <div key={String(label)}>

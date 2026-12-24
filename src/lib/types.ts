@@ -42,6 +42,7 @@ export interface Booking {
   reviewId?: string
   cancelReason?: string
   cancelledBy?: 'customer' | 'admin'
+  cancelledAt?: string
   refundedAmount?: number
   reminderId?: string
   deviceId?: string

@@ -1,4 +1,5 @@
 import { declinedBookings, missedVisits, needsPayment, statusInfo, unpaidFinished, upcomingBookings, type Tone } from '@/lib/booking-status'
+import { formatCurrency } from '@/lib/format'
 import { useConversations } from '@/lib/conversations'
 import { useNotificationPreferences, type NotificationTopic } from '@/lib/notification-preferences'
 import { useAlerts, useBookings, useReminders } from '@/lib/queries'
@@ -17,19 +18,23 @@ export interface Notification {
   to: string
 }
 
-const REVIEW_DAYS = 14
+const RECENT_DAYS = 14
 const bookingLink = (item: { id: string }) => `/bookings/${encodeURIComponent(item.id)}`
 
 /** Built from what the app already knows, most urgent first. */
 export function buildNotifications(all: Booking[], reminders: Reminder[], alerts: Alert[], conversations: Conversation[], now = new Date()): Notification[] {
   const upcoming = upcomingBookings(all, now)
   const reviewable = all.filter((item) =>
-    item.completedAt && !item.reviewId && item.source !== 'warranty' && now.getTime() - Date.parse(item.completedAt) < REVIEW_DAYS * 86_400_000)
+    item.completedAt && !item.reviewId && item.source !== 'warranty' && now.getTime() - Date.parse(item.completedAt) < RECENT_DAYS * 86_400_000)
 
   return [
     ...declinedBookings(all).map((item) => ({
       id: `booking-${item.id}-${item.status}-${item.scheduledAt}`, topic: 'progress' as const, tone: 'danger' as const,
       title: `${item.service}: cần đổi kỹ thuật viên`, detail: formatAppointment(item, now), to: bookingLink(item),
+    })),
+    ...all.filter((item) => item.cancelledBy === 'admin' && now.getTime() - Date.parse(item.cancelledAt ?? '') < RECENT_DAYS * 86_400_000).map((item) => ({
+      id: `cancelled-${item.id}`, topic: 'progress' as const, tone: 'danger' as const, title: `${item.service}: HomeCare đã hủy lịch`,
+      detail: item.refundedAmount ? `Đã hoàn ${formatCurrency(item.refundedAmount)}` : formatAppointment(item, now), to: bookingLink(item),
     })),
     ...missedVisits(all, now).map((item) => ({
       id: `missed-${item.id}-${item.scheduledAt}`, topic: 'progress' as const, tone: 'danger' as const,
