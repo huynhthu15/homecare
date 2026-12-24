@@ -9,14 +9,18 @@ import { errorMessage } from '@/lib/api'
 import { formatCurrency } from '@/lib/format'
 import { quoteBooking } from '@/lib/pricing'
 import { useAvailability, useCreateBooking } from '@/lib/queries'
+import { toScheduledAt } from '@/lib/schedule'
 import { useSession } from '@/lib/session'
 import type { Device, Reminder } from '@/lib/types'
 import { DetailsStep } from './details-step'
-import { firstInvalidStep, readDraft, slotOf, startDraft, stepLabels, toBooking, validateStep, type Catalogue, type Draft } from './draft'
+import {
+  NO_ORIGIN, firstInvalidStep, readDraft, slotOf, startDraft, stepLabels, toBooking, urgencyOf, validateStep, type Catalogue, type Draft,
+} from './draft'
 import { ReviewStep } from './review-step'
 import { ScheduleStep } from './schedule-step'
 import { ServiceStep } from './service-step'
 import { Stepper } from './stepper'
+import { suitsDevice } from './suggest-service'
 
 interface Props {
   catalogue: Catalogue
@@ -34,12 +38,11 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   )
   const [attempted, setAttempted] = useState(false)
   const createBooking = useCreateBooking()
-  const availability = useAvailability(slotOf(draft))
   const heading = useRef<HTMLHeadingElement>(null)
   const finished = useRef(false)
 
   // The step lives in the address so the browser's Back button moves between steps.
-  const asked = params.has('step') ? Number(params.get('step')) - 1 : draft.origin !== '||' ? 1 : 0
+  const asked = params.has('step') ? Number(params.get('step')) - 1 : draft.origin !== NO_ORIGIN && draft.serviceId ? 1 : 0
   const step = Math.min(Math.max(Number.isInteger(asked) ? asked : 0, 0), firstInvalidStep(draft, catalogue))
 
   useEffect(() => {
@@ -55,16 +58,27 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   }, [step])
 
   const service = catalogue.services.find((item) => item.id === draft.serviceId)
+  const slot = slotOf(draft, service, catalogue)
+  const availability = useAvailability(slot ? toScheduledAt(slot.date, slot.time) : null, service?.id)
   const quote = service && quoteBooking({
     service,
     options: catalogue.options,
     repair: catalogue.repair,
-    urgency: catalogue.repair.urgencyLevels.find((item) => item.id === draft.urgencyId),
+    urgency: urgencyOf(draft, service, catalogue),
     addOnIds: draft.addOnIds,
     voucher: draft.voucher,
   })
   const errors = validateStep(step, draft, catalogue, availability.data)
   const update = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }))
+
+  /** A visit booked for one device or reminder is no longer about it once an unrelated service is chosen. */
+  const chooseService = (serviceId: string) => {
+    const next = catalogue.services.find((item) => item.id === serviceId)
+    const about = [draft.deviceName, reminders.find((item) => item.id === draft.reminderId)?.title].filter(Boolean).join(' ')
+    if (!about || !next || suitsDevice(next, about)) return update({ serviceId })
+    toast.info(`Đã bỏ liên kết với ${draft.deviceName || 'nhắc việc'}, vì dịch vụ này làm việc khác.`)
+    update({ serviceId, reminderId: undefined, deviceId: undefined, deviceName: undefined, note: '' })
+  }
 
   const goTo = (next: number) =>
     setParams((current) => {
@@ -81,7 +95,14 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
 
   const submit = () => {
     if (!quote) return
-    createBooking.mutate(toBooking(draft, catalogue, quote.total), {
+    // The chosen time may have passed while this page stayed open.
+    const problem = firstInvalidStep(draft, catalogue)
+    if (problem < 3) {
+      goTo(problem)
+      toast.error('Khung giờ đã chọn không còn dùng được. Hãy chọn lại.')
+      return
+    }
+    createBooking.mutate(toBooking(draft, catalogue, quote), {
       onSuccess: (booking) => {
         finished.current = true
         sessionStorage.removeItem(key)
@@ -115,10 +136,10 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
           <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{stepLabels[step]}</h2>
           {draft.serviceId && <Button variant="ghost" onClick={restart}><RotateCcw size={16} aria-hidden />Làm lại</Button>}
         </div>
-        {step === 0 && <ServiceStep {...stepProps} />}
+        {step === 0 && <ServiceStep {...stepProps} onChoose={chooseService} />}
         {step === 1 && <DetailsStep {...stepProps} />}
         {step === 2 && <ScheduleStep {...stepProps} availability={availability} />}
-        {step === 3 && <ReviewStep {...stepProps} onEdit={goTo} />}
+        {step === 3 && quote && <ReviewStep {...stepProps} quote={quote} onEdit={goTo} />}
       </Card>
 
       <aside className="hidden lg:sticky lg:top-20 lg:block">

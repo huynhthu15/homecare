@@ -1,6 +1,7 @@
-import { Clock3, Search, Star } from 'lucide-react'
+import { Clock3, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
+import { RatingValue } from '@/components/ui/rating'
 import { EmptyState } from '@/components/ui/states'
 import { domainLabel, formatCurrency, matchesText } from '@/lib/format'
 import { startingPrice } from '@/lib/pricing'
@@ -8,7 +9,7 @@ import type { StepProps } from './step-props'
 
 const domains = ['Cleaning', 'Repair', 'Appliance']
 
-export function ServiceStep({ draft, catalogue, errors, update }: StepProps) {
+export function ServiceStep({ draft, catalogue, errors, onChoose }: StepProps & { onChoose: (id: string) => void }) {
   const [keyword, setKeyword] = useState('')
   const matches = catalogue.services.filter((item) => matchesText(`${item.title} ${item.description}`, keyword))
 
@@ -27,13 +28,13 @@ export function ServiceStep({ draft, catalogue, errors, update }: StepProps) {
         return (
           <ChoiceGroup key={domain} legend={domainLabel(domain)} className="grid gap-3 sm:grid-cols-2">
             {services.map((item) => (
-              <Choice key={item.id} name="service" checked={draft.serviceId === item.id} onChange={() => update({ serviceId: item.id })} className="flex-col !p-4">
+              <Choice key={item.id} name="service" checked={draft.serviceId === item.id} onChange={() => onChoose(item.id)} className="flex-col !p-4">
                 <span className="text-base font-semibold">{item.title}</span>
                 <span className="mt-1 text-muted">{item.description}</span>
                 <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
                   <span className="font-bold">Từ {formatCurrency(startingPrice(item, catalogue.options, catalogue.repair))}</span>
                   <span className="flex items-center gap-1 text-muted"><Clock3 size={14} aria-hidden />{item.duration}</span>
-                  <span className="flex items-center gap-1 text-muted"><Star size={14} aria-hidden />{item.rating}<span className="sr-only"> trên 5</span></span>
+                  <RatingValue value={item.rating} count={item.ratingCount === 0 ? 0 : undefined} />
                 </span>
               </Choice>
             ))}

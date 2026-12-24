@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { Field } from '@/components/ui/field'
 import { formatCurrency } from '@/lib/format'
+import { useAddresses } from '@/lib/queries'
 import type { StepProps } from './step-props'
 
 export function DetailsStep({ draft, catalogue, service, errors, update }: StepProps) {
@@ -17,9 +19,7 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
         <p className="rounded-control bg-primary-soft p-3 text-sm">Đặt lịch cho thiết bị <strong>{draft.deviceName}</strong>.</p>
       )}
 
-      <Field label="Địa chỉ" error={errors.address}>
-        {(control) => <textarea {...control} rows={2} className="control h-auto resize-none py-3" value={draft.address} onChange={(event) => update({ address: event.target.value.replace(/\n/g, ' ') })} autoComplete="street-address" />}
-      </Field>
+      <AddressChoice address={draft.address} error={errors.address} onChange={(address) => update({ address })} />
 
       {repair && (
         <>
@@ -35,7 +35,7 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
             {urgencyLevels.map((item) => (
               <Choice key={item.id} name="urgency" checked={draft.urgencyId === item.id} onChange={() => update({ urgencyId: item.id })} className="flex-col">
                 <span className="font-semibold">{item.label}</span>
-                <span className="text-muted">Có mặt {/^trong/i.test(item.eta) ? item.eta.toLowerCase() : `trong ${item.eta}`}</span>
+                <span className="text-muted">{item.minutes ? `Có mặt trong ${item.eta}` : 'Chọn ngày giờ tùy ý'}</span>
                 <span className="mt-1 font-medium">{item.fee ? `+${formatCurrency(item.fee)}` : 'Không phụ phí'}</span>
               </Choice>
             ))}
@@ -49,6 +49,7 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
             {...control}
             className="control h-28 resize-y py-3"
             value={draft.note}
+            maxLength={500}
             onChange={(event) => update({ note: event.target.value })}
             placeholder={repair ? 'Ví dụ: ổ cắm cạnh tủ lạnh bị chập' : 'Ví dụ: gọi trước 10 phút'}
           />
@@ -64,6 +65,35 @@ export function DetailsStep({ draft, catalogue, service, errors, update }: StepP
             </Choice>
           ))}
         </ChoiceGroup>
+      )}
+    </div>
+  )
+}
+
+/** Saved addresses first; typing is only needed for a new place. */
+function AddressChoice({ address, error, onChange }: { address: string; error?: string; onChange: (address: string) => void }) {
+  const saved = useAddresses().data ?? []
+  const known = saved.some((item) => item.address === address)
+  const [typing, setTyping] = useState(false)
+  const showField = saved.length < 2 || typing || !known
+
+  return (
+    <div className="space-y-3">
+      {saved.length > 1 && (
+        <ChoiceGroup legend="Làm tại đâu?" className="grid gap-2 sm:grid-cols-2">
+          {saved.map((item) => (
+            <Choice key={item.id} name="address" checked={!typing && address === item.address} onChange={() => { setTyping(false); onChange(item.address) }} className="flex-col">
+              <span className="font-semibold">{item.label}</span>
+              <span className="text-muted">{item.address}</span>
+            </Choice>
+          ))}
+          <Choice name="address" checked={showField} onChange={() => { setTyping(true); onChange('') }} className="items-center font-semibold">Địa chỉ khác</Choice>
+        </ChoiceGroup>
+      )}
+      {showField && (
+        <Field label="Địa chỉ" error={error}>
+          {(control) => <textarea {...control} rows={2} maxLength={200} className="control h-auto resize-none py-3" value={address} onChange={(event) => onChange(event.target.value.replace(/\n/g, ' '))} autoComplete="street-address" />}
+        </Field>
       )}
     </div>
   )

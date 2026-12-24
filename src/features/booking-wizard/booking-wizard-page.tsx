@@ -1,9 +1,13 @@
-import { useSearchParams } from 'react-router-dom'
+import { BellRing } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { buttonClass } from '@/components/ui/button'
 import { PageHeader } from '@/components/ui/page-header'
-import { Loaded } from '@/components/ui/states'
+import { EmptyState, Loaded } from '@/components/ui/states'
 import {
   useBookingOptions, useDevices, useProfile, useReminders, useRepairOptions, useServices, useTechnicians,
 } from '@/lib/queries'
+import type { Reminder } from '@/lib/types'
 import { originOf } from './draft'
 import { Wizard } from './wizard'
 
@@ -15,17 +19,42 @@ export default function BookingWizardPage() {
       <Loaded
         queries={[useServices(), useBookingOptions(), useRepairOptions(), useTechnicians(), useProfile(), useDevices(), useReminders()]}
       >
-        {(services, options, repair, technicians, profile, devices, reminders) => (
-          // A new key starts over when quick search picks another service while this page is open.
-          <Wizard
-            key={originOf(params)}
-            catalogue={{ services: services.filter((item) => item.domain !== 'Tracking'), options, repair, technicians }}
-            address={profile.address ?? ''}
-            devices={devices}
-            reminders={reminders}
-          />
-        )}
+        {(services, options, repair, technicians, profile, devices, reminders) => {
+          return (
+            // A new key starts over when quick search picks another service while this page is open.
+            <CheckReminder key={originOf(params)} reminder={reminders.find((item) => item.id === params.get('reminder'))}>
+              <Wizard
+                catalogue={{ services, options, repair, technicians }}
+                address={profile.address ?? ''}
+                devices={devices}
+                reminders={reminders}
+              />
+            </CheckReminder>
+          )
+        }}
       </Loaded>
     </>
+  )
+}
+
+/** Decided when the page opens: confirming the booking changes the reminder while the wizard is still shown. */
+function CheckReminder({ reminder, children }: { reminder?: Reminder; children: ReactNode }) {
+  const [open] = useState(!reminder || reminder.status === 'pending')
+  return open || !reminder ? children : <AlreadyHandled reminder={reminder} />
+}
+
+/** Reached with the Back button after booking, or from an old link. */
+function AlreadyHandled({ reminder }: { reminder: Reminder }) {
+  const booked = reminder.status === 'scheduled' && reminder.bookingId
+  return (
+    <EmptyState
+      icon={BellRing}
+      title={booked ? `${reminder.title} đã được đặt lịch` : `${reminder.title} đã làm xong`}
+      action={
+        <Link to={booked ? `/bookings/${encodeURIComponent(reminder.bookingId!)}` : '/maintenance'} className={buttonClass('primary')}>
+          {booked ? 'Xem lịch hẹn' : 'Xem kế hoạch bảo trì'}
+        </Link>
+      }
+    />
   )
 }

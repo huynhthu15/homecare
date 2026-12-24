@@ -1,20 +1,29 @@
 import { PriceLines } from '@/components/price-lines'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { findVoucher, paymentFeeNote, quoteBooking } from '@/lib/pricing'
+import { formatCurrency } from '@/lib/format'
+import { paymentFeeNote, voucherProblem, type Quote } from '@/lib/pricing'
 import { relativeDay } from '@/lib/schedule'
+import { slotOf, urgencyOf } from './draft'
 import type { StepProps } from './step-props'
 
-export function ReviewStep({ draft, catalogue, service, update, onEdit }: StepProps & { onEdit: (step: number) => void }) {
+export function ReviewStep({ draft, catalogue, service, quote, update, onEdit }: StepProps & { quote: Quote; onEdit: (step: number) => void }) {
   if (!service) return null
   const technician = catalogue.technicians.find((item) => item.id === draft.technicianId)
-  const urgency = catalogue.repair.urgencyLevels.find((item) => item.id === draft.urgencyId)
-  const voucherKnown = Boolean(findVoucher(catalogue.options, draft.voucher))
+  const urgency = urgencyOf(draft, service, catalogue)
+  const slot = slotOf(draft, service, catalogue)
+  const extras = catalogue.options.addOns.filter((item) => draft.addOnIds.includes(item.id)).map((item) => item.label)
+  const applied = Boolean(draft.voucher.trim()) && !quote.voucherError
+  const usable = catalogue.options.vouchers.filter((item) => !voucherProblem(item, service, quote.lines.reduce((sum, line) => sum + Math.max(line.amount, 0), 0)))
   const rows = [
     { label: 'Dịch vụ', value: service.title, step: 0 },
+    ...(draft.deviceName ? [{ label: 'Thiết bị', value: draft.deviceName, step: 1 }] : []),
     { label: 'Địa chỉ', value: draft.address, step: 1 },
+    ...(service.domain === 'Repair' ? [{ label: 'Khu vực', value: draft.room, step: 1 }] : []),
+    ...(urgency?.fee ? [{ label: 'Mức độ', value: `${urgency.label}, có mặt trong ${urgency.eta}`, step: 1 }] : []),
+    ...(service.domain !== 'Repair' && extras.length > 0 ? [{ label: 'Dịch vụ thêm', value: extras.join(', '), step: 1 }] : []),
     ...(draft.note ? [{ label: 'Ghi chú', value: draft.note, step: 1 }] : []),
-    { label: 'Thời gian', value: `${relativeDay(draft.date)}, ${draft.time}`, step: 2 },
+    { label: 'Thời gian', value: slot ? `${relativeDay(slot.date)}, ${urgency?.minutes ? 'trước ' : ''}${slot.time}` : '', step: 2 },
     { label: 'Kỹ thuật viên', value: technician?.name ?? '', step: 2 },
   ]
 
@@ -31,17 +40,25 @@ export function ReviewStep({ draft, catalogue, service, update, onEdit }: StepPr
           </div>
         ))}
       </dl>
-      <Field
-        label="Mã ưu đãi (không bắt buộc)"
-        hint={voucherKnown ? 'Đã áp dụng ưu đãi.' : undefined}
-        error={draft.voucher.trim() && !voucherKnown ? 'Mã này không dùng được.' : undefined}
-        className="sm:max-w-xs"
-      >
-        {(control) => <input {...control} className="control uppercase" value={draft.voucher} onChange={(event) => update({ voucher: event.target.value })} autoComplete="off" />}
-      </Field>
-      <div className="lg:hidden">
-        <PriceLines quote={quoteBooking({ service, options: catalogue.options, repair: catalogue.repair, urgency, addOnIds: draft.addOnIds, voucher: draft.voucher })} />
+
+      <div>
+        <Field
+          label="Mã ưu đãi (không bắt buộc)"
+          hint={applied ? 'Đã áp dụng ưu đãi.' : undefined}
+          error={quote.voucherError}
+          className="sm:max-w-xs"
+        >
+          {(control) => <input {...control} className="control uppercase" value={draft.voucher} maxLength={16} onChange={(event) => update({ voucher: event.target.value })} autoComplete="off" />}
+        </Field>
+        {!applied && usable.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {usable.map((item) => (
+              <Button key={item.code} variant="secondary" onClick={() => update({ voucher: item.code })}>{item.code}: giảm {formatCurrency(item.discount)}</Button>
+            ))}
+          </div>
+        )}
       </div>
+      <div className="lg:hidden"><PriceLines quote={quote} /></div>
       <p className="text-sm text-muted">{paymentFeeNote(catalogue.options.paymentProtectionRate)}</p>
     </div>
   )
