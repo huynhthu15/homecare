@@ -1,11 +1,10 @@
 import { Search, SearchX } from 'lucide-react'
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { domainLabel, matchesText } from '@/lib/format'
 import { useServices } from '@/lib/queries'
+import { useListAddress } from '@/lib/use-list-address'
 import type { Service } from '@/lib/types'
 import { useStartingPrice } from '@/lib/use-starting-price'
 import { ServiceCard } from './service-card'
@@ -27,19 +26,10 @@ export default function ServicesPage() {
 }
 
 function Catalogue({ services }: { services: Service[] }) {
-  const [params, setParams] = useSearchParams()
-  const [keyword, setKeyword] = useState(params.get('q') ?? '')
+  const { params, keyword, search, update } = useListAddress()
   const group = groups.includes(params.get('group') ?? '') ? params.get('group')! : ''
   const order = orders.some((item) => item.id === params.get('sort')) ? params.get('sort')! : 'popular'
   const priceOf = useStartingPrice()
-
-  // Kept in the address, so a filtered list can be shared and survives going back.
-  const update = (key: string, value: string) =>
-    setParams((current) => {
-      if (value) current.set(key, value)
-      else current.delete(key)
-      return current
-    }, { replace: true })
 
   const price = (item: Service) => priceOf(item) ?? item.price
   const compare: Record<string, (a: Service, b: Service) => number> = {
@@ -60,10 +50,7 @@ function Catalogue({ services }: { services: Service[] }) {
         <label className="relative block">
           <span className="mb-1.5 block text-sm font-semibold">Tìm dịch vụ</span>
           <Search size={18} className="absolute bottom-3.5 left-3 text-muted" aria-hidden />
-          <input type="search" className="control pl-10" placeholder="Ví dụ: máy lạnh, rò nước, khóa cửa" value={keyword} onChange={(event) => {
-            setKeyword(event.target.value)
-            update('q', event.target.value)
-          }} />
+          <input type="search" className="control pl-10" placeholder="Ví dụ: máy lạnh, rò nước, khóa cửa" value={keyword} onChange={(event) => search(event.target.value)} />
         </label>
         <ChoiceGroup legend="Nhóm" className="-m-1 flex gap-2 overflow-x-auto p-1 [&>label]:shrink-0 sm:flex-wrap">
           {['', ...groups].map((item) => (

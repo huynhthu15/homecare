@@ -1,6 +1,5 @@
 import { CalendarDays, CalendarSearch, Search } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
@@ -9,6 +8,7 @@ import { EmptyState, Loaded } from '@/components/ui/states'
 import { activeBookings, declinedBookings, isOver } from '@/lib/booking-status'
 import { matchesText } from '@/lib/format'
 import { useBookings } from '@/lib/queries'
+import { useListAddress } from '@/lib/use-list-address'
 import type { Booking } from '@/lib/types'
 import { BookingRow } from './booking-row'
 
@@ -27,18 +27,8 @@ export default function BookingsPage() {
 }
 
 function BookingList({ bookings }: { bookings: Booking[] }) {
-  // Kept in the address so Back returns to the same view.
-  const [params, setParams] = useSearchParams()
+  const { params, keyword, search, update } = useListAddress()
   const view = params.get('view') === 'finished' ? 'finished' : 'active'
-  // Typing goes to local state first: address updates are too slow to feed a text field and drop letters.
-  const [keyword, setKeyword] = useState(params.get('q') ?? '')
-
-  const update = (key: string, value: string) =>
-    setParams((current) => {
-      if (value) current.set(key, value)
-      else current.delete(key)
-      return current
-    }, { replace: true })
 
   const source = view === 'active'
     ? [...declinedBookings(bookings), ...activeBookings(bookings)]
@@ -58,10 +48,7 @@ function BookingList({ bookings }: { bookings: Booking[] }) {
         <label className="relative block sm:w-72">
           <span className="sr-only">Tìm lịch hẹn</span>
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-          <input type="search" className="control pl-10" placeholder="Mã, dịch vụ, kỹ thuật viên" value={keyword} onChange={(event) => {
-            setKeyword(event.target.value)
-            update('q', event.target.value)
-          }} />
+          <input type="search" className="control pl-10" placeholder="Mã, dịch vụ, kỹ thuật viên" value={keyword} onChange={(event) => search(event.target.value)} />
         </label>
       </div>
 

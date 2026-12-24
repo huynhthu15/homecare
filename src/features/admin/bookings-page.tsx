@@ -1,6 +1,6 @@
 import { Download, SearchX } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
@@ -11,6 +11,7 @@ import { isOver } from '@/lib/booking-status'
 import { downloadCsv } from '@/lib/csv'
 import { formatCurrency, formatDateTime, matchesText } from '@/lib/format'
 import { dateKey, formatAppointment } from '@/lib/schedule'
+import { useListAddress } from '@/lib/use-list-address'
 import { useAdminBookings, type AdminBooking } from './admin-queries'
 import { AdminStatus, adminLabel } from './admin-status'
 import { attention, isToday, isWaiting } from './attention'
@@ -35,22 +36,13 @@ export default function AdminBookingsPage() {
 }
 
 function Bookings({ bookings }: { bookings: AdminBooking[] }) {
-  const [params, setParams] = useSearchParams()
-  const [keyword, setKeyword] = useState(params.get('q') ?? '')
+  const { params, keyword, search, update } = useListAddress()
   const [shown, setShown] = useState(PAGE)
   const view = views.find((item) => item.id === params.get('view')) ?? views.find((item) => item.id === 'active')!
   const upcoming = view.id === 'active' || view.id === 'waiting' || view.id === 'attention' || view.id === 'today'
   const rows = bookings
     .filter((item) => view.includes(item) && matchesText(`${item.id} ${item.service} ${item.customer} ${item.phone} ${item.technician ?? ''}`, keyword))
     .sort((a, b) => (a.scheduledAt ?? '').localeCompare(b.scheduledAt ?? '') * (upcoming ? 1 : -1))
-
-  // Kept in the address, so coming back from a booking finds the same list.
-  const update = (key: string, value: string) =>
-    setParams((current) => {
-      if (value) current.set(key, value)
-      else current.delete(key)
-      return current
-    }, { replace: true, preventScrollReset: true })
 
   const save = () =>
     downloadCsv(`homecare-lich-hen-${dateKey()}`, [
@@ -68,7 +60,7 @@ function Bookings({ bookings }: { bookings: AdminBooking[] }) {
         </ChoiceGroup>
         <label className="lg:w-72">
           <span className="mb-1.5 block text-sm font-semibold">Tìm</span>
-          <input type="search" className="control" placeholder="Mã, khách, điện thoại, kỹ thuật viên" value={keyword} onChange={(event) => { setKeyword(event.target.value); update('q', event.target.value) }} />
+          <input type="search" className="control" placeholder="Mã, khách, điện thoại, kỹ thuật viên" value={keyword} onChange={(event) => search(event.target.value)} />
         </label>
       </div>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -86,7 +78,7 @@ function Bookings({ bookings }: { bookings: AdminBooking[] }) {
             { key: 'time', title: 'Thời gian', cell: (item) => formatAppointment(item) },
             { key: 'technician', title: 'Kỹ thuật viên', cell: (item) => item.technician },
             { key: 'status', title: 'Trạng thái', cell: (item) => <><AdminStatus status={item.status} />{item.status === 'Đã thanh toán' && <span className="mt-1 block text-xs text-muted">Đã thanh toán</span>}{attention(item) && item.status !== 'Từ chối' && <span className="mt-1 block max-w-44 text-xs font-medium text-danger">{attention(item)}</span>}</> },
-            { key: 'amount', title: 'Giá trị', right: true, cell: (item) => formatCurrency(item.amount) },
+            { key: 'amount', title: 'Giá trị', right: true, cell: (item) => (item.amount === 0 ? 'Miễn phí' : formatCurrency(item.amount)) },
           ]}
         />
       )}

@@ -25,7 +25,7 @@ export function BookingRow({ booking }: { booking: Booking }) {
           {booking.technician && `, ${booking.technician}`}
         </span>
       </span>
-      <span className="hidden text-sm font-semibold tabular-nums sm:block">{formatCurrency(booking.amount)}</span>
+      <span className="hidden text-sm font-semibold tabular-nums sm:block">{booking.amount === 0 ? 'Miễn phí' : formatCurrency(booking.amount)}</span>
       <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
     </Link>
   )
