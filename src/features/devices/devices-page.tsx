@@ -38,6 +38,8 @@ function DeviceList({ devices, reminders }: { devices: Device[]; reminders: Remi
   const opened = devices.find((item) => item.id === params.get('device'))
   const visible = devices.filter((item) => !room || item.room === room).sort((a, b) => a.health - b.health)
 
+  // Replaces the address, so Back leaves the page instead of opening the dialog again.
+  const close = () => setParams({}, { replace: true })
   const openReminders = (device: Device) => reminders.filter((item) => item.deviceId === device.id && item.status !== 'done')
 
   if (devices.length === 0) {
@@ -57,13 +59,13 @@ function DeviceList({ devices, reminders }: { devices: Device[]; reminders: Remi
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {visible.map((item) => (
           <li key={item.id}>
-            <DeviceCard device={item} reminders={openReminders(item)} onOpen={() => setParams({ device: item.id })} />
+            <DeviceCard device={item} reminders={openReminders(item)} onOpen={() => setParams({ device: item.id }, { replace: true })} />
           </li>
         ))}
       </ul>
 
-      <Dialog open={Boolean(opened)} onOpenChange={() => setParams({})} title={opened?.name ?? 'Thiết bị'} description={opened?.room}>
-        {opened && <DeviceDetails key={opened.id} device={opened} reminders={openReminders(opened)} />}
+      <Dialog open={Boolean(opened)} onOpenChange={close} title={opened?.name ?? 'Thiết bị'} description={opened?.room}>
+        {opened && <DeviceDetails key={opened.id} device={opened} reminders={openReminders(opened)} onRemoved={close} />}
       </Dialog>
     </>
   )

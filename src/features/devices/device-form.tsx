@@ -5,10 +5,11 @@ import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { Field } from '@/components/ui/field'
 import { healthTone } from '@/components/ui/health-ring'
 import { errorMessage } from '@/lib/api'
-import { useSaveDevice } from '@/lib/queries'
+import { useSaveDevice } from '@/lib/home-queries'
 import type { Device } from '@/lib/types'
 
-const types = ['Máy lạnh', 'Tủ lạnh', 'Máy giặt', 'Quạt', 'Máy lọc nước', 'Bếp', 'Thiết bị khác']
+const otherType = 'Thiết bị khác'
+const types = ['Máy lạnh', 'Tủ lạnh', 'Máy giặt', 'Quạt', 'Máy lọc nước', 'Bếp', otherType]
 
 const conditions = [
   { tone: 'success', label: 'Hoạt động tốt', health: 90 },
@@ -20,7 +21,7 @@ export function DeviceForm({ device, onDone }: { device?: Device; onDone: () => 
   const save = useSaveDevice()
   const [form, setForm] = useState({
     name: device?.name ?? '',
-    type: device?.type ?? types[0]!,
+    type: device ? device.type || otherType : types[0]!,
     room: device?.room ?? '',
     brand: device?.brand ?? '',
   })
@@ -52,7 +53,7 @@ export function DeviceForm({ device, onDone }: { device?: Device; onDone: () => 
       }}
     >
       <Field label="Tên thiết bị">
-        {(control) => <input {...control} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Ví dụ: Máy lạnh phòng ngủ" required />}
+        {(control) => <input {...control} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Ví dụ: Máy lạnh phòng ngủ" maxLength={60} required />}
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Loại">
@@ -63,11 +64,11 @@ export function DeviceForm({ device, onDone }: { device?: Device; onDone: () => 
           )}
         </Field>
         <Field label="Thương hiệu">
-          {(control) => <input {...control} value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} required />}
+          {(control) => <input {...control} value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} maxLength={40} required />}
         </Field>
       </div>
       <Field label="Phòng">
-        {(control) => <input {...control} value={form.room} onChange={(event) => setForm({ ...form, room: event.target.value })} required />}
+        {(control) => <input {...control} value={form.room} onChange={(event) => setForm({ ...form, room: event.target.value })} maxLength={40} required />}
       </Field>
       <ChoiceGroup legend="Tình trạng" className="grid gap-2 sm:grid-cols-3">
         {conditions.map((item) => (
