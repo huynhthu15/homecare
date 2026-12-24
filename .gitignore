@@ -24,3 +24,6 @@ test-results/
 playwright-report/
 
 .unslop-anything/wiring.json
+
+# Created with sample data the first time the API starts
+backend/data/homecare.json*

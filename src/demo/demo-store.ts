@@ -1,5 +1,5 @@
 import type { Database } from '../../backend/src/api'
-import { createDemoData } from './demo-data'
+import { createSampleData } from '../../backend/src/sample-data'
 
 const FRESH_FOR_MS = 24 * 3_600_000
 const STORE = 'demo'
@@ -43,7 +43,7 @@ export async function readDb(): Promise<Database> {
     return saved.data
   }
   createdAt = Date.now()
-  const data = createDemoData()
+  const data = createSampleData()
   await save({ createdAt, data })
   return data
 }
