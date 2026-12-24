@@ -1,4 +1,4 @@
-export type Database = Record<string, unknown[]>
+export type Database = Record<string, unknown>
 
 export interface Store {
   readDb: () => Promise<Database>
@@ -6,7 +6,6 @@ export interface Store {
 }
 
 export function connectStore(store: Store): void
-export function ensureTechnicianData(db: Database): Database
 export function handleRequest(request: {
   method: string
   url: string
