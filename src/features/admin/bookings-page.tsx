@@ -8,18 +8,18 @@ import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { Table } from '@/components/ui/table'
-import { isFinished, statusInfo } from '@/lib/booking-status'
+import { statusInfo } from '@/lib/booking-status'
 import { downloadCsv } from '@/lib/csv'
-import { formatCurrency, matchesText } from '@/lib/format'
-import { dateKey, formatAppointment, scheduledDay } from '@/lib/schedule'
+import { formatCurrency, formatDateTime, matchesText } from '@/lib/format'
+import { dateKey, formatAppointment } from '@/lib/schedule'
 import { useAdminBookings, type AdminBooking } from './admin-queries'
-import { attention } from './attention'
+import { attention, isOver, isToday } from './attention'
 
 const views: { id: string; label: string; includes: (item: AdminBooking) => boolean }[] = [
   { id: 'attention', label: 'Cần xử lý', includes: (item) => Boolean(attention(item)) },
-  { id: 'today', label: 'Hôm nay', includes: (item) => scheduledDay(item) === dateKey() },
-  { id: 'active', label: 'Chưa xong', includes: (item) => !isFinished(item.status) },
-  { id: 'finished', label: 'Đã kết thúc', includes: (item) => isFinished(item.status) },
+  { id: 'today', label: 'Hôm nay', includes: (item) => isToday(item) },
+  { id: 'active', label: 'Chưa xong', includes: (item) => !isOver(item) },
+  { id: 'finished', label: 'Đã kết thúc', includes: isOver },
   { id: 'all', label: 'Tất cả', includes: () => true },
 ]
 const PAGE = 20
@@ -46,7 +46,7 @@ function Bookings({ bookings }: { bookings: AdminBooking[] }) {
   const save = () =>
     downloadCsv(`homecare-lich-hen-${dateKey()}`, [
       ['Mã', 'Dịch vụ', 'Khách hàng', 'Điện thoại', 'Thời gian', 'Kỹ thuật viên', 'Trạng thái', 'Giá trị'],
-      ...rows.map((item) => [item.id, item.service, item.customer, item.phone, formatAppointment(item), item.technician ?? '', statusInfo(item.status).label, item.amount]),
+      ...rows.map((item) => [item.id, item.service, item.customer, item.phone, item.scheduledAt ? formatDateTime(item.scheduledAt) : item.time, item.technician ?? '', statusInfo(item.status).label, item.amount]),
     ])
 
   return (

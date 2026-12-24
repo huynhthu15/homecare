@@ -98,7 +98,7 @@ function Handle({ booking }: { booking: AdminBooking }) {
             moving
             submit="Lưu điều phối"
             loading={move.isPending}
-            onSubmit={(slot) => move.mutate(slot, { onSuccess: () => toast.success(`Đã giao cho ${slot.technician}`), onError })}
+            onSubmit={(slot) => move.mutate(slot, { onSuccess: (saved) => toast.success(saved.status === 'Chờ xác nhận thanh toán' ? 'Đã đổi lịch. Kỹ thuật viên nhận việc sau khi khách thanh toán.' : `Đã giao cho ${slot.technician}`), onError })}
           />
         )}
       </Loaded>

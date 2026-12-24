@@ -6,14 +6,14 @@ import { Card, cardClass } from '@/components/ui/card'
 import { ColumnChart } from '@/components/ui/column-chart'
 import { PageHeader } from '@/components/ui/page-header'
 import { Loaded } from '@/components/ui/states'
-import { isFinished, statusInfo } from '@/lib/booking-status'
+import { statusInfo } from '@/lib/booking-status'
 import { monthOf } from '@/lib/calendar'
 import { formatCurrency } from '@/lib/format'
-import { dateKey, formatAppointment, scheduledDay } from '@/lib/schedule'
+import { dateKey, formatAppointment } from '@/lib/schedule'
 import { groupName, monthlyTotals, settled, totalsBy } from '@/lib/spending'
 import type { Payment } from '@/lib/types'
 import { useAdminBookings, useAdminPayments, type AdminBooking } from './admin-queries'
-import { attention } from './attention'
+import { attention, isOver, isToday } from './attention'
 
 export default function OverviewPage() {
   return (
@@ -25,9 +25,8 @@ export default function OverviewPage() {
 }
 
 function Overview({ bookings, payments }: { bookings: AdminBooking[]; payments: Payment[] }) {
-  const today = dateKey()
-  const month = monthOf(today)
-  const todays = bookings.filter((item) => scheduledDay(item) === today && !['Đã hủy', 'Từ chối'].includes(item.status))
+  const month = monthOf(dateKey())
+  const todays = bookings.filter((item) => isToday(item))
   const underWay = bookings.filter((item) => [2, 3].includes(statusInfo(item.status).step))
   const problems = bookings.filter((item) => attention(item)).sort((a, b) => (a.scheduledAt ?? '').localeCompare(b.scheduledAt ?? ''))
   const received = settled(payments)
@@ -80,7 +79,7 @@ function Overview({ bookings, payments }: { bookings: AdminBooking[]; payments: 
           {thisMonth.length === 0 ? <p className="text-sm text-muted">Tháng này chưa có doanh thu.</p> : <BarList bars={totalsBy(thisMonth, domainOf)} format={formatCurrency} />}
         </Card>
       </div>
-      <p className="text-sm text-muted">Doanh thu chỉ tính tiền đã nhận, không gồm tiền mặt chưa thu và các khoản đã hoàn. Tổng cộng {bookings.filter((item) => isFinished(item.status)).length} lịch hẹn đã kết thúc.</p>
+      <p className="text-sm text-muted">Doanh thu chỉ tính tiền đã nhận, không gồm tiền mặt chưa thu và các khoản đã hoàn. Tổng cộng {bookings.filter(isOver).length} lịch hẹn đã kết thúc.</p>
     </div>
   )
 }
