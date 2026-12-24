@@ -1,6 +1,8 @@
 import clsx from 'clsx'
 import { RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
+import { homeOf } from '@/app/areas'
+import { router } from '@/app/router'
 import { errorMessage } from '@/lib/api'
 import { useSession } from '@/lib/session'
 import { useSingleMutation } from '@/lib/use-single-mutation'
@@ -31,7 +33,7 @@ export function DemoBar() {
             type="button"
             aria-pressed={session.role === role}
             disabled={enter.isPending}
-            onClick={() => session.role !== role && enter.mutate(account, { onError })}
+            onClick={() => session.role !== role && enter.mutate(account, { onSuccess: () => void router.navigate(homeOf(role), { replace: true }), onError })}
             className={clsx(
               'min-h-11 rounded-control px-3 font-semibold transition-colors duration-200',
               session.role === role ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',

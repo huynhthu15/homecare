@@ -1,3 +1,4 @@
+import { CHANGED } from '@/lib/stored-value'
 import { dateKey } from '@/lib/schedule'
 import type { Database } from '../../backend/src/api'
 import { createSampleData } from '../../backend/src/sample-data'
@@ -42,6 +43,7 @@ export async function readDb(): Promise<Database> {
     createdAt = saved.createdAt
     return saved.data
   }
+  if (saved) forgetLocalMarks()
   createdAt = Date.now()
   const data = createSampleData()
   await save({ createdAt, data })
@@ -52,8 +54,13 @@ export const writeDb = (data: Database) => save({ createdAt, data })
 
 export async function resetDemo() {
   await settled((await objects('readwrite')).clear())
-  // Ticked checklists, read notifications and booking drafts belong to the data that just went away.
+  forgetLocalMarks()
+}
+
+/** Ticked checklists, read notifications and booking drafts belong to the data that just went away. */
+function forgetLocalMarks() {
   for (const storage of [localStorage, sessionStorage]) {
-    for (const key of Object.keys(storage)) if (/^homecare_(checklist|read|muted|draft)_/.test(key)) storage.removeItem(key)
+    for (const key of Object.keys(storage)) if (/^homecare_(checklist|read|muted|draft|report)_/.test(key)) storage.removeItem(key)
   }
+  window.dispatchEvent(new Event(CHANGED))
 }
