@@ -3,29 +3,36 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { errorMessage } from '@/lib/api'
-import { useSaveProfile } from '@/lib/queries'
+import { useSaveProfile } from '@/lib/home-queries'
 import { getSession, setSession } from '@/lib/session'
 import type { Profile } from '@/lib/types'
 
-const fields = [
-  { key: 'name', label: 'Họ và tên', type: 'text', autoComplete: 'name', required: true },
-  { key: 'phone', label: 'Số điện thoại', type: 'tel', autoComplete: 'tel', required: false, pattern: '[0-9+ .\\-]{8,15}', title: 'Số điện thoại gồm 8 đến 15 chữ số' },
-] as const
+/** Digits with the separators people type; the count of digits is what matters. */
+export const phoneProblem = (phone: string) => {
+  const text = phone.trim()
+  const digits = text.replace(/\D/g, '').length
+  return text && (!/^\+?[\d .-]+$/.test(text) || digits < 9 || digits > 12) ? 'Số điện thoại gồm 9 đến 12 chữ số.' : undefined
+}
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const save = useSaveProfile()
-  const [form, setForm] = useState({ name: profile.name, phone: profile.phone ?? '', address: profile.address ?? '' })
-  const changed = ([...fields.map(({ key }) => key), 'address'] as const).some((key) => form[key] !== (profile[key] ?? ''))
+  const [form, setForm] = useState({ name: profile.name, phone: profile.phone ?? '' })
+  const [attempted, setAttempted] = useState(false)
+  const changed = form.name !== profile.name || form.phone !== (profile.phone ?? '')
+  const problem = phoneProblem(form.phone)
 
   return (
     <form
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault()
+        setAttempted(true)
+        if (problem) return
         save.mutate(form, {
           onSuccess: (saved) => {
             // Show what was stored: blank names are refused and extra spaces removed.
-            setForm({ name: saved.name, phone: saved.phone ?? '', address: saved.address ?? '' })
+            setForm({ name: saved.name, phone: saved.phone ?? '' })
+            setAttempted(false)
             const session = getSession()
             if (session) setSession({ ...session, name: saved.name })
             toast.success('Đã lưu thông tin')
@@ -34,15 +41,11 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         })
       }}
     >
-      {fields.map(({ key, label, ...input }) => (
-        <Field key={key} label={label}>
-          {(control) => <input {...control} {...input} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} />}
-        </Field>
-      ))}
-      <Field label="Địa chỉ">
-        {(control) => (
-          <textarea {...control} rows={2} className="control h-auto resize-none py-3" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value.replace(/\n/g, ' ') })} autoComplete="street-address" />
-        )}
+      <Field label="Họ và tên">
+        {(control) => <input {...control} value={form.name} maxLength={60} autoComplete="name" required onChange={(event) => setForm({ ...form, name: event.target.value })} />}
+      </Field>
+      <Field label="Số điện thoại" error={attempted ? problem : undefined}>
+        {(control) => <input {...control} type="tel" value={form.phone} maxLength={20} autoComplete="tel" onChange={(event) => setForm({ ...form, phone: event.target.value })} />}
       </Field>
       <Field label="Email" hint="Email dùng để đăng nhập nên không đổi được tại đây.">
         {(control) => <input {...control} className="control bg-subtle" value={profile.email} readOnly />}

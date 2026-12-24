@@ -5,53 +5,67 @@ import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { errorMessage } from '@/lib/api'
 import { maskCard } from '@/lib/format'
-import { useSavePaymentMethod } from '@/lib/queries'
-import type { PaymentMethod } from '@/lib/types'
+import { useSavePaymentMethod } from '@/lib/home-queries'
+import type { Gateway, PaymentMethod } from '@/lib/types'
+import { phoneProblem } from './profile-form'
 
-export function PaymentMethods({ methods }: { methods: PaymentMethod[] }) {
-  const [editing, setEditing] = useState<PaymentMethod | null>(null)
+/** The wallet is a phone number, the others are card or account numbers that must not be kept in full. */
+const isWallet = (gateway: Gateway) => gateway.id === 'momo'
+
+/** One account per online payment method offered at checkout, so what is saved here can be used there. */
+export function PaymentMethods({ gateways, saved }: { gateways: Gateway[]; saved: PaymentMethod[] }) {
+  const [editing, setEditing] = useState<Gateway | null>(null)
+  const accountOf = (gateway: Gateway) => saved.find((item) => item.id === gateway.id)?.accountValue
   return (
     <>
       <ul className="divide-y divide-line">
-        {methods.map((item) => (
+        {gateways.filter((item) => !item.cash).map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-            <div className="min-w-0"><p className="font-semibold">{item.name}</p><p className="break-words text-sm text-muted">{item.detail}</p></div>
-            {item.id !== 'cash' && <Button variant="ghost" onClick={() => setEditing(item)} aria-label={`Sửa ${item.name}`}>Sửa</Button>}
+            <div className="min-w-0"><p className="font-semibold">{item.name}</p><p className="break-words text-sm text-muted">{accountOf(item) ?? 'Chưa lưu tài khoản'}</p></div>
+            <Button variant="ghost" onClick={() => setEditing(item)} aria-label={`${accountOf(item) ? 'Sửa' : 'Thêm'} ${item.name}`}>{accountOf(item) ? 'Sửa' : 'Thêm'}</Button>
           </li>
         ))}
       </ul>
-      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} title={editing?.name ?? ''} description="Thẻ chỉ được lưu bốn số cuối.">
-        {editing && <MethodForm key={editing.id} method={editing} onDone={() => setEditing(null)} />}
+      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} title={editing?.name ?? ''} description={editing && !isWallet(editing) ? 'Chỉ bốn số cuối được lưu lại.' : undefined}>
+        {editing && <AccountForm key={editing.id} gateway={editing} current={accountOf(editing)} onDone={() => setEditing(null)} />}
       </Dialog>
     </>
   )
 }
 
-function MethodForm({ method, onDone }: { method: PaymentMethod; onDone: () => void }) {
+function AccountForm({ gateway, current, onDone }: { gateway: Gateway; current?: string; onDone: () => void }) {
   const save = useSavePaymentMethod()
-  const [form, setForm] = useState({ provider: method.provider, accountValue: method.accountValue })
+  const wallet = isWallet(gateway)
+  const [value, setValue] = useState(wallet ? current ?? '' : '')
+  const [attempted, setAttempted] = useState(false)
+  const digits = value.replace(/\D/g, '').length
+  const problem = wallet ? phoneProblem(value) : digits < 8 || digits > 19 ? 'Số thẻ hoặc tài khoản gồm 8 đến 19 chữ số.' : undefined
+
+  const send = (accountValue: string, message: string) =>
+    save.mutate({ id: gateway.id, accountValue }, {
+      onSuccess: () => {
+        toast.success(message)
+        onDone()
+      },
+      onError: (error) => toast.error(errorMessage(error)),
+    })
+
   return (
     <form
       className="space-y-4 p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        const accountValue = method.id === 'card' ? maskCard(form.accountValue) : form.accountValue
-        save.mutate({ id: method.id, provider: form.provider, accountValue }, {
-          onSuccess: () => {
-            toast.success('Đã lưu phương thức')
-            onDone()
-          },
-          onError: (error) => toast.error(errorMessage(error)),
-        })
+        setAttempted(true)
+        if (!problem) send(wallet ? value.trim() : maskCard(value), 'Đã lưu tài khoản')
       }}
     >
-      <Field label="Nhà cung cấp">
-        {(control) => <input {...control} value={form.provider} onChange={(event) => setForm({ ...form, provider: event.target.value })} required />}
+      <Field label={wallet ? 'Số điện thoại ví' : 'Số thẻ hoặc tài khoản'} hint={current ? `Đang lưu: ${current}` : undefined} error={attempted ? problem : undefined}>
+        {(control) => <input {...control} value={value} inputMode="numeric" maxLength={24} autoComplete="off" onChange={(event) => setValue(event.target.value)} required />}
       </Field>
-      <Field label="Tài khoản" hint="Ví dụ: **** 2486">
-        {(control) => <input {...control} value={form.accountValue} onChange={(event) => setForm({ ...form, accountValue: event.target.value })} required />}
-      </Field>
-      <Button type="submit" loading={save.isPending} className="w-full">Lưu</Button>
+      <div className="flex gap-2">
+        <Button type="submit" loading={save.isPending} className="flex-1">Lưu</Button>
+        {current && <Button variant="danger" disabled={save.isPending} onClick={() => send('', 'Đã xóa tài khoản')}>Xóa</Button>}
+      </div>
     </form>
   )
 }

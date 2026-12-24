@@ -1,4 +1,4 @@
-import { CreditCard, LogOut } from 'lucide-react'
+import { LogOut, MapPinHouse } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -7,9 +7,10 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Loaded } from '@/components/ui/states'
 import { SwitchRow } from '@/components/ui/switch-row'
 import { notificationTopics, useNotificationPreferences } from '@/lib/notification-preferences'
-import { usePaymentMethods, useProfile } from '@/lib/queries'
+import { useGateways, usePaymentMethods, useProfile } from '@/lib/queries'
 import { signOut } from '@/lib/session'
 import { useTheme, type Theme } from '@/lib/theme'
+import { PasswordForm } from './password-form'
 import { PaymentMethods } from './payment-methods'
 import { ProfileForm } from './profile-form'
 
@@ -25,15 +26,19 @@ export default function ProfilePage() {
       <PageHeader title="Tài khoản" />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="space-y-4">
-          <Card title="Thông tin cá nhân" description="Địa chỉ này được điền sẵn khi bạn đặt lịch.">
+          <Card title="Thông tin cá nhân">
             <Loaded queries={[useProfile()]}>{(profile) => <ProfileForm profile={profile} />}</Loaded>
           </Card>
-          <Card title="Phương thức đã lưu" action={<Link to="/payments" className={buttonClass('ghost', '-my-2')}><CreditCard size={18} aria-hidden />Giao dịch</Link>}>
-            <Loaded queries={[usePaymentMethods()]}>{(methods) => <PaymentMethods methods={methods} />}</Loaded>
+          <Card title="Địa chỉ" action={<Link to="/addresses" className={buttonClass('ghost', '-my-2')}><MapPinHouse size={18} aria-hidden />Sổ địa chỉ</Link>}>
+            <Loaded queries={[useProfile()]}>{(profile) => <p className="text-sm">{profile.address || 'Chưa có địa chỉ. Thêm một địa chỉ để không phải nhập lại khi đặt lịch.'}</p>}</Loaded>
+          </Card>
+          <Card title="Tài khoản thanh toán" description="Được chọn sẵn khi bạn thanh toán.">
+            <Loaded queries={[useGateways(), usePaymentMethods()]}>{(gateways, saved) => <PaymentMethods gateways={gateways} saved={saved} />}</Loaded>
           </Card>
         </div>
         <div className="space-y-4">
           <Preferences />
+          <Card title="Mật khẩu"><PasswordForm /></Card>
           <Button variant="danger" className="w-full" onClick={() => signOut()}><LogOut size={18} aria-hidden />Đăng xuất</Button>
         </div>
       </div>
