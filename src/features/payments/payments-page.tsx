@@ -1,4 +1,4 @@
-import { CircleCheck, ReceiptText } from 'lucide-react'
+import { ChartColumn, CircleCheck, ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, buttonClass } from '@/components/ui/button'
@@ -17,11 +17,11 @@ import { Receipt } from './receipt'
 export default function PaymentsPage() {
   return (
     <>
-      <PageHeader title="Thanh toán" />
+      <PageHeader title="Thanh toán" action={<Link to="/spending" className={buttonClass('secondary')}><ChartColumn size={18} aria-hidden />Xem chi tiêu</Link>} />
       <Loaded queries={[useBookings(), usePayments(), useBookingOptions()]}>
         {(bookings, payments, options) => (
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            <Pending bookings={bookings.filter(needsPayment)} protectionRate={options.paymentProtectionRate} />
+            <Pending bookings={bookings.filter((item) => needsPayment(item))} protectionRate={options.paymentProtectionRate} />
             <History payments={[...payments].sort((a, b) => b.createdAt.localeCompare(a.createdAt))} />
           </div>
         )}

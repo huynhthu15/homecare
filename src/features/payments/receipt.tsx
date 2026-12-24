@@ -13,6 +13,7 @@ export function Receipt({ payment }: { payment: Payment }) {
     ['Phương thức', payment.gateway || payment.method],
     ['Mã tham chiếu', payment.gatewayRef],
     ['Trạng thái', payment.status],
+    ['Hoàn tiền lúc', payment.refundedAt && formatDateTime(payment.refundedAt)],
   ].filter(([, value]) => value)
 
   return (
