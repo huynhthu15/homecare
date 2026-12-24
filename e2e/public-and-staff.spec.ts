@@ -20,7 +20,7 @@ test('a visitor finds a service, then signs up to book it', async ({ page }) => 
 
 test('services filter and sort, help answers a question, technicians lead to a booking', async ({ page }) => {
   await page.goto('/services')
-  await page.getByRole('radio', { name: 'Sửa chữa' }).check()
+  await page.getByRole('radio', { name: 'Sửa chữa' }).click()
   await page.getByLabel('Sắp xếp').selectOption('price')
   await expect(page.locator('main li').first()).toContainText('Bảo trì tổng hợp')
   await page.reload()

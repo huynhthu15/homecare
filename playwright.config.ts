@@ -11,7 +11,7 @@ const vite = 'node node_modules/vite/bin/vite.js'
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 3,
+  workers: 5,
   timeout: 45_000,
   expect: { timeout: 7_000 },
   use: { baseURL: `http://127.0.0.1:${WEB_PORT}`, locale: 'vi-VN', trace: 'retain-on-failure' },

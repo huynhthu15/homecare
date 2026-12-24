@@ -75,7 +75,32 @@ test('an urgent repair comes today, not on a day of choice', async ({ page }) =>
   await page.getByRole('radio', { name: /Khẩn cấp/ }).check()
   await page.clock.setFixedTime(new Date(`${dayFromNow(0)}T21:00:00+07:00`))
   await next(page)
-  await expect(page.getByText('Đã hết giờ nhận việc gấp hôm nay', { exact: true })).toBeVisible()
+  await expect(page.getByText('Lúc này không kịp đến trong giờ làm việc', { exact: true })).toBeVisible()
+})
+
+test('a date can be typed key by key', async ({ page }) => {
+  await newCustomerPage(page)
+  await page.goto('/book?service=cleaning-kitchen')
+  await next(page)
+  const [year, month, day] = dayFromNow(75).split('-')
+  const input = page.getByLabel('Hoặc chọn ngày khác')
+  await input.focus()
+  // The order of the parts follows the browser's language.
+  await page.keyboard.type(`${(await input.evaluate(() => navigator.language)).startsWith('vi') ? day + month! : month + day!}${year}`, { delay: 30 })
+  await expect(input).toHaveValue(dayFromNow(75))
+})
+
+test('a link opens the service it names, whatever the last draft was', async ({ page }) => {
+  await newCustomerPage(page)
+  await page.goto('/')
+  const shortcut = page.getByRole('link', { name: /Đặt vệ sinh máy lạnh/ })
+  await shortcut.click()
+  await page.getByRole('button', { name: 'Dịch vụ', exact: true }).click()
+  await page.getByRole('radio', { name: /Vệ sinh bếp/ }).check()
+  await next(page)
+  await page.goto('/')
+  await shortcut.click()
+  await expect(page.getByText(/192\.000/).filter({ visible: true }).first()).toBeVisible()
 })
 
 test('a voucher is offered, applied and explained when it does not fit', async ({ page }) => {

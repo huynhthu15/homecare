@@ -24,6 +24,20 @@ test('signing out does not hand the last page to the next person', async ({ page
   await expect(page).toHaveURL(/\/$/)
 })
 
+test('a wish made after signing out survives the next sign-in', async ({ page }) => {
+  await signIn(page, customers.khang)
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await expect(page).toHaveURL(/login/)
+  await page.getByRole('link', { name: 'HomeCare' }).or(page.locator('a[href="/"]')).first().click()
+  await page.getByRole('link', { name: 'Kẹt khóa cửa' }).click()
+  await page.getByRole('link', { name: 'Đặt lịch' }).click()
+  await page.getByLabel('Email hoặc mã kỹ thuật viên').fill(customers.linh)
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('123456')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page).toHaveURL(/service=repair-lock-door/)
+})
+
 test('each role stays in its own area', async ({ page }) => {
   await signIn(page, technician)
   await expect(page).toHaveURL(/\/tech$/)
