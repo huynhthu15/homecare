@@ -54,6 +54,16 @@ test("moving a visit asks the same technician again and keeps the payment", asyn
   assert.equal((await schedule(token, booking, 45, "Lê Hoàng An")).status, 400);
 });
 
+test("urgency belongs to the time first promised", async () => {
+  const [token, technician] = [await register("Gấp"), await technicianLogin()];
+  const urgent = await book(token, 54, { priority: "Khẩn cấp" });
+  await pay(token, urgent);
+  assert.equal((await jobOf(technician, urgent)).priority, "Khẩn cấp");
+  assert.equal((await schedule(token, urgent, 54, "Đặng Hoài Nam")).data.priority, "Khẩn cấp");
+  assert.equal((await schedule(token, urgent, 55)).data.priority, undefined);
+  assert.equal((await jobOf(await technicianLogin("TEC-018"), urgent)).priority, "Tiêu chuẩn");
+});
+
 test("another technician can take over a declined visit without paying again", async () => {
   const [token, first, second] = [await register("Đổi Người"), await technicianLogin(), await technicianLogin("TEC-018")];
   const booking = await book(token, 46);
@@ -98,6 +108,9 @@ test("the warranty gives one free visit at a time", async () => {
   assert.deepEqual([visit.data.amount, visit.data.status, visit.data.technician], [0, "Chờ kỹ thuật viên tiếp nhận", "Phạm Quốc Việt"]);
   assert.equal((await jobOf(technician, visit.data)).warranty, true);
   assert.equal((await ask(repair)).status, 409);
+  await move(technician, await jobOf(technician, visit.data), "Từ chối");
+  assert.equal((await ask(repair)).status, 409);
+  assert.equal((await schedule(token, visit.data, 53)).status, 200);
   await finish(technician, visit.data);
   assert.equal((await tracking(token, visit.data)).booking.warrantyUntil, undefined);
 

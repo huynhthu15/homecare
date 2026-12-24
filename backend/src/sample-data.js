@@ -103,9 +103,9 @@ function homes({ time, iso, today }) {
       { id: "napas", userId: "USR-SAMPLE-001", accountValue: "**** 2486", updatedAt: iso(time - MINUTE) }
     ],
     vouchers: [
-      { code: "HOMECARE10", title: "Giảm 30.000 đ mọi dịch vụ", description: "Dùng cho mọi lịch hẹn.", discount: 30000, minAmount: 0, domain: "", expiresAt: today(60), active: true },
-      { code: "VESINH50", title: "Giảm 50.000 đ vệ sinh nhà cửa", description: "Cho dịch vụ vệ sinh từ 350.000 đ.", discount: 50000, minAmount: 350000, domain: "Cleaning", expiresAt: today(24), active: true },
-      { code: "SUANHANH", title: "Giảm 40.000 đ sửa chữa", description: "Cho lịch sửa chữa từ 300.000 đ.", discount: 40000, minAmount: 300000, domain: "Repair", expiresAt: today(10), active: true }
+      { code: "HOMECARE10", title: "Giảm 30.000 đ mọi dịch vụ", description: "", discount: 30000, minAmount: 0, domain: "", expiresAt: today(60), active: true },
+      { code: "VESINH50", title: "Giảm 50.000 đ vệ sinh nhà cửa", description: "", discount: 50000, minAmount: 350000, domain: "Cleaning", expiresAt: today(24), active: true },
+      { code: "SUANHANH", title: "Giảm 40.000 đ sửa chữa", description: "", discount: 40000, minAmount: 300000, domain: "Repair", expiresAt: today(10), active: true }
     ],
     messages: [
       message("MS-001", "BK-24061", "TECH-088", "customer", "Anh gọi trước khi đến giúp em nhé, chuông cửa đang hỏng.", 95),

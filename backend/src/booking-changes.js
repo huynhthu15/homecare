@@ -72,6 +72,9 @@ export function moveBooking(db, booking, body) {
   }
   const sameTechnician = job?.technicianId === technician.id && isActiveStatus(job.status);
 
+  // Urgency was for the time first promised.
+  const newTime = Date.parse(slot.scheduledAt) !== Date.parse(booking.scheduledAt);
+  if (newTime) delete booking.priority;
   Object.assign(booking, slot, { technician: technician.name, technicianId: technician.id, movedAt: at });
   if (job && !sameTechnician) {
     endJob(job, at);
@@ -84,6 +87,7 @@ export function moveBooking(db, booking, body) {
   } else if (goesAhead) {
     createJob(db, booking);
   }
+  if (sameTechnician && newTime) job.priority = "Tiêu chuẩn";
   booking.status = !goesAhead ? WAITING_PAYMENT : booking.paymentId && !booking.cashDue ? "Đã thanh toán" : WAITING_TECHNICIAN;
 
   if (linked?.status === "pending") Object.assign(linked, { status: "scheduled", bookingId: booking.id, updatedAt: at });
@@ -94,7 +98,7 @@ export function moveBooking(db, booking, body) {
 export function requestWarranty(db, booking, body) {
   if (!booking.warrantyUntil) refuse(409, "Lịch hẹn này không có bảo hành.");
   if (Date.parse(booking.warrantyUntil) < Date.now()) refuse(409, "Thời hạn bảo hành đã hết.");
-  if (db.bookings.some((item) => item.parentId === booking.id && isActiveStatus(item.status))) refuse(409, "Bạn đã có một lịch bảo hành đang chờ xử lý.");
+  if (db.bookings.some((item) => item.parentId === booking.id && (isActiveStatus(item.status) || item.status === "Từ chối"))) refuse(409, "Bạn đã có một lịch bảo hành đang chờ xử lý.");
   const note = String(body.note || "").trim();
   if (!note) refuse(400, "Hãy mô tả vấn đề để kỹ thuật viên chuẩn bị.");
 
