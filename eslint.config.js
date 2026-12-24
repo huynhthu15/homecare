@@ -7,5 +7,5 @@ export default ts.config(
   { ignores: ['dist', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   { files: ['**/*.{ts,tsx}'], extends: [ts.configs.recommended, hooks.configs['recommended-latest']] },
-  { files: ['backend/**/*.js', '*.js'], languageOptions: { globals: globals.node } },
+  { files: ['backend/**/*.js', '*.js'], languageOptions: { globals: globals.node }, rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true }] } },
 )
