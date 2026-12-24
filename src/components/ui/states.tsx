@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import { CloudOff, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { errorMessage } from '@/lib/api'
+import { useNow } from '@/lib/use-now'
 import { Button } from './button'
 
 export const Skeleton = ({ className }: { className?: string }) => (
@@ -61,6 +62,7 @@ interface LoadedProps<T extends unknown[]> {
 
 /** Renders children once every query has data. Data already shown stays visible if a refresh fails. */
 export function Loaded<T extends unknown[]>({ queries, skeleton = <PageSkeleton />, children }: LoadedProps<T>) {
+  useNow()
   const list = queries as readonly UseQueryResult<unknown>[]
   const failed = list.filter((query) => query.isError && query.data === undefined)
   if (failed.length > 0) {

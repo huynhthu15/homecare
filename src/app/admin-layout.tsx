@@ -5,6 +5,7 @@ import { iconButtonClass } from '@/components/ui/button'
 import { signOut } from '@/lib/session'
 import { SidebarLink } from './nav-links'
 import { adminNav } from './navigation'
+import { RouteFeedback } from './route-feedback'
 import { SkipLink } from './skip-link'
 import { ThemeToggle } from './theme-toggle'
 
@@ -31,10 +32,11 @@ export function AdminLayout() {
             {adminNav.map((item) => <SidebarLink key={item.to} {...item} />)}
           </nav>
         </header>
-        {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
+        {/* Focused by the skip link and after a page change. unslop-anything-ignore focus-removed */}
         <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-12 pt-6 outline-none sm:px-6"><Outlet /></main>
       </div>
       <ScrollRestoration />
+      <RouteFeedback />
     </div>
   )
 }

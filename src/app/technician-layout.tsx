@@ -6,6 +6,7 @@ import { LocationSharingProvider } from '@/features/technician/location-sharing'
 import { signOut } from '@/lib/session'
 import { TabLink } from './nav-links'
 import { technicianNav } from './navigation'
+import { RouteFeedback } from './route-feedback'
 import { SkipLink } from './skip-link'
 import { ThemeToggle } from './theme-toggle'
 
@@ -24,12 +25,13 @@ export function TechnicianLayout() {
           <button type="button" className={iconButtonClass} aria-label="Đăng xuất" title="Đăng xuất" onClick={() => signOut()}><LogOut size={20} /></button>
         </div>
       </header>
-      {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
+      {/* Focused by the skip link and after a page change. unslop-anything-ignore focus-removed */}
       <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 pb-28 pt-6 outline-none md:pb-12"><Outlet /></main>
       <nav aria-label="Điều hướng nhanh" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="grid h-16 grid-cols-5">{technicianNav.map((item) => <TabLink key={item.to} {...item} />)}</div>
       </nav>
       <ScrollRestoration />
+      <RouteFeedback />
     </LocationSharingProvider>
   )
 }

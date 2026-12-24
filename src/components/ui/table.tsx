@@ -5,6 +5,8 @@ export interface TableColumn<T> {
   title: string
   cell: (row: T) => ReactNode
   right?: boolean
+  /** Width class, to line up several tables on one page. */
+  width?: string
 }
 
 interface Props<T> {
@@ -22,7 +24,7 @@ export function Table<T>({ label, columns, rows, rowKey }: Props<T>) {
         <thead>
           <tr className="border-b border-line text-muted">
             {columns.map((item) => (
-              <th key={item.key} scope="col" className={`whitespace-nowrap px-3 py-2 font-semibold first:pl-0 last:pr-0 ${item.right ? 'text-right' : ''}`}>{item.title}</th>
+              <th key={item.key} scope="col" className={`whitespace-nowrap px-3 py-2 font-semibold first:pl-0 last:pr-0 ${item.right ? 'text-right' : ''} ${item.width ?? ''}`}>{item.title}</th>
             ))}
           </tr>
         </thead>

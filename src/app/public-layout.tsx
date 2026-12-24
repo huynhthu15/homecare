@@ -5,6 +5,7 @@ import { buttonClass } from '@/components/ui/button'
 import { useSession } from '@/lib/session'
 import { homeOf } from './areas'
 import { publicNav } from './navigation'
+import { RouteFeedback } from './route-feedback'
 import { SkipLink } from './skip-link'
 import { ThemeToggle } from './theme-toggle'
 
@@ -15,7 +16,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function PublicLayout({ children }: { children: ReactNode }) {
   const session = useSession()
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:px-6">
@@ -32,8 +33,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           {publicNav.map(({ to, label }) => <NavLink key={to} to={to} className={linkClass}>{label}</NavLink>)}
         </nav>
       </header>
-      {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
-      <main id="main" tabIndex={-1} className="mx-auto min-h-[70dvh] max-w-6xl px-4 pb-16 pt-8 outline-none sm:px-6">{children}</main>
+      {/* Focused by the skip link and after a page change. unslop-anything-ignore focus-removed */}
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-8 outline-none sm:px-6">{children}</main>
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>HomeCare, dịch vụ chăm sóc nhà cửa tại TP.HCM. Dữ liệu trên trang là dữ liệu mẫu.</p>
@@ -44,6 +45,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
       </footer>
       <ScrollRestoration />
-    </>
+      <RouteFeedback />
+    </div>
   )
 }

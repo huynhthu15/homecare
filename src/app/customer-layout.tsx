@@ -10,6 +10,7 @@ import { CommandMenu } from './command-menu'
 import { SidebarLink, TabLink } from './nav-links'
 import { bookingsItem, customerNav, devicesItem, homeItem } from './navigation'
 import { NotificationCenter } from './notification-center'
+import { RouteFeedback } from './route-feedback'
 import { SkipLink } from './skip-link'
 import { ThemeToggle } from './theme-toggle'
 
@@ -55,7 +56,7 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Only the skip link focuses this. unslop-anything-ignore focus-removed */}
+        {/* Focused by the skip link and after a page change. unslop-anything-ignore focus-removed */}
         <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:pb-12">
           {children}
         </main>
@@ -76,6 +77,7 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
 
       <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} />
       <ScrollRestoration />
+      <RouteFeedback />
     </div>
   )
 }
