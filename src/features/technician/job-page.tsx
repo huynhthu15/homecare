@@ -1,19 +1,21 @@
-import { ArrowLeft, MapPinned, Navigation, Phone } from 'lucide-react'
+import { ArrowLeft, MapPinned, MessageCircle, Navigation, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { StatusBadge } from '@/components/ui/badge'
+import { Stars } from '@/components/ui/rating'
 import { Button, buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Dialog } from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { errorMessage } from '@/lib/api'
 import { statusInfo } from '@/lib/booking-status'
 import { formatClock, formatCurrency } from '@/lib/format'
 import { formatAppointment } from '@/lib/schedule'
-import type { TechnicianJob } from '@/lib/types'
+import type { TechnicianJob } from '@/lib/visit-types'
 import { JobChecklist } from './job-checklist'
+import { PriorityBadge } from './priority-badge'
 import { nextStep } from './job-groups'
 import { useLocationSharing } from './location-sharing'
 import { ReportForm } from './report-form'
@@ -36,20 +38,37 @@ export default function JobPage() {
 
 function JobDetail({ job }: { job: TechnicianJob }) {
   const { step } = statusInfo(job.status)
+  const details = [
+    ['Thiết bị', job.deviceName],
+    ['Dịch vụ thêm', job.extras?.join(', ')],
+    ['Giá trị công việc', job.warranty ? 'Bảo hành, không thu tiền' : formatCurrency(job.fee)],
+  ].filter(([, value]) => value)
+
   return (
     <>
-      <PageHeader title={job.service} description={`${formatAppointment(job)}. Mã ${job.bookingId || job.id}`} action={<StatusBadge status={job.status} />} />
+      <PageHeader title={job.service} description={`${formatAppointment(job)}. Mã ${job.bookingId || job.id}`} action={<div className="flex flex-wrap gap-2"><PriorityBadge job={job} /><StatusBadge status={job.status} /></div>} />
       <div className="space-y-4">
         <Card title={job.customer} description={job.address}>
-          {job.note && <p className="mb-4 rounded-control bg-subtle p-3 text-sm">{job.note}</p>}
+          {job.note && <p className="mb-4 rounded-control bg-subtle p-3 text-sm [overflow-wrap:anywhere]">{job.note}</p>}
           <div className="grid grid-cols-2 gap-2">
             {job.phone && <a href={`tel:${job.phone.replace(/\s/g, '')}`} className={buttonClass('secondary')}><Phone size={18} aria-hidden />Gọi khách</a>}
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(job.address)}`} target="_blank" rel="noreferrer" className={buttonClass('secondary')}>
               <Navigation size={18} aria-hidden />Chỉ đường
             </a>
+            {job.bookingId && step !== -1 && (
+              <Link to={`/tech/messages/${encodeURIComponent(job.bookingId)}`} className={buttonClass('secondary', 'col-span-2')}><MessageCircle size={18} aria-hidden />Nhắn tin cho khách</Link>
+            )}
           </div>
-          <p className="mt-4 flex justify-between text-sm"><span className="text-muted">Giá trị công việc</span><span className="font-semibold">{formatCurrency(job.fee)}</span></p>
+          <dl className="mt-4 space-y-2 text-sm">
+            {details.map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt className="shrink-0 text-muted">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>)}
+          </dl>
         </Card>
+        {job.review && (
+          <Card title="Khách đánh giá">
+            <Stars value={job.review.rating} />
+            {job.review.comment && <p className="mt-2 [overflow-wrap:anywhere]">{job.review.comment}</p>}
+          </Card>
+        )}
         {job.cashDue && (
           <p className="rounded-card bg-warning-soft p-4 font-semibold text-warning">Thu {formatCurrency(job.cashDue)} tiền mặt của khách trước khi gửi báo cáo.</p>
         )}
@@ -86,12 +105,15 @@ function StepActions({ job }: { job: TechnicianJob }) {
         </Button>
         {job.status === 'Chờ nhận' && <Button variant="danger" className="h-14" onClick={() => setDeclining(true)}>Từ chối</Button>}
       </div>
-      <Dialog open={declining} onOpenChange={setDeclining} title="Từ chối công việc này?" description="Khách hàng sẽ được báo để chọn kỹ thuật viên khác.">
-        <div className="grid grid-cols-2 gap-2 p-4">
-          <Button variant="secondary" onClick={() => setDeclining(false)}>Giữ lại</Button>
-          <Button variant="danger" loading={setStatus.isPending} onClick={() => change('Từ chối', () => navigate('/tech'))}>Từ chối</Button>
-        </div>
-      </Dialog>
+      <ConfirmDialog
+        open={declining}
+        onOpenChange={setDeclining}
+        title="Từ chối công việc này?"
+        description="Khách hàng sẽ được báo để chọn kỹ thuật viên khác."
+        confirm="Từ chối"
+        loading={setStatus.isPending}
+        onConfirm={() => change('Từ chối', () => navigate('/tech'))}
+      />
     </Card>
   )
 }

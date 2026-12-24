@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { TechnicianJob } from '@/lib/types'
+import type { TechnicianJob } from '@/lib/visit-types'
 import { groupJobs, nextStep } from './job-groups'
 
 const now = new Date('2026-12-22T03:00:00Z')

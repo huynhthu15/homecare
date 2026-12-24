@@ -1,6 +1,6 @@
 import { isFinished, statusInfo } from '@/lib/booking-status'
 import { dateKey } from '@/lib/schedule'
-import type { TechnicianJob } from '@/lib/types'
+import type { TechnicianJob } from '@/lib/visit-types'
 
 export interface JobGroups {
   overdue: TechnicianJob[]

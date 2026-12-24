@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { useStoredList } from '@/lib/stored-value'
-import type { TechnicianJob } from '@/lib/types'
+import type { TechnicianJob } from '@/lib/visit-types'
 
 export function JobChecklist({ job }: { job: TechnicianJob }) {
   const [done, setDone] = useStoredList(`homecare_checklist_${job.id}`)
