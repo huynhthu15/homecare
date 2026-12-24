@@ -31,7 +31,7 @@ export default function AdminVouchersPage() {
           {(vouchers) => vouchers.length === 0 ? <EmptyState icon={BadgePercent} title="Chưa có mã nào" /> : <Vouchers vouchers={vouchers} onEdit={setEditing} />}
         </Loaded>
       </Card>
-      <Dialog open={Boolean(editing)} onOpenChange={close} title={editing?.code ? `Sửa mã ${editing.code}` : 'Tạo mã ưu đãi'}>
+      <Dialog open={Boolean(editing)} onOpenChange={close} keepOpen title={editing?.code ? `Sửa mã ${editing.code}` : 'Tạo mã ưu đãi'}>
         {editing && <VoucherForm voucher={editing} onDone={close} />}
       </Dialog>
     </>

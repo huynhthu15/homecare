@@ -39,7 +39,7 @@ export function ServiceForm({ service, onDone }: { service: Partial<Service>; on
       <Field label="Tên dịch vụ">{(control) => <input {...control} value={form.title} onChange={set('title')} maxLength={60} required />}</Field>
       <Field label="Mô tả ngắn">{(control) => <input {...control} value={form.description} onChange={set('description')} maxLength={120} required />}</Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Giá (đồng)">{(control) => <input {...control} type="number" inputMode="numeric" min={10000} max={100000000} step={1000} value={form.price} onChange={set('price')} required />}</Field>
+        <Field label="Giá (đồng)">{(control) => <input {...control} type="number" inputMode="numeric" min={10000} max={100000000} step={100} value={form.price} onChange={set('price')} required />}</Field>
         <Field label="Thời lượng (phút)">{(control) => <input {...control} type="number" inputMode="numeric" min={15} max={480} step={5} value={form.minutes} onChange={set('minutes')} required />}</Field>
       </div>
       <Button type="submit" loading={save.isPending} className="w-full">Lưu dịch vụ</Button>

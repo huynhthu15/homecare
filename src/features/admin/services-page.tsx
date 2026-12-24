@@ -30,7 +30,7 @@ export default function AdminServicesPage() {
           </div>
         )}
       </Loaded>
-      <Dialog open={Boolean(editing)} onOpenChange={close} title={editing?.id ? 'Sửa dịch vụ' : 'Thêm dịch vụ'}>
+      <Dialog open={Boolean(editing)} onOpenChange={close} keepOpen title={editing?.id ? 'Sửa dịch vụ' : 'Thêm dịch vụ'}>
         {editing && <ServiceForm service={editing} onDone={close} />}
       </Dialog>
     </>
@@ -52,12 +52,12 @@ function Group({ title, services, onEdit }: { title: string; services: Service[]
         rows={services}
         rowKey={(item) => item.id}
         columns={[
-          { key: 'title', title: 'Dịch vụ', cell: (item) => <><span className="font-semibold">{item.title}</span>{item.active === false && <span className="mt-1 block"><Badge>Tạm ngừng</Badge></span>}</> },
-          { key: 'duration', title: 'Thời lượng', cell: (item) => item.duration },
-          { key: 'rating', title: 'Đánh giá', cell: (item) => <RatingValue value={item.rating} count={item.ratingCount} /> },
-          { key: 'price', title: 'Giá', right: true, cell: (item) => formatCurrency(item.price) },
+          { key: 'title', title: 'Dịch vụ', width: 'lg:w-[32%]', cell: (item) => <><span className="font-semibold">{item.title}</span>{item.active === false && <span className="mt-1 block"><Badge>Tạm ngừng</Badge></span>}</> },
+          { key: 'duration', title: 'Thời lượng', width: 'lg:w-[16%]', cell: (item) => item.duration },
+          { key: 'rating', title: 'Đánh giá', width: 'lg:w-[18%]', cell: (item) => <RatingValue value={item.rating} count={item.ratingCount} /> },
+          { key: 'price', title: 'Giá', width: 'lg:w-[14%]', right: true, cell: (item) => formatCurrency(item.price) },
           {
-            key: 'actions', title: 'Thao tác', right: true, cell: (item) => (
+            key: 'actions', title: 'Thao tác', width: 'lg:w-[20%]', right: true, cell: (item) => (
               <span className="inline-flex">
                 <Button variant="ghost" onClick={() => onEdit(item)} aria-label={`Sửa ${item.title}`}>Sửa</Button>
                 <Button variant="ghost" disabled={save.isPending} onClick={() => toggle(item)} aria-label={`${item.active === false ? 'Mở lại' : 'Tạm ngừng'} ${item.title}`}>{item.active === false ? 'Mở lại' : 'Tạm ngừng'}</Button>
