@@ -23,7 +23,7 @@ export default function DevicesPage() {
       <Loaded queries={[useDevices(), useReminders()]}>
         {(devices, reminders) => <DeviceList devices={devices} reminders={reminders} />}
       </Loaded>
-      <Dialog open={adding} onOpenChange={setAdding} title="Thêm thiết bị">
+      <Dialog open={adding} onOpenChange={setAdding} keepOpen title="Thêm thiết bị">
         <DeviceForm onDone={() => setAdding(false)} />
       </Dialog>
     </>

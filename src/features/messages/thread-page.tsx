@@ -59,7 +59,7 @@ function Conversation({ thread, mine }: { thread: Thread; mine: 'customer' | 'te
 
   return (
     <section aria-label={`Trò chuyện với ${thread.with}`} className={`${cardClass} max-w-3xl overflow-hidden`}>
-      <ol ref={list} aria-live="polite" tabIndex={0} className="flex h-[45dvh] min-h-64 flex-col gap-3 overflow-y-auto p-4 focus-visible:-outline-offset-2">
+      <ol ref={list} aria-live="polite" tabIndex={0} className="flex h-[calc(100dvh-33rem)] min-h-40 flex-col lg:h-[45dvh] lg:min-h-64 gap-3 overflow-y-auto p-4 focus-visible:-outline-offset-2">
         {count === 0 && <li className="m-auto max-w-xs text-center text-sm text-muted">Nhắn trước những điều {thread.with} cần biết, như cách vào nhà hoặc đồ cần mang.</li>}
         {thread.messages.map((item) => {
           const own = item.from === mine
@@ -121,7 +121,7 @@ function Composer({ bookingId, suggestions }: { bookingId: string; suggestions: 
               event.preventDefault()
               submit(text)
             }}
-            className="control h-12 resize-none py-3"
+            className="control block h-12 resize-none py-3"
             placeholder="Nhập tin nhắn"
           />
         </label>

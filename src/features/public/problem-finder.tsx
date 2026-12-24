@@ -31,7 +31,7 @@ export function ProblemFinder() {
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
           <input type="search" className="control pl-10" placeholder="Nhà bạn đang cần gì?" value={text} onChange={(event) => setText(event.target.value)} />
         </label>
-        <Button type="submit" variant="cta" className="h-12">Tìm</Button>
+        <Button type="submit" className="h-12">Tìm</Button>
       </form>
       <ul className="mt-4 flex max-w-xl flex-wrap gap-2">
         {problems.map((item) => (

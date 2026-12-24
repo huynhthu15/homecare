@@ -47,7 +47,7 @@ function Offer({ voucher }: { voucher: Voucher }) {
       <ul className="mt-3 list-inside list-disc space-y-1 text-sm">{terms.map((item) => <li key={item}>{item}</li>)}</ul>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Link to={`/book?voucher=${encodeURIComponent(voucher.code)}`} aria-label={`Đặt lịch với mã ${voucher.code}`} className={buttonClass('primary')}>Đặt lịch với mã này</Link>
-        <Button variant="ghost" onClick={() => void copy(voucher.code)} aria-label={`Chép mã ${voucher.code}`}><Copy size={16} aria-hidden />{voucher.code}</Button>
+        <Button variant="secondary" className="border-dashed font-mono tracking-wide" onClick={() => void copy(voucher.code)} aria-label={`Chép mã ${voucher.code}`}><Copy size={16} aria-hidden />{voucher.code}</Button>
       </div>
     </Card>
   )

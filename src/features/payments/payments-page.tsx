@@ -62,9 +62,11 @@ function History({ payments }: { payments: Payment[] }) {
               <p className="font-semibold">{item.service}</p>
               <p className="text-sm text-muted">{formatDateTime(item.createdAt)}, {item.gateway || item.method}</p>
               {item.status !== 'Thành công' && <p className="text-sm font-medium">{item.status}</p>}
-              <p className="mt-1 font-semibold tabular-nums">{formatCurrency(item.amount)}</p>
             </div>
-            <Button variant="ghost" onClick={() => setSelected(item)} aria-label={`Biên nhận ${item.service} ${item.id}`}>Biên nhận</Button>
+            <div className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-2">
+            <span className="font-semibold tabular-nums">{formatCurrency(item.amount)}</span>
+            <Button variant="ghost" className="-mr-4 sm:mr-0" onClick={() => setSelected(item)} aria-label={`Biên nhận ${item.service} ${item.id}`}>Biên nhận</Button>
+            </div>
           </li>
         ))}
       </ul>

@@ -19,12 +19,14 @@ const asked = [helpTopics[1]!.questions[0]!, helpTopics[2]!.questions[1]!, helpT
 
 export default function LandingPage() {
   return (
+    <>
+    <PageHeader title="HomeCare" hidden />
     <div className="space-y-16">
-      <PageHeader title="HomeCare" hidden />
       <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
           <h2 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Nhà có việc cần người làm? Đặt một lần là xong.</h2>
           <p className="mt-4 max-w-xl text-lg text-muted">Vệ sinh, sửa chữa và bảo trì thiết bị tại TP.HCM. Biết giá trước khi đặt, thấy kỹ thuật viên đang ở đâu.</p>
+          <Link to="/book" className={buttonClass('cta', 'mt-6 h-12 px-6 !text-base')}><CalendarPlus size={18} aria-hidden />Đặt lịch</Link>
           <ProblemFinder />
         </div>
         {isDemo ? <DemoEntry /> : <VisitStory />}
@@ -66,15 +68,16 @@ export default function LandingPage() {
 
       <section className="flex flex-col items-start gap-4 border-t border-line pt-10 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-2xl font-bold tracking-tight">Chọn giờ, chọn người, xem giá rồi hãy quyết định.</h2>
-        <Link to="/book" className={buttonClass('cta', 'h-12 px-6 text-base')}><CalendarPlus size={18} aria-hidden />Đặt lịch</Link>
+        <Link to="/book" className={buttonClass('cta', 'h-12 px-6 !text-base')}><CalendarPlus size={18} aria-hidden />Đặt lịch</Link>
       </section>
     </div>
+    </>
   )
 }
 
 function SectionTitle({ id, title, link }: { id: string; title: string; link?: { to: string; label: string } }) {
   return (
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+    <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
       <h2 id={id} className="text-2xl font-bold tracking-tight">{title}</h2>
       {link && <Link to={link.to} className={buttonClass('ghost', '-mr-4')}>{link.label}<ArrowRight size={16} aria-hidden /></Link>}
     </div>

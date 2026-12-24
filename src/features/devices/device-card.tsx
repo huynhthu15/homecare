@@ -9,7 +9,7 @@ import type { Device, Reminder } from '@/lib/types'
 /** Faulty devices need a repair, the others regular care. */
 export function DeviceBookingLink({ device, className }: { device: Device; className?: string }) {
   const faulty = healthTone(device.health) === 'danger'
-  const label = faulty ? 'Sửa chữa' : 'Bảo trì'
+  const label = faulty ? 'Đặt sửa chữa' : 'Đặt bảo trì'
   const Icon = faulty ? Wrench : CalendarPlus
   return (
     <Link to={`/book?device=${encodeURIComponent(device.id)}`} aria-label={`${label} ${device.name}`} className={buttonClass(faulty ? 'cta' : 'primary', className)}>

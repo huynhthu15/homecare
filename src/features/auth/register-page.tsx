@@ -44,7 +44,7 @@ export default function RegisterPage() {
         {create.isError && (
           <p role="alert" className="rounded-control bg-danger-soft p-3 text-sm font-medium text-danger">{errorMessage(create.error)}</p>
         )}
-        <Button type="submit" loading={create.isPending} className="h-12 w-full text-base">Tạo tài khoản</Button>
+        <Button type="submit" loading={create.isPending} className="h-12 w-full !text-base">Tạo tài khoản</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         Đã có tài khoản?{' '}

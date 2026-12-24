@@ -37,7 +37,7 @@ export function DeviceDetails({ device, reminders, onRemoved }: { device: Device
         </dl>
       )}
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden />Sửa</Button>
+        <Button variant="secondary" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden />Đổi thông tin</Button>
         <DeviceBookingLink device={device} />
       </div>
       <section>

@@ -73,7 +73,7 @@ function Checkout({ booking, gateways, saved, protectionRate }: { booking: Booki
   }
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid items-start gap-4 pb-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:pb-0">
       <Card>
         <ChoiceGroup legend="Phương thức" className="grid gap-3">
           {gateways.map((item) => (
@@ -94,9 +94,15 @@ function Checkout({ booking, gateways, saved, protectionRate }: { booking: Booki
           <FlaskConical size={18} className="mt-0.5 shrink-0" aria-hidden />
           Đây là thanh toán mô phỏng. Không có khoản tiền thật nào bị trừ.
         </p>
-        <Button variant="cta" className="mt-4 h-12 w-full text-base" loading={pay.isPending} disabled={!gateway} onClick={submit}>
-          {gateway?.cash ? (isFinished(booking.status) ? 'Xác nhận đã trả tiền mặt' : 'Xác nhận trả tiền mặt') : `Thanh toán ${formatCurrency(quote.total)}`}
-        </Button>
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-line bg-surface p-3 lg:static lg:mt-4 lg:border-0 lg:p-0">
+          <p className="mr-auto text-sm lg:hidden">
+            <span className="block text-muted">Tổng cộng</span>
+            <span className="text-base font-bold tabular-nums">{formatCurrency(quote.total)}</span>
+          </p>
+          <Button variant="cta" className="h-12 !text-base lg:w-full" loading={pay.isPending} disabled={!gateway} onClick={submit}>
+            {gateway?.cash ? (isFinished(booking.status) ? 'Xác nhận đã trả tiền mặt' : 'Xác nhận trả tiền mặt') : <>Thanh toán<span className="hidden lg:inline"> {formatCurrency(quote.total)}</span></>}
+          </Button>
+        </div>
       </Card>
     </div>
   )

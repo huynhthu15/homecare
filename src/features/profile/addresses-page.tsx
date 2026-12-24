@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonClass } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { PageHeader } from '@/components/ui/page-header'
@@ -26,7 +27,7 @@ export default function AddressesPage() {
           ? <Card><EmptyState icon={MapPinHouse} title="Chưa có địa chỉ nào" /></Card>
           : <ul className="grid gap-4 sm:grid-cols-2">{addresses.map((item) => <li key={item.id}><AddressCard item={item} onEdit={() => setEditing(item)} /></li>)}</ul>}
       </Loaded>
-      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} title={editing?.id ? 'Sửa địa chỉ' : 'Thêm địa chỉ'}>
+      <Dialog open={Boolean(editing)} onOpenChange={() => setEditing(null)} keepOpen title={editing?.id ? 'Sửa địa chỉ' : 'Thêm địa chỉ'}>
         {editing && <AddressForm address={editing} onDone={() => setEditing(null)} />}
       </Dialog>
     </>
@@ -36,6 +37,7 @@ export default function AddressesPage() {
 function AddressCard({ item, onEdit }: { item: Address; onEdit: () => void }) {
   const save = useSaveAddress()
   const remove = useRemoveAddress()
+  const [asking, setAsking] = useState(false)
   const onError = (error: unknown) => toast.error(errorMessage(error))
   return (
     <Card className="flex h-full flex-col">
@@ -49,8 +51,17 @@ function AddressCard({ item, onEdit }: { item: Address; onEdit: () => void }) {
         {!item.isDefault && (
           <Button variant="ghost" loading={save.isPending} aria-label={`Đặt ${item.label} làm mặc định`} onClick={() => save.mutate({ id: item.id, isDefault: true }, { onError })}>Đặt làm mặc định</Button>
         )}
-        <Button variant="ghost" loading={remove.isPending} aria-label={`Xóa ${item.label}`} onClick={() => remove.mutate(item.id, { onSuccess: () => toast.success(`Đã xóa ${item.label}`), onError })}>Xóa</Button>
+        <Button variant="ghost" className="!text-danger" aria-label={`Xóa ${item.label}`} onClick={() => setAsking(true)}>Xóa</Button>
       </div>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={`Xóa ${item.label}?`}
+        description={item.address}
+        confirm="Xóa"
+        loading={remove.isPending}
+        onConfirm={() => remove.mutate(item.id, { onSuccess: () => toast.success(`Đã xóa ${item.label}`), onError })}
+      />
     </Card>
   )
 }

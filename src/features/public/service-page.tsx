@@ -57,7 +57,7 @@ function Detail({ service, options, repair }: { service: Service; options: Booki
         <div className="order-1 lg:sticky lg:top-20 lg:order-2">
           <Card title="Giá một lần đặt cơ bản" description={`${domainLabel(service.domain)}, khoảng ${service.duration}`}>
             <PriceLines quote={quote} />
-            <Link to={`/book?service=${encodeURIComponent(service.id)}`} className={buttonClass('cta', 'mt-4 h-12 w-full text-base')}><CalendarPlus size={18} aria-hidden />Đặt lịch</Link>
+            <Link to={`/book?service=${encodeURIComponent(service.id)}`} className={buttonClass('cta', 'mt-4 h-12 w-full !text-base')}><CalendarPlus size={18} aria-hidden />Đặt lịch</Link>
             <p className="mt-3 text-sm text-muted">{paymentFeeNote(options.paymentProtectionRate)}</p>
             {service.domain === 'Repair' && <p className="mt-2 text-sm text-muted">Bảo hành {repair.warrantyDurationDays} ngày cho lỗi đã sửa.</p>}
           </Card>
