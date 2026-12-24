@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { PasswordField } from '@/features/auth/password-field'
+import { keepsPassword } from '@/demo/demo-mode'
 import { errorMessage } from '@/lib/api'
 import { useChangePassword } from '@/lib/home-queries'
+import { useSession } from '@/lib/session'
 
 const MIN_PASSWORD = 6
 
@@ -11,9 +13,12 @@ export function PasswordForm() {
   const change = useChangePassword()
   const [form, setForm] = useState({ current: '', next: '' })
   const [attempted, setAttempted] = useState(false)
+  const fixed = keepsPassword(useSession())
   const problem = form.next.length < MIN_PASSWORD
     ? `Mật khẩu cần ít nhất ${MIN_PASSWORD} ký tự.`
     : form.next === form.current ? 'Mật khẩu mới phải khác mật khẩu hiện tại.' : undefined
+
+  if (fixed) return <p className="text-sm text-muted">Tài khoản mẫu của bản demo giữ nguyên mật khẩu. Đăng ký một tài khoản mới để thử đổi.</p>
 
   return (
     <form

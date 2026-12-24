@@ -1,7 +1,7 @@
+import { dateKey } from '@/lib/schedule'
 import type { Database } from '../../backend/src/api'
 import { createSampleData } from '../../backend/src/sample-data'
 
-const FRESH_FOR_MS = 24 * 3_600_000
 const STORE = 'demo'
 
 interface Saved {
@@ -38,7 +38,7 @@ let createdAt = 0
 /** Sample dates are relative to today, so data from an earlier day is replaced. */
 export async function readDb(): Promise<Database> {
   const saved = (await settled((await objects('readonly')).get(STORE))) as Saved | undefined
-  if (saved && Date.now() - saved.createdAt < FRESH_FOR_MS) {
+  if (saved && dateKey(new Date(saved.createdAt)) === dateKey()) {
     createdAt = saved.createdAt
     return saved.data
   }
@@ -52,4 +52,8 @@ export const writeDb = (data: Database) => save({ createdAt, data })
 
 export async function resetDemo() {
   await settled((await objects('readwrite')).clear())
+  // Ticked checklists, read notifications and booking drafts belong to the data that just went away.
+  for (const storage of [localStorage, sessionStorage]) {
+    for (const key of Object.keys(storage)) if (/^homecare_(checklist|read|muted|draft)_/.test(key)) storage.removeItem(key)
+  }
 }
