@@ -8,13 +8,14 @@ const fakeToken = (payload) => Buffer.from(JSON.stringify(payload)).toString("ba
 test("customer data needs a valid customer session", async () => {
   const technician = await technicianLogin();
   const unknown = fakeToken({ userId: "gone", email: "gone@example.com" });
-  for (const path of ["/bookings", "/payments", "/devices", "/reminders", "/dashboard", "/profile", "/payment-methods"]) {
-    for (const token of [undefined, "not-a-token", unknown, technician]) {
+  for (const path of ["/bookings", "/payments", "/devices", "/reminders", "/alerts", "/addresses", "/profile", "/payment-methods"]) {
+    for (const token of [undefined, "not-a-token", unknown]) {
       assert.equal((await call(path, { token })).status, 401, path);
     }
+    assert.equal((await call(path, { token: technician })).status, 403, path);
   }
   assert.equal((await post("/bookings", undefined, {})).status, 401);
-  assert.equal((await call("/technician/jobs", { token: await login("linh.tran@example.com") })).status, 401);
+  assert.equal((await call("/technician/jobs", { token: await login("linh.tran@example.com") })).status, 403);
 });
 
 test("the catalogue is public", async () => {
@@ -59,11 +60,26 @@ test("the address is saved and the phone number can be cleared", async () => {
   assert.deepEqual([profile.phone, profile.address, profile.name], ["", "1 Lê Lợi", "Hồ Sơ"]);
 });
 
-test("payment methods are kept per customer", async () => {
+test("saved payment accounts belong to one customer and start empty", async () => {
   const [first, second] = [await register("Một"), await register("Hai")];
-  await put("/payment-methods/card", first, { accountValue: "**** 1111" });
-  const card = async (token) => (await call("/payment-methods", { token })).data.find((item) => item.id === "card");
-  assert.equal((await card(first)).detail, "Visa - **** 1111");
-  assert.notEqual((await card(second)).accountValue, "**** 1111");
-  assert.equal((await put("/payment-methods/none", first, {})).status, 404);
+  assert.deepEqual((await call("/payment-methods", { token: first })).data, []);
+  await put("/payment-methods/napas", first, { accountValue: "**** 1111" });
+  assert.deepEqual((await call("/payment-methods", { token: first })).data.map((item) => [item.id, item.accountValue]), [["napas", "**** 1111"]]);
+  assert.deepEqual((await call("/payment-methods", { token: second })).data, []);
+  await put("/payment-methods/napas", first, { accountValue: "" });
+  assert.deepEqual((await call("/payment-methods", { token: first })).data, []);
+  assert.equal((await put("/payment-methods/cash", first, { accountValue: "x" })).status, 404);
+});
+
+test("a changed name and password are used at the next sign-in", async () => {
+  const email = "doi-ten@example.com";
+  const { token } = (await post("/auth/register", undefined, { name: "Tên Cũ", email, password: "123456" })).data;
+  await put("/profile", token, { name: "Tên Mới" });
+  assert.equal((await post("/auth/login", undefined, { email, password: "123456" })).data.user.name, "Tên Mới");
+
+  assert.equal((await put("/auth/password", token, { current: "sai", next: "matkhaumoi" })).status, 400);
+  assert.equal((await put("/auth/password", token, { current: "123456", next: "123" })).status, 400);
+  assert.equal((await put("/auth/password", token, { current: "123456", next: "matkhaumoi" })).status, 200);
+  assert.equal((await post("/auth/login", undefined, { email, password: "123456" })).status, 401);
+  assert.equal((await post("/auth/login", undefined, { email, password: "matkhaumoi" })).status, 200);
 });

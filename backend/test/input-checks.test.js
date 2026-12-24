@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookingBody, useApiServer } from "./api-server.js";
+import { bookingBody, dayAt, useApiServer } from "./api-server.js";
 
 const { call, post, put, register } = useApiServer(4095);
 
@@ -22,10 +22,13 @@ test("bookings need a service, an address, a future time and a sensible price", 
   const token = await register("Đặt Lịch");
   const send = async (scheduledAt, extra) => (await post("/bookings", token, bookingBody(scheduledAt, extra))).status;
   assert.equal(await send("2020-01-01T02:00:00.000Z"), 400);
-  assert.equal(await send("2030-01-01T02:00:00.000Z", { amount: -1 }), 400);
-  assert.equal(await send("2030-01-01T02:00:00.000Z", { amount: "abc" }), 400);
-  assert.equal(await send("2030-01-01T02:00:00.000Z", { address: " " }), 400);
-  assert.equal(await send("2030-01-01T02:00:00.000Z", { service: "" }), 400);
+  assert.equal(await send(dayAt(30), { amount: -1 }), 400);
+  assert.equal(await send(dayAt(30), { amount: "abc" }), 400);
+  assert.equal(await send(dayAt(30), { address: " " }), 400);
+  assert.equal(await send(dayAt(30), { service: "" }), 400);
+  assert.equal(await send(dayAt(400)), 400);
+  assert.equal(await send("hôm nào đó"), 400);
+  assert.equal(await send(dayAt(30), { technician: "Không Có" }), 400);
   assert.deepEqual((await call("/bookings", { token })).data, []);
 });
 

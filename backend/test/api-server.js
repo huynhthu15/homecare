@@ -34,20 +34,41 @@ export function useApiServer(port) {
   }
 
   const post = (path, token, body) => call(path, { token, method: "POST", body });
+  const remove = (path, token) => call(path, { token, method: "DELETE" });
   const put = (path, token, body) => call(path, { token, method: "PUT", body });
   const login = async (email) => (await post("/auth/login", undefined, { email, password: "123456" })).data.token;
-  const technicianLogin = async () =>
-    (await post("/technician/login", undefined, { code: "TECH-088", password: "123456" })).data.token;
+  const technicianLogin = async (code = "TECH-088") =>
+    (await post("/technician/login", undefined, { code, password: "123456" })).data.token;
   const register = async (name) => {
     const email = `${crypto.randomUUID()}@example.com`;
     return (await post("/auth/register", undefined, { name, email, password: "123456" })).data.token;
   };
 
-  return { call, post, put, login, technicianLogin, register };
+  const pay = (token, booking, gateway = "VNPay", amount = booking.amount) =>
+    post("/payments", token, { bookingId: booking.id, gateway, amount });
+  const tracking = async (token, booking) => (await call(`/bookings/${booking.id}/tracking`, { token })).data;
+  const jobOf = async (technician, booking) =>
+    (await call("/technician/jobs", { token: technician })).data.findLast((job) => job.bookingId === booking.id);
+  const move = (technician, job, status) => put(`/technician/jobs/${job.id}/status`, technician, { status });
+  const report = (technician, job) => post(`/technician/jobs/${job.id}/report`, technician, { beforePhoto: "a", afterPhoto: "b", note: "" });
+  const finish = async (technician, booking) => {
+    const job = await jobOf(technician, booking);
+    for (const status of ["Đã nhận", "Đang di chuyển", "Đang thực hiện"]) await move(technician, job, status);
+    return report(technician, job);
+  };
+
+  return { call, post, put, remove, login, technicianLogin, register, pay, tracking, jobOf, move, report, finish };
 }
+
+/** A Vietnamese clock time some days from today; the sample data keeps technicians free from day 20 on. */
+export const dayAt = (days, clock = "09:00") => {
+  const day = new Date(Date.now() + 7 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+  return new Date(`${day}T${clock}:00+07:00`).toISOString();
+};
 
 export const bookingBody = (scheduledAt, extra = {}) => ({
   service: "Vệ sinh máy lạnh",
+  serviceId: "cleaning-aircon",
   domain: "Cleaning",
   time: "lịch thử",
   scheduledAt,
