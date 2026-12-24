@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { statusInfo } from '@/lib/booking-status'
 import { formatAppointment } from '@/lib/schedule'
+import { useNow } from '@/lib/use-now'
 import type { TechnicianJob } from '@/lib/visit-types'
 import { groupJobs } from './job-groups'
 import { PriorityBadge } from './priority-badge'
@@ -18,6 +19,7 @@ const jobLink = (job: TechnicianJob) => `/tech/jobs/${encodeURIComponent(job.id)
 
 export default function JobsPage() {
   const jobs = useJobs()
+  useNow()
   return (
     <>
       <PageHeader title="Công việc" description={jobs.data && summary(jobs.data)} />
@@ -34,6 +36,8 @@ function summary(jobs: TechnicianJob[]) {
 function JobList({ jobs }: { jobs: TechnicianJob[] }) {
   const { overdue, today, upcoming, finished } = groupJobs(jobs)
   const current = today.find((job) => statusInfo(job.status).step >= 2)
+  const isWaiting = (job: TechnicianJob) => job.status === 'Chờ nhận'
+  const waiting = [...today, ...upcoming].filter(isWaiting)
 
   return (
     <div className="space-y-8">
@@ -47,8 +51,9 @@ function JobList({ jobs }: { jobs: TechnicianJob[] }) {
         />
       )}
       <Group title="Quá hẹn" jobs={overdue} />
-      <Group title={current ? 'Việc khác hôm nay' : 'Hôm nay'} jobs={today.filter((job) => job !== current)} empty={!current} />
-      <Group title="Sắp tới" jobs={upcoming} />
+      <Group title="Chờ bạn nhận" jobs={waiting} />
+      <Group title={current ? 'Việc khác hôm nay' : 'Hôm nay'} jobs={today.filter((job) => job !== current && !isWaiting(job))} empty={today.length === 0} />
+      <Group title="Sắp tới" jobs={upcoming.filter((job) => !isWaiting(job))} />
       <Group title="Đã kết thúc" jobs={finished.slice(0, RECENT)} link={finished.length > RECENT} />
     </div>
   )

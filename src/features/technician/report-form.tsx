@@ -1,5 +1,5 @@
 import { Camera } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -10,12 +10,34 @@ import { compressPhoto } from './compress-photo'
 import { useLocationSharing } from './location-sharing'
 import { useSendReport } from './technician-queries'
 
+function readReport(key: string) {
+  const empty = { beforePhoto: '', afterPhoto: '', note: '' }
+  try {
+    return { ...empty, ...(JSON.parse(sessionStorage.getItem(key) ?? '{}') as Partial<typeof empty>) }
+  } catch {
+    return empty
+  }
+}
+
 export function ReportForm({ job }: { job: TechnicianJob }) {
   const send = useSendReport(job.id)
   const { jobId, stop } = useLocationSharing()
-  const [beforePhoto, setBefore] = useState('')
-  const [afterPhoto, setAfter] = useState('')
-  const [note, setNote] = useState('')
+  const key = `homecare_report_${job.id}`
+  const [saved] = useState(() => readReport(key))
+  const [beforePhoto, setBefore] = useState(saved.beforePhoto)
+  const [afterPhoto, setAfter] = useState(saved.afterPhoto)
+  const [note, setNote] = useState(saved.note)
+  const sent = useRef(false)
+
+  // The photo taken before the work must survive a call, a message or a reload.
+  useEffect(() => {
+    if (sent.current) return
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ beforePhoto, afterPhoto, note }))
+    } catch {
+      // Storage is full: the form still works, it just is not remembered.
+    }
+  }, [key, beforePhoto, afterPhoto, note])
   const ready = Boolean(beforePhoto && afterPhoto)
 
   return (
@@ -26,6 +48,8 @@ export function ReportForm({ job }: { job: TechnicianJob }) {
           event.preventDefault()
           send.mutate({ beforePhoto, afterPhoto, note }, {
             onSuccess: () => {
+              sent.current = true
+              sessionStorage.removeItem(key)
               if (jobId === job.id) stop()
               toast.success('Đã hoàn thành công việc')
             },
@@ -40,7 +64,7 @@ export function ReportForm({ job }: { job: TechnicianJob }) {
         <Field label="Ghi chú cho khách">
           {(control) => <textarea {...control} className="control h-24 resize-y py-3" value={note} onChange={(event) => setNote(event.target.value)} />}
         </Field>
-        <Button type="submit" variant="cta" className="h-14 w-full text-base" disabled={!ready} loading={send.isPending}>Hoàn thành công việc</Button>
+        <Button type="submit" variant="cta" className="h-14 w-full !text-base" disabled={!ready} loading={send.isPending}>Hoàn thành công việc</Button>
         {!ready && <p className="text-center text-sm text-muted">Cần đủ ảnh trước và ảnh sau để hoàn thành.</p>}
       </form>
     </Card>
