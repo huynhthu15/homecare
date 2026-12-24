@@ -42,6 +42,8 @@ test('maintenance repeats, waits and leads to one booking only', async ({ page }
   await expect(page).toHaveURL(/\/bookings\/BK-/)
   await page.goBack()
   await expect(page.getByText('Lịch này đã được đặt')).toBeVisible()
+  await page.getByRole('link', { name: 'Đặt lịch mới' }).click()
+  await expect(page.getByRole('heading', { name: 'Dịch vụ', level: 2 })).toBeVisible()
   const reminder = (await api<{ id: string }[]>('/reminders', token))[0]!
   await page.goto(`/book?reminder=${reminder.id}`)
   await expect(page.getByText('Bảo trì định kỳ đã được đặt lịch')).toBeVisible()

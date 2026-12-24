@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -30,6 +31,8 @@ interface Props {
   reminders: Reminder[]
 }
 
+const technicianName = (draft: Draft, { technicians }: Catalogue) => technicians.find((item) => item.id === draft.technicianId)?.name
+
 export function Wizard({ catalogue, address, devices, reminders }: Props) {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -39,6 +42,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   )
   const [attempted, setAttempted] = useState(false)
   const createBooking = useCreateBooking()
+  const client = useQueryClient()
   const heading = useRef<HTMLHeadingElement>(null)
   const finished = useRef(false)
 
@@ -121,9 +125,13 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
       },
       onError: (error) => {
         toast.error(errorMessage(error))
-        void availability.refetch()
-        // Someone else took the slot: the step where another one is chosen says so.
-        if (error instanceof ApiError && error.status === 409) goTo(2)
+        // The refusal means something shown here is out of date: vouchers, the reminder or free times.
+        for (const path of ['/booking-options', '/reminders']) void client.invalidateQueries({ queryKey: [path] })
+        const taken = technicianName(draft, catalogue)
+        void availability.refetch().then(({ data }) => {
+          if (taken && data?.includes(taken)) goTo(2)
+          else if (error instanceof ApiError && error.status === 409) update({ reminderId: undefined })
+        })
       },
     })
   }

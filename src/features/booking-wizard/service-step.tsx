@@ -27,7 +27,6 @@ export function ServiceStep({ draft, catalogue, errors, onChoose }: StepProps & 
         ))}
       </ChoiceGroup>
       <p className="text-sm text-muted">Giá của một lần đặt cơ bản, chưa gồm phí khi thanh toán.</p>
-      {errors.service && <p role="alert" className="text-sm font-medium text-danger">{errors.service}</p>}
       {domains.map((domain) => {
         const services = matches.filter((item) => item.domain === domain)
         if (services.length === 0) return null
@@ -47,6 +46,7 @@ export function ServiceStep({ draft, catalogue, errors, onChoose }: StepProps & 
           </ChoiceGroup>
         )
       })}
+      {errors.service && <p role="alert" className="text-sm font-medium text-danger">{errors.service}</p>}
       {matches.length === 0 && <EmptyState icon={Search} title="Không có dịch vụ phù hợp" description="Thử từ khóa ngắn hơn, chẳng hạn tên thiết bị." />}
     </div>
   )

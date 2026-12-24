@@ -1,6 +1,6 @@
 import { BellRing, CalendarCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigationType, useSearchParams } from 'react-router-dom'
 import { Button, buttonClass } from '@/components/ui/button'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
@@ -17,6 +17,9 @@ export default function BookingWizardPage() {
   const key = draftKey(useSession()?.id)
   // Decided when the page opens: confirming a booking must not swap the page under the customer.
   const [booked, setBooked] = useState(() => (params.has('step') && !sessionStorage.getItem(key) ? sessionStorage.getItem(bookedKey(key)) : null))
+  // Back and reload keep the message; following a link means a new wish.
+  const arrival = useNavigationType()
+  if (booked && arrival !== 'POP') setBooked(null)
   if (booked) {
     const startOver = () => {
       sessionStorage.removeItem(bookedKey(key))
@@ -29,7 +32,7 @@ export default function BookingWizardPage() {
         <EmptyState
           icon={CalendarCheck}
           title="Lịch này đã được đặt"
-          action={<div className="flex flex-wrap justify-center gap-2"><Link to={`/bookings/${encodeURIComponent(booked)}`} className={buttonClass('primary')}>Xem lịch hẹn</Link><Button variant="secondary" onClick={startOver}>Đặt lịch khác</Button></div>}
+          action={<div className="flex flex-wrap justify-center gap-2"><Link to="/bookings" className={buttonClass('primary')}>Xem các lịch hẹn</Link><Button variant="secondary" onClick={startOver}>Đặt lịch khác</Button></div>}
         />
       </>
     )
