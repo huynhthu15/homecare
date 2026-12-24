@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useSession, wasSignedOut, type Session } from '@/lib/session'
+import { useSession, wasLeftBySigningOut, type Session } from '@/lib/session'
 import { areaOf, homeOf } from './areas'
 import { CustomerLayout } from './customer-layout'
 import { PublicLayout } from './public-layout'
@@ -10,8 +10,8 @@ export function RequireRole({ role, children }: { role: Session['role']; childre
   const location = useLocation()
 
   if (!session) {
-    const from = wasSignedOut() ? undefined : location.pathname + location.search
-    return <Navigate to="/login" replace state={{ from }} />
+    const path = location.pathname + location.search
+    return <Navigate to="/login" replace state={{ from: wasLeftBySigningOut(path) ? undefined : path }} />
   }
   if (session.role !== role) return <Navigate to={homeOf(session.role)} replace />
   return children

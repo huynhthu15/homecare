@@ -1,5 +1,6 @@
 import { CalendarCheck, MapPinned, ShieldCheck } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { ThemeToggle } from '@/app/theme-toggle'
 import { Logo } from '@/components/logo'
 
@@ -17,7 +18,7 @@ export function AuthLayout({ title, description, children }: { title: string; de
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <aside className="hidden flex-col bg-sky-950 p-12 text-white lg:flex">
-        <Logo />
+        <Link to="/" className="w-fit rounded-control focus-visible:outline-white"><Logo /></Link>
         <div className="my-auto max-w-md py-12">
           <p className="text-4xl font-bold leading-tight">Nhà cửa có người lo, bạn chỉ cần chọn giờ.</p>
           <ul className="mt-10 space-y-6">
@@ -33,7 +34,7 @@ export function AuthLayout({ title, description, children }: { title: string; de
 
       <main className="flex flex-col px-5 py-5 sm:px-10">
         <div className="flex items-center justify-between lg:justify-end">
-          <span className="lg:hidden"><Logo /></span>
+          <Link to="/" className="rounded-control lg:hidden"><Logo /></Link>
           <ThemeToggle />
         </div>
         <div className="m-auto w-full max-w-md py-8">
