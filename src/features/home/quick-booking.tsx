@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cardClass } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/format'
@@ -19,9 +20,10 @@ export function QuickBooking() {
         const service = services.find((item) => item.id === id)
         const price = service && priceOf(service)
         return (
-          <Link key={id} to={`/book?service=${id}`} className="p-4 transition-colors hover:bg-subtle focus-visible:-outline-offset-2">
-            <span className="block font-semibold">{title}</span>
-            <span className="text-sm text-muted">{price ? `Từ ${formatCurrency(price)}, ${service.duration}` : 'Xem giá'}</span>
+          <Link key={id} to={`/book?service=${id}`} className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-subtle focus-visible:-outline-offset-2">
+            <span className="min-w-0"><span className="block font-semibold">{title}</span>
+            <span className="text-sm text-muted">{price ? `Từ ${formatCurrency(price)}, ${service.duration}` : 'Xem giá'}</span></span>
+            <ChevronRight size={20} className="shrink-0 text-muted sm:hidden" aria-hidden />
           </Link>
         )
       })}

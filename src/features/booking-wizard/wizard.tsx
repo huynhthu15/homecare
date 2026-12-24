@@ -5,16 +5,17 @@ import { toast } from 'sonner'
 import { PriceLines } from '@/components/price-lines'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { errorMessage } from '@/lib/api'
+import { ApiError, errorMessage } from '@/lib/api'
 import { formatCurrency } from '@/lib/format'
 import { quoteBooking } from '@/lib/pricing'
 import { useAvailability, useCreateBooking } from '@/lib/queries'
 import { toScheduledAt } from '@/lib/schedule'
 import { useSession } from '@/lib/session'
+import { showFirstError } from '@/lib/show-first-error'
 import type { Device, Reminder } from '@/lib/types'
 import { DetailsStep } from './details-step'
 import {
-  NO_ORIGIN, firstInvalidStep, readDraft, slotOf, startDraft, stepLabels, toBooking, urgencyOf, validateStep, type Catalogue, type Draft,
+  NO_ORIGIN, bookedKey, draftKey, firstInvalidStep, readDraft, slotOf, startDraft, stepLabels, toBooking, urgencyOf, validateStep, type Catalogue, type Draft,
 } from './draft'
 import { ReviewStep } from './review-step'
 import { ScheduleStep } from './schedule-step'
@@ -32,7 +33,7 @@ interface Props {
 export function Wizard({ catalogue, address, devices, reminders }: Props) {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const key = `homecare_draft_${useSession()?.id ?? ''}`
+  const key = draftKey(useSession()?.id)
   const [draft, setDraft] = useState<Draft>(
     () => readDraft(key, params, { address, reminders }) ?? startDraft({ params, catalogue, address, devices, reminders }),
   )
@@ -76,10 +77,14 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
   /** A visit booked for one device or reminder is no longer about it once an unrelated service is chosen. */
   const chooseService = (serviceId: string) => {
     const next = catalogue.services.find((item) => item.id === serviceId)
+    const person = catalogue.technicians.find((item) => item.id === draft.technicianId)
+    const lost = person && next && !person.domains.includes(next.domain)
+    if (lost) toast.info(`${person.name} không nhận dịch vụ này. Bạn chọn người khác ở bước Thời gian.`)
+    const chosen = { serviceId, ...(lost && { technicianId: '' }) }
     const about = [draft.deviceName, devices.find((item) => item.id === draft.deviceId)?.type, reminders.find((item) => item.id === draft.reminderId)?.title].filter(Boolean).join(' ')
-    if (!about || !next || suitsDevice(next, about)) return update({ serviceId })
+    if (!about || !next || suitsDevice(next, about)) return update(chosen)
     toast.info(`Đã bỏ liên kết với ${draft.deviceName || 'nhắc việc'}, vì dịch vụ này làm việc khác.`)
-    update({ serviceId, reminderId: undefined, deviceId: undefined, deviceName: undefined, note: '' })
+    update({ ...chosen, reminderId: undefined, deviceId: undefined, deviceName: undefined, note: '' })
   }
 
   const goTo = (next: number) =>
@@ -108,6 +113,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
       onSuccess: (booking) => {
         finished.current = true
         sessionStorage.removeItem(key)
+        sessionStorage.setItem(bookedKey(key), booking.id)
         const id = encodeURIComponent(booking.id)
         toast.success(`Đã đặt lịch ${booking.service}`)
         // Free visits and those from a reminder go straight to the technician; the latter are paid for later.
@@ -116,17 +122,25 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
       onError: (error) => {
         toast.error(errorMessage(error))
         void availability.refetch()
+        // Someone else took the slot: the step where another one is chosen says so.
+        if (error instanceof ApiError && error.status === 409) goTo(2)
       },
     })
   }
 
   const next = () => {
     setAttempted(true)
-    if (Object.keys(errors).length > 0) return
+    if (Object.keys(errors).length > 0) return void showFirstError()
     if (step === 3) submit()
     else goTo(step + 1)
   }
 
+  const forward = (className: string) => (
+    <Button variant="cta" className={className} loading={createBooking.isPending} onClick={next}>
+      {step === 3 ? 'Xác nhận đặt lịch' : 'Tiếp tục'}
+      {step < 3 && <ArrowRight size={18} aria-hidden />}
+    </Button>
+  )
   const stepProps = { draft, catalogue, service, errors: attempted ? errors : {}, update }
 
   return (
@@ -147,6 +161,7 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
       <aside className="hidden lg:sticky lg:top-20 lg:block">
         <Card title="Tạm tính">
           {quote ? <PriceLines quote={quote} /> : <p className="text-sm text-muted">Chọn dịch vụ để xem giá.</p>}
+          {forward('mt-4 h-12 w-full')}
         </Card>
       </aside>
 
@@ -158,13 +173,10 @@ export function Wizard({ catalogue, address, devices, reminders }: Props) {
             </Button>
           )}
           <p className="mr-auto text-sm lg:hidden">
-            <span className="block text-muted">Tạm tính, gồm phí</span>
+            <span className="block text-muted">Tạm tính</span>
             <span className="text-base font-bold tabular-nums">{quote ? formatCurrency(quote.total) : 'Chưa chọn'}</span>
           </p>
-          <Button variant="cta" className="lg:ml-auto lg:min-w-48" loading={createBooking.isPending} onClick={next}>
-            {step === 3 ? 'Xác nhận đặt lịch' : 'Tiếp tục'}
-            {step < 3 && <ArrowRight size={18} aria-hidden />}
-          </Button>
+          {forward('lg:hidden')}
         </div>
       </div>
     </div>

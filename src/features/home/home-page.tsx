@@ -55,7 +55,7 @@ function Overview({ bookings, devices, reminders, payments }: OverviewProps) {
         </div>
         <div className="min-w-0 space-y-4">
           <DeviceSummary devices={devices} />
-          <Card title="Chi tiêu sáu tháng" action={<Link to="/spending" className={buttonClass('ghost', '-my-2')}>Chi tiết</Link>}>
+          <Card title="Chi tiêu theo tháng" action={<Link to="/spending" className={buttonClass('ghost', '-my-2')}>Chi tiết</Link>}>
             <ColumnChart columns={monthlyTotals(settled(payments))} format={formatCurrency} />
           </Card>
         </div>

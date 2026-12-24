@@ -1,17 +1,43 @@
-import { BellRing } from 'lucide-react'
+import { BellRing, CalendarCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { buttonClass } from '@/components/ui/button'
+import { Button, buttonClass } from '@/components/ui/button'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import {
   useBookingOptions, useDevices, useProfile, useReminders, useRepairOptions, useServices, useTechnicians,
 } from '@/lib/queries'
+import { useSession } from '@/lib/session'
 import type { Reminder } from '@/lib/types'
-import { originOf } from './draft'
+import { bookedKey, draftKey, originOf } from './draft'
 import { Wizard } from './wizard'
 
 export default function BookingWizardPage() {
+  const [params, setParams] = useSearchParams()
+  const key = draftKey(useSession()?.id)
+  // Decided when the page opens: confirming a booking must not swap the page under the customer.
+  const [booked, setBooked] = useState(() => (params.has('step') && !sessionStorage.getItem(key) ? sessionStorage.getItem(bookedKey(key)) : null))
+  if (booked) {
+    const startOver = () => {
+      sessionStorage.removeItem(bookedKey(key))
+      setParams({}, { replace: true })
+      setBooked(null)
+    }
+    return (
+      <>
+        <PageHeader title="Đặt lịch" />
+        <EmptyState
+          icon={CalendarCheck}
+          title="Lịch này đã được đặt"
+          action={<div className="flex flex-wrap justify-center gap-2"><Link to={`/bookings/${encodeURIComponent(booked)}`} className={buttonClass('primary')}>Xem lịch hẹn</Link><Button variant="secondary" onClick={startOver}>Đặt lịch khác</Button></div>}
+        />
+      </>
+    )
+  }
+  return <NewBooking />
+}
+
+function NewBooking() {
   const [params] = useSearchParams()
   return (
     <>

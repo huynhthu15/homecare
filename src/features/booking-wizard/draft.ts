@@ -24,6 +24,10 @@ export interface Draft {
   deviceName?: string
 }
 
+export const draftKey = (userId = '') => `homecare_draft_${userId}`
+/** Remembers the visit a draft became, for a customer who goes back to the form. */
+export const bookedKey = (key: string) => `${key}_booked`
+
 export const stepLabels = ['Dịch vụ', 'Chi tiết', 'Thời gian', 'Xác nhận'] as const
 const MAX_DAYS_AHEAD = 365
 
