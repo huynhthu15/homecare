@@ -19,7 +19,7 @@ test('a booking goes from request to completed visit', async ({ browser }) => {
   await customer.getByRole('radio', { name: /Vệ sinh bếp/ }).check()
   await customer.getByRole('button', { name: 'Tiếp tục' }).click()
 
-  await expect(customer.getByLabel('Địa chỉ')).toHaveValue(/Nguyễn Văn Linh/)
+  await expect(customer.getByRole('radio', { name: /^Nhà 12 Nguyễn Văn Linh/ })).toBeChecked()
   await customer.getByLabel(/Ghi chú/).fill('Gọi trước 10 phút')
   await customer.reload()
   await expect(customer.getByLabel(/Ghi chú/)).toHaveValue('Gọi trước 10 phút')

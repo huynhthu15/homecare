@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { api, createBooking, createCustomer, jobIdOf, newCustomerPage, payOnline, technicianPage } from './helpers'
 
-test('a declined visit reaches the customer, who books it again', async ({ page, browser }) => {
+test('a declined visit reaches the customer, who picks someone else without paying again', async ({ page, browser }) => {
   const customer = await newCustomerPage(page)
   const booking = await createBooking(customer, 30, '08:00')
   await payOnline(customer, booking)
@@ -19,10 +19,14 @@ test('a declined visit reaches the customer, who books it again', async ({ page,
   await expect(page.getByRole('heading', { name: 'Vệ sinh máy lạnh cần đổi kỹ thuật viên' })).toBeVisible()
   await page.getByRole('button', { name: /Thông báo, 1 chưa đọc/ }).click()
   await page.getByRole('link', { name: /cần đổi kỹ thuật viên/ }).click()
-  await expect(page.getByText(/Bạn đã thanh toán lịch này/)).toBeVisible()
-  await page.getByRole('link', { name: 'Đặt lại' }).click()
-  await expect(page).toHaveURL(/service=cleaning-aircon/)
-  await expect(page.getByRole('heading', { name: 'Chi tiết' })).toBeVisible()
+  await expect(page.getByText(/không phải trả lại tiền/)).toBeVisible()
+  await page.getByRole('link', { name: 'Chọn kỹ thuật viên khác' }).click()
+  await expect(page.getByRole('radio', { name: /Phạm Quốc Việt.*Đã từ chối/ })).toBeDisabled()
+  await page.getByRole('radio', { name: /Đặng Hoài Nam/ }).check()
+  await page.getByRole('button', { name: 'Lưu lịch mới' }).click()
+  await expect(page).toHaveURL(new RegExp(`/bookings/${booking.id}$`))
+  await expect(page.getByText('Đặng Hoài Nam').first()).toBeVisible()
+  await expect(page.getByText(/đã thanh toán/)).toBeVisible()
 })
 
 test('refusing location access is explained and leaves sharing off', async ({ browser }) => {
@@ -60,11 +64,11 @@ test('sharing survives a lost signal and keeps the customer up to date', async (
 })
 
 test('the checklist is remembered and the report needs two readable photos', async ({ browser }) => {
-  const worker = await technicianPage(browser)
-  await worker.goto('/tech/jobs/HC-2415')
-  await worker.getByRole('checkbox', { name: 'Hút bụi sâu' }).check()
+  const worker = await technicianPage(browser, {}, 'TEC-018')
+  await worker.goto('/tech/jobs/HC-24081')
+  await worker.getByRole('checkbox', { name: 'Dọn khu vực làm việc' }).check()
   await worker.reload()
-  await expect(worker.getByRole('checkbox', { name: 'Hút bụi sâu' })).toBeChecked()
+  await expect(worker.getByRole('checkbox', { name: 'Dọn khu vực làm việc' })).toBeChecked()
   await expect(worker.getByText('Checklist (1/4)')).toBeVisible()
 
   await expect(worker.getByRole('button', { name: 'Hoàn thành công việc' })).toBeDisabled()
@@ -90,9 +94,9 @@ test('a screen left open on another device catches up instead of undoing work', 
 
 test('a job offers directions and a call, and the profile shows credentials', async ({ browser }) => {
   const worker = await technicianPage(browser)
-  await worker.goto('/tech/jobs/HC-2408')
-  await expect(worker.getByRole('link', { name: 'Gọi khách' })).toHaveAttribute('href', 'tel:0912456789')
-  await expect(worker.getByRole('link', { name: 'Chỉ đường' })).toHaveAttribute('href', /google\.com\/maps.*Nguy/)
+  await worker.goto('/tech/jobs/HC-24083')
+  await expect(worker.getByRole('link', { name: 'Gọi khách' })).toHaveAttribute('href', 'tel:0988661552')
+  await expect(worker.getByRole('link', { name: 'Chỉ đường' })).toHaveAttribute('href', /google\.com\/maps.*Mai/)
   await worker.getByRole('link', { name: 'Hồ sơ' }).last().click()
   await expect(worker.getByText('An toàn điện dân dụng')).toBeVisible()
   await worker.getByRole('button', { name: 'Đăng xuất' }).click()

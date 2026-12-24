@@ -81,9 +81,9 @@ test('devices, receipts and profile can be managed', async ({ page }) => {
   await expect(page.getByRole('dialog')).toContainText('TXN-24071')
 
   await page.goto('/profile')
-  await page.getByLabel('Địa chỉ').fill('1 Lê Lợi, Quận 1')
+  await page.getByLabel('Số điện thoại').fill('0911 222 333')
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click()
   await expect(page.getByText('Đã lưu thông tin')).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel('Địa chỉ')).toHaveValue('1 Lê Lợi, Quận 1')
+  await expect(page.getByLabel('Số điện thoại')).toHaveValue('0911 222 333')
 })

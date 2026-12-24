@@ -10,7 +10,6 @@ test('a repair asks for what the technician needs and adds up its own fees', asy
 
   await page.getByLabel('Khu vực cần sửa').selectOption('Bếp')
   await page.getByLabel('Mô tả sự cố').fill('Ổ cắm bị chập')
-  await page.getByRole('radio', { name: /Ưu tiên/ }).check()
   await next(page)
   await next(page)
   await expect(page.getByText('Hãy chọn một khung giờ')).toBeVisible()
@@ -18,11 +17,11 @@ test('a repair asks for what the technician needs and adds up its own fees', asy
   await chooseSlot(page, 10, '08:30')
   await page.getByRole('radio', { name: /Lê Hoàng An/ }).check()
   await next(page)
-  // (220,000 + 45,000 diagnosis + 65,000 priority) plus 8% warranty
-  await expect(page.getByText(/356\.400/).filter({ visible: true }).first()).toBeVisible()
+  // (220,000 + 45,000 diagnosis) plus 8% warranty
+  await expect(page.getByText(/286\.200/).filter({ visible: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click()
   await expect(page).toHaveURL(/\/payments\/BK-/)
-  await expect(page.getByText(/356\.400/).filter({ visible: true }).first()).toBeVisible()
+  await expect(page.getByText(/286\.200/).filter({ visible: true }).first()).toBeVisible()
 })
 
 test('the price on the home page is the price in the wizard', async ({ page }) => {
@@ -41,7 +40,7 @@ test('the price on the home page is the price in the wizard', async ({ page }) =
 test('anything can be corrected from the review step', async ({ page }) => {
   await newCustomerPage(page)
   await page.goto('/book?service=cleaning-kitchen')
-  await page.getByRole('checkbox', { name: /Báo cáo ảnh/ }).check()
+  await page.getByRole('checkbox', { name: /dung dịch không mùi/ }).check()
   await next(page)
   await chooseSlot(page, 11, '08:00')
   await page.getByRole('radio', { name: new RegExp(technicianName) }).check()

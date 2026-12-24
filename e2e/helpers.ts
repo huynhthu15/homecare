@@ -4,6 +4,7 @@ const API = 'http://127.0.0.1:4098'
 
 export const customers = { khang: 'khang.nguyen@example.com', linh: 'linh.tran@example.com' }
 export const technician = 'TECH-088'
+export const admin = 'admin@homecare.test'
 export const technicianName = 'Phạm Quốc Việt'
 
 export async function signIn(page: Page, identifier: string) {
@@ -43,9 +44,9 @@ export async function newCustomerPage(page: Page, name?: string) {
   return customer
 }
 
-export async function technicianPage(browser: Browser, options = {}) {
+export async function technicianPage(browser: Browser, options = {}, code = technician) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, ...options })).newPage()
-  await signIn(page, technician)
+  await signIn(page, code)
   return page
 }
 
@@ -68,8 +69,8 @@ export const createBooking = ({ token }: Customer, day: number, time: string, ex
     ...extra,
   })
 
-export const payOnline = ({ token }: Customer, booking: { id: string; service: string }) =>
-  api('/payments', token, { bookingId: booking.id, service: booking.service, method: 'VNPay', gateway: 'VNPay', amount: 203_000 })
+export const payOnline = ({ token }: Customer, booking: { id: string }) =>
+  api('/payments', token, { bookingId: booking.id, gateway: 'VNPay', amount: 203_000 })
 
 export const jobIdOf = (booking: { id: string }) => booking.id.replace(/^BK-/, 'HC-')
 
@@ -79,3 +80,13 @@ export async function chooseSlot(page: Page, day: number, time: string) {
 }
 
 export const next = (page: Page) => page.getByRole('button', { name: 'Tiếp tục' }).click()
+
+/** Runs a paid visit through every step on the technician's side. */
+export async function finishVisit(booking: { id: string }, code = technician) {
+  const { token } = await api<{ token: string }>('/technician/login', undefined, { code, password: '123456' })
+  const job = `/technician/jobs/${jobIdOf(booking)}`
+  for (const status of ['Đã nhận', 'Đang di chuyển', 'Đang thực hiện']) await api(`${job}/status`, token, { status }, 'PUT')
+  await api(`${job}/report`, token, { beforePhoto: PIXEL, afterPhoto: PIXEL, note: 'Đã xong' })
+}
+
+const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='

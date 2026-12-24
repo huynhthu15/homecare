@@ -23,7 +23,7 @@ test('devices are added, filtered by room and edited', async ({ page }) => {
   await page.getByRole('button', { name: 'Sửa' }).click()
   await page.getByRole('radio', { name: 'Hoạt động tốt' }).check()
   await page.getByRole('button', { name: 'Lưu thiết bị' }).click()
-  await expect(page.getByRole('dialog').getByRole('img', { name: 'Sức khỏe 90%' })).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('img', { name: 'Tình trạng 90%' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
@@ -48,7 +48,7 @@ test('reminders are completed or turned into a booking', async ({ page }) => {
   await page.goto(`/devices?device=${device.id}`)
   await expect(page.getByText('Đã đặt lịch', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Xem lịch hẹn' })).toBeVisible()
-  await page.getByRole('listitem').filter({ hasText: 'Lau dàn lạnh' }).getByRole('button', { name: 'Đã làm xong' }).last().click()
+  await page.getByRole('button', { name: 'Đã làm xong: Lau dàn lạnh' }).click()
   await expect(page.getByRole('dialog').getByText('Lau dàn lạnh')).toHaveCount(0)
 })
 
@@ -59,7 +59,9 @@ test('the profile checks the phone number and shows what was saved', async ({ pa
   await expect(save).toBeDisabled()
   await phone.fill('abc')
   await save.click()
-  expect(await phone.evaluate((input: HTMLInputElement) => input.validity.patternMismatch)).toBe(true)
+  await expect(page.getByText('Số điện thoại gồm 9 đến 12 chữ số.')).toBeVisible()
+  await phone.fill('---------')
+  await save.click()
   await expect(page.getByText('Đã lưu thông tin')).toHaveCount(0)
 
   await phone.fill('0912 345 678')
@@ -73,12 +75,12 @@ test('the profile checks the phone number and shows what was saved', async ({ pa
 test('a full card number never leaves the page', async ({ page }) => {
   await newCustomerPage(page)
   await page.goto('/profile')
-  await page.getByRole('button', { name: 'Sửa Thẻ Visa/Mastercard' }).click()
-  await page.getByRole('dialog').getByLabel('Tài khoản').fill('4111 1111 1111 9876')
+  await page.getByRole('button', { name: 'Thêm NAPAS' }).click()
+  await page.getByRole('dialog').getByLabel('Số thẻ hoặc tài khoản').fill('4111 1111 1111 9876')
   const request = page.waitForRequest((item) => item.method() === 'PUT')
   await page.getByRole('button', { name: 'Lưu', exact: true }).click()
   expect((await request).postData()).not.toContain('4111')
-  await expect(page.getByText('Visa - **** 9876')).toBeVisible()
+  await expect(page.getByText('**** 9876')).toBeVisible()
 })
 
 test('theme and notification choices stay on this device', async ({ page }) => {

@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const enter = async (page: Page, role: string) => {
   await page.goto('/')
-  await page.getByRole('button', { name: new RegExp(role) }).click()
+  await page.getByRole('region', { name: /Xem thử ngay/ }).getByRole('button', { name: new RegExp(role) }).click()
   await expect(page.getByRole('complementary', { name: 'Bản demo' })).toBeVisible()
 }
 const role = (page: Page, name: string) => page.getByRole('group', { name: 'Vai đang xem' }).getByRole('button', { name })
@@ -16,14 +16,14 @@ test('the demo opens on a visit in progress without calling any server', async (
     if (['fetch', 'xhr'].includes(request.resourceType())) calls.push(request.url())
   })
   await enter(page, 'Khách hàng')
-  await page.goto('/bookings/BK-DEMO-LIVE')
+  await page.goto('/bookings/BK-24061')
   await expect(page.locator('[aria-current=step]')).toContainText('Đang di chuyển')
   await expect(page.getByRole('region', { name: 'Bản đồ vị trí kỹ thuật viên' })).toBeVisible()
 
-  await page.goto('/bookings/BK-DEMO-1')
+  await page.goto('/bookings/BK-23106')
   await expect(page.getByRole('img', { name: 'Sau khi làm' })).toBeVisible()
   await page.goto('/payments')
-  await expect(page.getByRole('button', { name: /^Biên nhận/ })).toHaveCount(7)
+  await expect(page.getByRole('button', { name: /^Biên nhận/ })).toHaveCount(8)
   expect(calls).toEqual([])
 })
 
@@ -36,7 +36,7 @@ test('what one role does shows up for the other, until the data is reset', async
   await role(page, 'Khách hàng').click()
   await expect(role(page, 'Khách hàng')).toHaveAttribute('aria-pressed', 'true')
   await expect(page).toHaveURL(/3121\/$/)
-  await page.goto('/bookings/BK-DEMO-LIVE')
+  await page.goto('/bookings/BK-24061')
   await expect(page.locator('[aria-current=step]')).toContainText('Đang thực hiện')
 
   await page.getByRole('button', { name: 'Làm mới dữ liệu' }).click()
