@@ -8,18 +8,18 @@ import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
 import { Table } from '@/components/ui/table'
-import { statusInfo } from '@/lib/booking-status'
+import { isOver, statusInfo } from '@/lib/booking-status'
 import { downloadCsv } from '@/lib/csv'
 import { formatCurrency, formatDateTime, matchesText } from '@/lib/format'
 import { dateKey, formatAppointment } from '@/lib/schedule'
 import { useAdminBookings, type AdminBooking } from './admin-queries'
-import { attention, isOver, isToday } from './attention'
+import { attention, isToday } from './attention'
 
 const views: { id: string; label: string; includes: (item: AdminBooking) => boolean }[] = [
   { id: 'attention', label: 'Cần xử lý', includes: (item) => Boolean(attention(item)) },
   { id: 'today', label: 'Hôm nay', includes: (item) => isToday(item) },
-  { id: 'active', label: 'Chưa xong', includes: (item) => !isOver(item) },
-  { id: 'finished', label: 'Đã kết thúc', includes: isOver },
+  { id: 'active', label: 'Chưa xong', includes: (item) => !isOver(item.status) },
+  { id: 'finished', label: 'Đã kết thúc', includes: (item) => isOver(item.status) },
   { id: 'all', label: 'Tất cả', includes: () => true },
 ]
 const PAGE = 20

@@ -1,4 +1,4 @@
-import { CASH_DUE, createId, isActiveStatus, isUnderWay, markBookingPaid, vnDateKey } from "../booking-jobs.js";
+import { CASH_DUE, WAITING_PAYMENT, createId, isActiveStatus, isUnderWay, markBookingPaid, vnDateKey } from "../booking-jobs.js";
 import { refuse } from "../refusal.js";
 import { created, get, post, put, text } from "./route.js";
 
@@ -8,8 +8,9 @@ const accountsOf = (db, user) => {
   return db.paymentMethods.filter((item) => item.userId === user.id && gateways.includes(item.id));
 };
 
+/** An unpaid visit lapses at its hour: no technician was sent. */
 const isMissed = (booking) =>
-  isActiveStatus(booking.status) && !isUnderWay(booking.status) && booking.scheduledAt && vnDateKey(new Date(booking.scheduledAt)) < vnDateKey(new Date());
+  (booking.status === WAITING_PAYMENT && Date.parse(booking.scheduledAt) <= Date.now()) || isActiveStatus(booking.status) && !isUnderWay(booking.status) && booking.scheduledAt && vnDateKey(new Date(booking.scheduledAt)) < vnDateKey(new Date());
 
 export const paymentRoutes = [
   get("/payments", customer, ({ db, user }) => db.payments.filter((item) => item.userId === user.id)),
@@ -22,7 +23,7 @@ export const paymentRoutes = [
     if (!gateway || !(amount > 0)) refuse(400, "Phương thức và số tiền là bắt buộc");
     if (booking.paymentId) refuse(409, "Lịch hẹn này đã được thanh toán");
     if (["Đã hủy", "Từ chối"].includes(booking.status)) refuse(409, "Lịch hẹn này không còn hiệu lực nên không cần thanh toán.");
-    if (isMissed(booking)) refuse(409, "Lịch hẹn này đã qua ngày. Hãy đổi sang ngày khác trước khi thanh toán.");
+    if (isMissed(booking)) refuse(409, "Lịch hẹn này đã qua giờ hẹn. Hãy đổi sang giờ khác trước khi thanh toán.");
     if (amount < booking.amount) refuse(400, "Số tiền thấp hơn chi phí của lịch hẹn");
 
     const payment = {

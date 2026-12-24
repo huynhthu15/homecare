@@ -47,9 +47,24 @@ export const isPaid = (booking: Booking) => Boolean(booking.paymentId) || bookin
 
 const time = (booking: Booking) => Date.parse(booking.scheduledAt ?? '') || Number.POSITIVE_INFINITY
 
-/** Its day went by without anyone starting the work, so it is no longer coming up. */
-export const isMissed = (booking: Booking, now = new Date()) =>
-  Boolean(booking.scheduledAt) && statusInfo(booking.status).step < 2 && dateKey(new Date(booking.scheduledAt!)) < dateKey(now)
+const WAITING_PAYMENT = 'Chờ xác nhận thanh toán'
+
+/** Its day went by without anyone starting the work; one nobody paid for lapses at its hour, since no technician was sent. */
+export const isMissed = (booking: Booking, now = new Date()) => {
+  if (!booking.scheduledAt || statusInfo(booking.status).step >= 2) return false
+  if (booking.status === WAITING_PAYMENT && Date.parse(booking.scheduledAt) <= now.getTime()) return true
+  return dateKey(new Date(booking.scheduledAt)) < dateKey(now)
+}
+
+/** Paid for or promised to the customer, yet nobody came. */
+export const missedVisits = (bookings: Booking[], now = new Date()) =>
+  bookings.filter((item) => canChange(item) && item.status !== WAITING_PAYMENT && item.status !== 'Từ chối' && isMissed(item, now))
+
+/** Payment is what still keeps a technician from being sent. */
+export const awaitsPayment = (booking: Booking, now = new Date()) => booking.status === WAITING_PAYMENT && needsPayment(booking, now)
+
+/** A declined visit is not over: the customer still picks someone else or cancels. */
+export const isOver = (status: string) => isFinished(status) && status !== 'Từ chối'
 
 /** A visit that never happened is moved to another day first; one that is finished can still be paid. */
 export const needsPayment = (booking: Booking, now = new Date()) =>
@@ -70,9 +85,9 @@ export const activeBookings = (bookings: Booking[], now = new Date()) =>
 export const upcomingBookings = (bookings: Booking[], now = new Date()) =>
   activeBookings(bookings, now).filter((item) => !isMissed(item, now))
 
-/** Visits that need another technician. */
-export const declinedBookings = (bookings: Booking[], now = new Date()) =>
-  bookings.filter((item) => item.status === 'Từ chối' && dateKey(new Date(item.scheduledAt ?? 0)) >= dateKey(now))
+/** Visits that need another technician, or cancelling to get the money back. */
+export const declinedBookings = (bookings: Booking[]) =>
+  bookings.filter((item) => item.status === 'Từ chối')
 
 /** Finished maintenance that was booked without paying first. */
 export const unpaidFinished = (bookings: Booking[]) =>

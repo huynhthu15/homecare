@@ -17,7 +17,7 @@ export function BookingRow({ booking }: { booking: Booking }) {
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{booking.service}</span>
           <StatusBadge status={booking.status} />
-          {!isFinished(booking.status) && isMissed(booking) && <Badge tone="neutral">Đã qua ngày hẹn</Badge>}
+          {!isFinished(booking.status) && isMissed(booking) && <Badge tone="neutral">Đã qua giờ hẹn</Badge>}
           {needsPayment(booking) && !waitingForPayment && <Badge tone="warning">Chưa thanh toán</Badge>}
         </span>
         <span className="mt-1 block text-sm text-muted">

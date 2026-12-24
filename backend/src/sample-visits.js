@@ -16,9 +16,9 @@ const iso = (time) => new Date(time).toISOString();
 const { bookingOptions, repairOptions, paymentGateways } = catalogue;
 
 /** Charged the way the booking wizard charges. */
-function priceOf(service, addOns = [], urgencyFee = 0) {
+function priceOf(service, addOns = []) {
   if (service.domain === "Repair") {
-    return Math.round((service.price + repairOptions.diagnosticFee + urgencyFee) * (1 + repairOptions.warrantyRate));
+    return Math.round((service.price + repairOptions.diagnosticFee) * (1 + repairOptions.warrantyRate));
   }
   const fee = service.domain === "Cleaning" ? bookingOptions.cleaningPlatformFee : bookingOptions.bookingPlatformFee;
   return service.price + fee + bookingOptions.addOns.filter((item) => addOns.includes(item.id)).reduce((sum, item) => sum + item.price, 0);

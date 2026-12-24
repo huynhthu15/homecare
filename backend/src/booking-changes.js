@@ -61,6 +61,8 @@ function technicianFor(db, booking, name, slot) {
 /** Moves a visit to another time, another technician or both. The payment stays with the booking. */
 export function moveBooking(db, booking, body) {
   assertChangeable(booking);
+  const linked = booking.reminderId && db.reminders.find((item) => item.id === booking.reminderId);
+  if (linked?.status === "scheduled" && linked.bookingId !== booking.id) refuse(409, "Việc bảo trì này đã được đặt bằng một lịch khác. Bạn hãy hủy lịch này.");
   const slot = slotFrom(body, booking);
   const technician = technicianFor(db, booking, String(body.technician || booking.technician), slot);
   const job = currentJob(db, booking.id);
@@ -84,8 +86,7 @@ export function moveBooking(db, booking, body) {
   }
   booking.status = !goesAhead ? WAITING_PAYMENT : booking.paymentId && !booking.cashDue ? "Đã thanh toán" : WAITING_TECHNICIAN;
 
-  const reminder = booking.reminderId && db.reminders.find((item) => item.id === booking.reminderId && item.status === "pending");
-  if (reminder) Object.assign(reminder, { status: "scheduled", bookingId: booking.id, updatedAt: at });
+  if (linked?.status === "pending") Object.assign(linked, { status: "scheduled", bookingId: booking.id, updatedAt: at });
   return booking;
 }
 

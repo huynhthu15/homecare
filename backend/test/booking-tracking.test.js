@@ -119,4 +119,10 @@ test("a declined maintenance visit makes its reminder bookable again", async () 
   await call(`/technician/jobs/${job.id}/status`, { token: technician, method: "PUT", body: { status: "Từ chối" } });
   assert.equal((await find()).status, "pending");
   assert.equal((await find()).bookingId, undefined);
+
+  // Booked again meanwhile, so the first visit must not come back as a second one.
+  const again = bookingBody(dayAt(37, "09:30"), { source: "reminder", reminderId: reminder.id });
+  assert.equal((await call("/bookings", { token, method: "POST", body: again })).status, 201);
+  const move = { scheduledAt: dayAt(38, "09:30"), technician: "Đặng Hoài Nam" };
+  assert.equal((await call(`/bookings/${booking.id}/schedule`, { token, method: "PUT", body: move })).status, 409);
 });

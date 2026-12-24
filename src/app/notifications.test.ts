@@ -15,12 +15,14 @@ it('tells the customer what needs doing, most urgent first', () => {
     booking('C', 'Đã nhận', '2026-12-25T03:00:00Z', { paymentId: 'T' }), booking('D', 'Hoàn thành', '2026-12-20T03:00:00Z', { completedAt: '2026-12-20T04:00:00Z' }),
     booking('E', 'Hoàn thành', '2026-11-01T03:00:00Z', { completedAt: '2026-11-01T04:00:00Z', paymentId: 'T' }),
     booking('F', 'Chờ xác nhận thanh toán', '2026-12-20T03:00:00Z'),
+    booking('G', 'Đã nhận', '2026-12-20T03:00:00Z', { paymentId: 'T' }),
+    booking('H', 'Đã nhận', '2026-12-26T03:00:00Z', { source: 'reminder' }),
   ]
   const reminder = { id: 'R', title: 'Lau', deviceName: '', dueDate: '2026-12-23', status: 'pending' } as Reminder
   const chat = { bookingId: 'C', with: 'Việt', unread: 1, last: { from: 'technician', text: 'Chào', createdAt: 't' } } as Conversation
   const list = buildNotifications(bookings, [reminder], [], [chat], now)
   expect(list.map((item) => item.to)).toEqual([
-    '/bookings/A', '/messages/C', '/payments/B', '/payments/D', '/bookings/C', '/bookings/D', '/book?reminder=R',
+    '/bookings/A', '/bookings/G', '/messages/C', '/payments/B', '/payments/H', '/payments/D', '/bookings/C', '/bookings/H', '/bookings/D', '/book?reminder=R',
   ])
   expect(new Set(list.map((item) => item.id)).size).toBe(list.length)
 })

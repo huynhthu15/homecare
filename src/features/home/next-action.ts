@@ -1,4 +1,4 @@
-import { declinedBookings, needsPayment, statusInfo, unpaidFinished, upcomingBookings } from '@/lib/booking-status'
+import { awaitsPayment, declinedBookings, missedVisits, statusInfo, unpaidFinished, upcomingBookings } from '@/lib/booking-status'
 import { daysBetween, dateKey, describeDue, formatAppointment, midSentence } from '@/lib/schedule'
 import type { Booking, Reminder } from '@/lib/types'
 
@@ -28,7 +28,7 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
     }
   }
 
-  const declined = declinedBookings(bookings, now)[0]
+  const declined = declinedBookings(bookings)[0]
   if (declined) {
     return {
       title: `${declined.service} cần đổi kỹ thuật viên`,
@@ -38,7 +38,17 @@ export function nextAction(bookings: Booking[], reminders: Reminder[], now = new
     }
   }
 
-  const unpaid = active.find((item) => needsPayment(item, now))
+  const missed = missedVisits(bookings, now)[0]
+  if (missed) {
+    return {
+      title: `${missed.service} đã qua ngày hẹn`,
+      detail: `Lịch ${midSentence(formatAppointment(missed, now))} chưa được làm. Hãy chọn ngày khác hoặc hủy lịch.`,
+      cta: 'Chọn ngày khác',
+      to: `/bookings/${encodeURIComponent(missed.id)}/move`,
+    }
+  }
+
+  const unpaid = active.find((item) => awaitsPayment(item, now))
   if (unpaid) {
     return {
       bookingId: unpaid.id,

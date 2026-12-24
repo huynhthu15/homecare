@@ -6,14 +6,14 @@ import { Card, cardClass } from '@/components/ui/card'
 import { ColumnChart } from '@/components/ui/column-chart'
 import { PageHeader } from '@/components/ui/page-header'
 import { Loaded } from '@/components/ui/states'
-import { statusInfo } from '@/lib/booking-status'
+import { isOver, statusInfo } from '@/lib/booking-status'
 import { monthOf } from '@/lib/calendar'
 import { formatCurrency } from '@/lib/format'
 import { dateKey, formatAppointment } from '@/lib/schedule'
 import { groupName, monthlyTotals, settled, totalsBy } from '@/lib/spending'
 import type { Payment } from '@/lib/types'
 import { useAdminBookings, useAdminPayments, type AdminBooking } from './admin-queries'
-import { attention, isOver, isToday } from './attention'
+import { attention, isToday } from './attention'
 
 export default function OverviewPage() {
   return (
@@ -79,7 +79,7 @@ function Overview({ bookings, payments }: { bookings: AdminBooking[]; payments: 
           {thisMonth.length === 0 ? <p className="text-sm text-muted">Tháng này chưa có doanh thu.</p> : <BarList bars={totalsBy(thisMonth, domainOf)} format={formatCurrency} />}
         </Card>
       </div>
-      <p className="text-sm text-muted">Doanh thu chỉ tính tiền đã nhận, không gồm tiền mặt chưa thu và các khoản đã hoàn. Tổng cộng {bookings.filter(isOver).length} lịch hẹn đã kết thúc.</p>
+      <p className="text-sm text-muted">Doanh thu chỉ tính tiền đã nhận, không gồm tiền mặt chưa thu và các khoản đã hoàn. Tổng cộng {bookings.filter((item) => isOver(item.status)).length} lịch hẹn đã kết thúc.</p>
     </div>
   )
 }

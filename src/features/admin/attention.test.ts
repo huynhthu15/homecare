@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
+import { isOver } from '@/lib/booking-status'
 import type { AdminBooking } from './admin-queries'
-import { attention, isOver, isToday } from './attention'
+import { attention, isToday } from './attention'
 
 const now = new Date('2026-12-22T03:00:00Z')
 const booking = (status: string, scheduledAt: string, extra: Partial<AdminBooking> = {}) => ({ status, scheduledAt, amount: 1, ...extra }) as AdminBooking
@@ -14,6 +15,6 @@ it('points the office at visits nobody will go to', () => {
   expect(attention(booking('Chờ xác nhận thanh toán', yesterday), now)).toContain('chưa thanh toán')
   expect(attention(booking('Chờ xác nhận thanh toán', today), now)).toBeUndefined()
   expect(attention(booking('Đã nhận', today, { paymentId: 'T' }), now)).toBeUndefined()
-  expect(isOver(booking('Từ chối', today))).toBe(false)
+  expect(isOver('Từ chối')).toBe(false)
   expect([isToday(booking('Đã nhận', today), now), isToday(booking('Từ chối', today), now)]).toEqual([true, false])
 })

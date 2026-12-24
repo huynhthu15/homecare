@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
 import { EmptyState, Loaded } from '@/components/ui/states'
-import { activeBookings, isFinished } from '@/lib/booking-status'
+import { activeBookings, declinedBookings, isOver } from '@/lib/booking-status'
 import { matchesText } from '@/lib/format'
 import { useBookings } from '@/lib/queries'
 import type { Booking } from '@/lib/types'
@@ -41,8 +41,8 @@ function BookingList({ bookings }: { bookings: Booking[] }) {
     }, { replace: true })
 
   const source = view === 'active'
-    ? activeBookings(bookings)
-    : bookings.filter((item) => isFinished(item.status)).sort((a, b) => (b.scheduledAt ?? b.createdAt).localeCompare(a.scheduledAt ?? a.createdAt))
+    ? [...declinedBookings(bookings), ...activeBookings(bookings)]
+    : bookings.filter((item) => isOver(item.status)).sort((a, b) => (b.scheduledAt ?? b.createdAt).localeCompare(a.scheduledAt ?? a.createdAt))
   const visible = source.filter((item) => matchesText(`${item.id} ${item.service} ${item.technician ?? ''}`, keyword))
 
   return (

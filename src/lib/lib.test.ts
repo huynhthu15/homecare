@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeBookings, canChange, isPaid, upcomingBookings, needsPayment, statusInfo, stepTimes } from './booking-status'
+import { activeBookings, canChange, isMissed, isOver, isPaid, upcomingBookings, needsPayment, statusInfo, stepTimes } from './booking-status'
 import { initials, maskCard, matchesText } from './format'
 import { paymentFeeNote, quoteBooking, quotePayment, startingPrice } from './pricing'
 import { addDays, dateKey, describeDue, formatAppointment, isPastSlot, toScheduledAt } from './schedule'
@@ -51,7 +51,7 @@ describe('pricing', () => {
     expect(quote('Cleaning', 180000)).toBe(192000)
     expect(quote('Appliance', 220000, { addOnIds: ['photo'] })).toBe(255000)
     const urgency = { id: 'p', label: 'Ưu tiên', fee: 65000, eta: '' }
-    expect(quote('Repair', 220000, { urgency })).toBe(356400)
+    expect(quote('Repair', 220000, { urgency })).toBe(351200)
   })
 
   it('accepts vouchers in any case and never goes below zero', () => {
@@ -121,6 +121,13 @@ describe('booking status', () => {
     expect(needsPayment(missed, now)).toBe(false)
     expect([missed, booking({ status: 'Từ chối' }), booking({ status: 'Đã nhận' })].every(canChange)).toBe(true)
     expect([booking({}), booking({ status: 'Hoàn thành' }), booking({ status: 'Đã hủy' })].some(canChange)).toBe(false)
+  })
+
+  it('lets an unpaid visit lapse at its hour and a paid one at the end of its day', () => {
+    const at = '2026-12-21T18:00:00Z' // half an hour before `now`, same Vietnamese day
+    expect(isMissed(booking({ status: 'Chờ xác nhận thanh toán', scheduledAt: at }), now)).toBe(true)
+    expect(isMissed(booking({ status: 'Đã thanh toán', paymentId: 'T', scheduledAt: at }), now)).toBe(false)
+    expect(isOver('Từ chối')).toBe(false)
   })
 
   it('forgets later steps when a visit is moved back to waiting', () => {

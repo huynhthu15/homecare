@@ -39,8 +39,9 @@ function serviceLines({ service, options, repair, urgency, addOnIds }: QuoteInpu
 
   if (service.domain === 'Repair') {
     const lines = [base, { label: 'Phí chẩn đoán', amount: repair.diagnosticFee }]
-    if (urgency?.fee) lines.push({ label: `Mức độ ${urgency.label.toLowerCase()}`, amount: urgency.fee })
+    // Counted before the urgency fee, so choosing it adds exactly the amount shown.
     const subtotal = lines.reduce((sum, line) => sum + line.amount, 0)
+    if (urgency?.fee) lines.push({ label: `Mức độ ${urgency.label.toLowerCase()}`, amount: urgency.fee })
     return [
       ...lines,
       { label: `Bảo hành ${repair.warrantyDurationDays} ngày`, amount: Math.round(subtotal * repair.warrantyRate) },

@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
-import { isPaid, progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
+import { canChange, isMissed, isPaid, progressSteps, statusInfo, stepTimes } from '@/lib/booking-status'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import type { Booking } from '@/lib/types'
 import type { Tracking } from '@/lib/visit-types'
@@ -24,6 +24,8 @@ export function ProgressTimeline({ booking, job }: Pick<Tracking, 'booking' | 'j
   }
 
   return (
+    <>
+    {canChange(booking) && isMissed(booking) && <p className="mb-5 rounded-control bg-danger-soft p-4 text-sm font-medium text-danger">Đã qua giờ hẹn mà chưa làm. Hãy đổi sang ngày khác hoặc hủy lịch.</p>}
     <ol>
       {progressSteps.map((item, index) => {
         const done = index < current || current === progressSteps.length - 1
@@ -57,5 +59,6 @@ export function ProgressTimeline({ booking, job }: Pick<Tracking, 'booking' | 'j
         )
       })}
     </ol>
+    </>
   )
 }

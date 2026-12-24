@@ -9,9 +9,6 @@ const asked = (booking: AdminBooking) => Boolean(booking.paymentId) || booking.a
 export const isToday = (booking: AdminBooking, now = new Date()) =>
   scheduledDay(booking) === dateKey(now) && !['Đã hủy', 'Từ chối'].includes(booking.status)
 
-/** A declined visit is not over for the office: someone else has to go. */
-export const isOver = (booking: AdminBooking) => isFinished(booking.status) && booking.status !== 'Từ chối'
-
 /** Why the office should look at a booking, or undefined when it is on track. */
 export function attention(booking: AdminBooking, now = new Date()): string | undefined {
   if (booking.status === 'Từ chối') return 'Kỹ thuật viên từ chối, cần người khác'

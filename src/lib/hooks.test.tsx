@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from './api'
-import { getSession, setSession, signOut, useSession, wasSignedOut } from './session'
+import { getSession, setSession, signOut, useSession, wasLeftBySigningOut } from './session'
 import { useStoredList } from './stored-value'
 import { useSingleMutation } from './use-single-mutation'
 
@@ -23,7 +23,7 @@ describe('api', () => {
     await expect(api('/bookings')).rejects.toMatchObject({ message: 'Hết hạn', status: 401 })
     expect(vi.mocked(fetch).mock.calls[0]?.[1]?.headers).toMatchObject({ Authorization: 'Bearer t' })
     expect(getSession()).toBeNull()
-    expect(wasSignedOut()).toBe(false)
+    expect(wasLeftBySigningOut('/')).toBe(false)
   })
 
   it('keeps the session through other failures and explains them', async () => {
@@ -43,7 +43,7 @@ describe('session', () => {
     expect(result.current?.name).toBe('Linh')
     act(() => signOut())
     expect(result.current).toBeNull()
-    expect(wasSignedOut()).toBe(true)
+    expect(wasLeftBySigningOut('/')).toBe(true)
   })
 
   it('treats a damaged session as signed out', () => {

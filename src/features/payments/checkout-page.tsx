@@ -29,7 +29,7 @@ export default function CheckoutPage() {
             return (
               <EmptyState
                 icon={FlaskConical}
-                title={!booking ? 'Không tìm thấy lịch hẹn' : missed(booking) ? 'Lịch hẹn này đã qua ngày' : 'Lịch hẹn này không cần thanh toán'}
+                title={!booking ? 'Không tìm thấy lịch hẹn' : missed(booking) ? 'Lịch hẹn này đã qua giờ hẹn' : 'Lịch hẹn này không cần thanh toán'}
                 description={booking && missed(booking) ? 'Hãy đổi sang ngày khác rồi thanh toán.' : undefined}
                 action={<Link to={booking ? `/bookings/${encodeURIComponent(booking.id)}` : '/bookings'} className={buttonClass('primary')}>Xem lịch hẹn</Link>}
               />

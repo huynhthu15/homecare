@@ -7,11 +7,13 @@ import { Button, buttonClass } from '@/components/ui/button'
 import { cardClass } from '@/components/ui/card'
 import { Choice, ChoiceGroup } from '@/components/ui/choice'
 import { PageHeader } from '@/components/ui/page-header'
-import { EmptyState } from '@/components/ui/states'
+import { EmptyState, Loaded } from '@/components/ui/states'
 import { notificationTopics } from '@/lib/notification-preferences'
+import type { Alert, Booking, Reminder } from '@/lib/types'
+import type { Conversation } from '@/lib/visit-types'
 
 export default function NotificationsPage() {
-  const { items, isRead, markRead, unread } = useNotifications()
+  const { queries, items, isRead, markRead, unread } = useNotifications()
   const [topic, setTopic] = useState('')
   const topics = notificationTopics.filter((item) => items.some((other) => other.topic === item.id))
   const visible = items.filter((item) => !topic || item.topic === topic || !topics.some((other) => other.id === topic))
@@ -35,13 +37,15 @@ export default function NotificationsPage() {
           ))}
         </ChoiceGroup>
       )}
-      {visible.length === 0
+      <Loaded<[Booking[], Reminder[], Alert[], Conversation[]]> queries={queries}>
+        {() => visible.length === 0
         ? <EmptyState icon={BellOff} title="Chưa có thông báo" description="Tiến độ lịch hẹn, tin nhắn và việc bảo trì đến hạn sẽ hiện ở đây." />
         : (
           <ul className={`${cardClass} divide-y divide-line overflow-hidden`}>
             {visible.map((item) => <li key={item.id}><NotificationRow item={item} read={isRead(item.id)} onOpen={() => markRead([item.id])} /></li>)}
           </ul>
         )}
+      </Loaded>
     </>
   )
 }

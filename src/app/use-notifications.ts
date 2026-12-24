@@ -1,4 +1,4 @@
-import { declinedBookings, needsPayment, statusInfo, unpaidFinished, upcomingBookings, type Tone } from '@/lib/booking-status'
+import { declinedBookings, missedVisits, needsPayment, statusInfo, unpaidFinished, upcomingBookings, type Tone } from '@/lib/booking-status'
 import { useConversations } from '@/lib/conversations'
 import { useNotificationPreferences, type NotificationTopic } from '@/lib/notification-preferences'
 import { useAlerts, useBookings, useReminders } from '@/lib/queries'
@@ -27,9 +27,13 @@ export function buildNotifications(all: Booking[], reminders: Reminder[], alerts
     item.completedAt && !item.reviewId && item.source !== 'warranty' && now.getTime() - Date.parse(item.completedAt) < REVIEW_DAYS * 86_400_000)
 
   return [
-    ...declinedBookings(all, now).map((item) => ({
+    ...declinedBookings(all).map((item) => ({
       id: `booking-${item.id}-${item.status}-${item.scheduledAt}`, topic: 'progress' as const, tone: 'danger' as const,
       title: `${item.service}: cần đổi kỹ thuật viên`, detail: formatAppointment(item, now), to: bookingLink(item),
+    })),
+    ...missedVisits(all, now).map((item) => ({
+      id: `missed-${item.id}-${item.scheduledAt}`, topic: 'progress' as const, tone: 'danger' as const,
+      title: `${item.service}: đã qua ngày hẹn mà chưa làm`, detail: 'Chọn ngày khác hoặc hủy lịch', to: bookingLink(item),
     })),
     ...conversations.filter((item) => item.unread > 0 && item.last).map((item) => ({
       id: `message-${item.bookingId}-${item.last!.createdAt}`, topic: 'message' as const, tone: 'info' as const,
@@ -39,9 +43,9 @@ export function buildNotifications(all: Booking[], reminders: Reminder[], alerts
       id: `pay-${item.id}`, topic: 'payment' as const, tone: 'warning' as const,
       title: `Thanh toán ${item.service}`, detail: formatAppointment(item, now), to: `/payments/${encodeURIComponent(item.id)}`,
     })),
-    // The status is part of the id, so each step of progress is a new, unread notification.
-    ...upcoming.filter((item) => !needsPayment(item, now)).map((item) => ({
-      id: `booking-${item.id}-${item.status}`, topic: 'progress' as const, tone: 'info' as const,
+    // Status and time are part of the id, so each step, also after a move, is a new, unread notification.
+    ...upcoming.filter((item) => !needsPayment(item, now) || statusInfo(item.status).step > 0).map((item) => ({
+      id: `booking-${item.id}-${item.status}-${item.scheduledAt}`, topic: 'progress' as const, tone: 'info' as const,
       title: `${item.service}: ${statusInfo(item.status).label.toLowerCase()}`, detail: formatAppointment(item, now), to: bookingLink(item),
     })),
     ...reviewable.map((item) => ({
@@ -74,5 +78,5 @@ export function useNotifications() {
     setReadList([...new Set([...readList, ...ids])].filter((id) => !loaded || current.has(id)))
   }
 
-  return { items, isRead, markRead, unread: items.filter((item) => !isRead(item.id)).length }
+  return { queries: [queries.bookings, queries.reminders, queries.alerts, queries.conversations] as const, items, isRead, markRead, unread: items.filter((item) => !isRead(item.id)).length }
 }
